@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Logo from './Logo';
 
 const TEXT = 'Study Smarter, Study Better';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
@@ -44,11 +45,11 @@ export default function Splash({ onDone }: { onDone: () => void }) {
   return (
     <div
       role="dialog"
-      aria-label="Welcome to MivaStudy Hall"
+      aria-label="Welcome to StudyHall"
       onClick={close}
-      className={`fixed inset-0 z-50 grid place-content-center justify-items-center gap-6 bg-navy p-6 text-center transition-opacity duration-500 ${out ? 'pointer-events-none opacity-0' : ''}`}
+      className={`fixed inset-0 z-50 grid place-content-center justify-items-center gap-6 bg-deep p-6 text-center transition-opacity duration-500 ${out ? 'pointer-events-none opacity-0' : ''}`}
     >
-      <img src="/miva-logo.png" alt="Miva Open University" className="h-24 w-auto" />
+      <Logo size={112} className="animate-[bob_2.4s_ease-in-out_infinite]" />
       <h1 aria-label={TEXT} className="min-h-[2.3em] max-w-[14ch] text-4xl text-gold sm:text-6xl">
         <span aria-hidden="true">
           {[...TEXT].map((c, i) => {
@@ -63,7 +64,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
         </span>
       </h1>
       <div className="h-1 w-64 max-w-[70vw] overflow-hidden rounded bg-white/20">
-        <i className="block h-full bg-gradient-to-r from-red to-gold" style={{ width: `${Math.min(100, (elapsed / DURATION) * 100)}%` }} />
+        <i className="block h-full bg-gradient-to-r from-violet to-gold" style={{ width: `${Math.min(100, (elapsed / DURATION) * 100)}%` }} />
       </div>
       <button className="rounded-lg border border-gold/50 px-4 py-1.5 text-sm text-white/70" onClick={close}>
         Skip

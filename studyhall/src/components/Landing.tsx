@@ -1,0 +1,117 @@
+import Logo from './Logo';
+
+const STEPS = [
+  ['1', 'Upload your notes', 'A PDF, a text file or pasted notes.'],
+  ['2', 'Say where you’re stuck', 'Pick a language too: English, Pidgin, Yoruba, Igbo or Hausa.'],
+  ['3', 'Learn, quiz, fight the boss', '3 lessons built from your notes, a quiz after each, then a boss exam.'],
+];
+const FEATURES = [
+  ['XP and combos', 'Every right answer earns XP. Chain them for combo bonuses.'],
+  ['Daily streaks', 'Study a little every day and keep the flame alive.'],
+  ['Quests and badges', 'Three daily goals and seven badges to collect.'],
+  ['Boss exams', 'Score 70% or more to defeat the boss.'],
+  ['Your own notes', 'Courses are built only from what you upload, with a note on where each idea came from.'],
+  ['Review that sticks', 'Weak topics come back later so you actually remember them.'],
+];
+const RANKS = ['Rookie', 'Appren.', 'Scholar', 'Strateg.', 'Master', 'Legend'];
+
+type Props = { onSignUp: () => void; onSignIn: () => void };
+
+/** Public landing page shown before sign up or sign in. */
+export default function Landing({ onSignUp, onSignIn }: Props) {
+  const Buttons = ({ light = false }: { light?: boolean }) => (
+    <div className="flex flex-wrap gap-3">
+      <button className={light ? 'rounded-xl bg-white px-6 py-3 font-bold text-night' : 'btn'} onClick={onSignUp}>Sign up</button>
+      <button className={light ? 'rounded-xl border-2 border-white px-6 py-3 font-bold text-white' : 'btn-alt'} onClick={onSignIn}>Sign in</button>
+    </div>
+  );
+  return (
+    <div className="mx-auto max-w-5xl px-5 pb-16">
+      <nav className="flex items-center justify-between py-4" aria-label="Main">
+        <div className="flex items-center gap-2.5 font-display text-2xl font-extrabold">
+          <Logo />
+          <span>Study<b className="text-gold">Hall</b></span>
+        </div>
+        <div className="flex gap-2">
+          <button className="btn-alt px-4 py-2 text-sm" onClick={onSignIn}>Sign in</button>
+          <button className="btn px-4 py-2 text-sm" onClick={onSignUp}>Sign up</button>
+        </div>
+      </nav>
+
+      <section className="grid items-center gap-9 py-8 md:grid-cols-[1.15fr_.85fr]">
+        <div>
+          <p className="mb-2 text-xs font-bold tracking-[3px] text-gold">THE STUDY QUEST</p>
+          <h1 className="text-4xl sm:text-6xl">Level up your <span className="bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent">studying.</span></h1>
+          <p className="my-5 max-w-[48ch] text-lg text-mute">Upload your notes, say where you’re stuck, and get a course, quizzes and a boss exam built just for you. Earn XP, climb the ranks and keep your streak alive.</p>
+          <Buttons />
+          <p className="mt-3 text-sm text-mute">Demo: players are saved on this device only.</p>
+        </div>
+        <div className="card" aria-hidden="true">
+          <div className="flex items-center justify-between">
+            <span className="chip bg-white/10">🦊 Amaka</span>
+            <span className="chip border-violet bg-violet">LV 2 · Apprentice</span>
+          </div>
+          <div className="mb-1 mt-4 h-2.5 overflow-hidden rounded bg-line"><i className="block h-full w-[72%] bg-gradient-to-r from-violet to-gold" /></div>
+          <p className="mb-3 text-sm text-mute">108 / 150 XP · 🔥 3-day streak</p>
+          <div className="my-2 rounded-lg border-l-4 border-gold bg-night p-3 font-bold">✅ Finish 1 lesson</div>
+          <div className="my-2 rounded-lg border-l-4 border-gold bg-night p-3"><b>🎯 Get 5 answers right</b><p className="text-sm text-mute">3 / 5</p></div>
+          <div className="rounded-xl border-2 border-mint bg-mint/15 px-4 py-2.5">Lets programs talk to each other</div>
+          <p className="mt-1.5 text-sm text-mute">Correct! Combo x3 · +14 XP</p>
+        </div>
+      </section>
+
+      <section className="py-8">
+        <h2 className="text-4xl">How it works</h2>
+        <p className="text-mute">Three steps from a pile of notes to a boss fight.</p>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {STEPS.map(([n, t, d]) => (
+            <div key={n} className="card m-0">
+              <div className="mb-2 grid h-9 w-9 place-items-center rounded-full bg-violet font-extrabold text-white">{n}</div>
+              <h3 className="text-xl">{t}</h3>
+              <p className="text-sm text-mute">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="py-8">
+        <h2 className="text-4xl">Built like a game</h2>
+        <p className="text-mute">Studying gets a next step, so you come back tomorrow.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {FEATURES.map(([t, d]) => (
+            <div key={t} className="card m-0">
+              <h3 className="text-xl">{t}</h3>
+              <p className="text-sm text-mute">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-4 py-4 md:grid-cols-2">
+        <div className="card m-0">
+          <h3 className="text-xl">Climb the ranks</h3>
+          <p className="text-sm text-mute">A new level every 150 XP.</p>
+          <div className="mt-3 flex h-32 items-end gap-2">
+            {RANKS.map((r, i) => (
+              <div key={r} className="flex flex-1 flex-col justify-end gap-1 text-center text-xs font-bold">
+                <i className={`block rounded-t-md ${i === RANKS.length - 1 ? 'bg-gold' : 'bg-violet'}`} style={{ height: 22 + i * 16 }} />
+                {r}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card m-0">
+          <h3 className="text-xl">Learn in your language</h3>
+          <p className="text-sm text-mute">Explanations in English, Nigerian Pidgin, Yoruba, Igbo or Hausa, with everyday analogies.</p>
+          <p className="mt-3 rounded-lg border-l-4 border-gold bg-night p-4 font-bold">“An API is like a waiter at a buka: you order, and the food comes back to you.”</p>
+        </div>
+      </section>
+
+      <section className="my-10 rounded-3xl border border-gold bg-gradient-to-b from-[#5b3fd4] to-[#3f2a94] px-6 py-9 text-center text-white outline outline-1 -outline-offset-8 outline-gold/35">
+        <h2 className="text-4xl">Begin your quest</h2>
+        <p className="mb-5 mt-1 text-white/80">Pick an avatar, choose a name and start your first course.</p>
+        <div className="flex justify-center"><Buttons light /></div>
+      </section>
+    </div>
+  );
+}

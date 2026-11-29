@@ -1,0 +1,64 @@
+import type { Game, Quests } from '../types';
+
+export const RANKS = ['Rookie', 'Apprentice', 'Scholar', 'Strategist', 'Master', 'Legend'];
+export const AVATARS = ['🦁', '🦅', '🐆', '🦊', '🐢', '🦉'];
+export const BADGES: Record<string, string> = {
+  first: 'First Course',
+  perfect: 'Perfect Exam',
+  streak3: '3-Day Streak',
+  scholar: 'Scholar (Level 3)',
+  combo5: 'Combo x5',
+  quests: 'Quest Master',
+  boss: 'Boss Slayer',
+};
+export type QKey = 'l' | 'c' | 'e';
+export const QUESTS: { k: QKey; title: string; n: number; xp: number }[] = [
+  { k: 'l', title: 'Finish 1 lesson', n: 1, xp: 25 },
+  { k: 'c', title: 'Get 5 answers right', n: 5, xp: 30 },
+  { k: 'e', title: 'Beat a boss exam', n: 1, xp: 40 },
+];
+
+export const level = (xp: number) => {
+  const n = Math.floor(xp / 150) + 1;
+  return { n, title: RANKS[Math.min(n - 1, RANKS.length - 1)], into: xp % 150, pct: ((xp % 150) / 150) * 100 };
+};
+
+const day = (d = new Date()) => d.toLocaleDateString('en-CA');
+
+/** Adds XP, handles the daily streak bonus, level-ups and automatic badges. */
+export function applyXP(g: Game, amount: number) {
+  const today = day();
+  const yesterday = day(new Date(Date.now() - 864e5));
+  const next: Game = { ...g, badges: [...g.badges] };
+  let gained = amount;
+  let bonus = false;
+  if (g.last !== today) {
+    next.streak = g.last === yesterday ? g.streak + 1 : 1;
+    next.last = today;
+    gained += 10;
+    bonus = true;
+  }
+  next.xp = g.xp + gained;
+  const earned: string[] = [];
+  const give = (id: string) => {
+    if (!next.badges.includes(id)) {
+      next.badges.push(id);
+      earned.push(id);
+    }
+  };
+  if (next.streak >= 3) give('streak3');
+  if (level(next.xp).n >= 3) give('scholar');
+  return { game: next, gained, bonus, earned, leveledUp: level(next.xp).n > level(g.xp).n };
+}
+
+/** Today's quest progress; resets automatically each day. */
+export const questsFor = (g: Game): Quests => (g.q && g.q.d === day() ? g.q : { d: day(), l: 0, c: 0, e: 0, done: [] });
+
+export function tickQuest(g: Game, k: QKey) {
+  const cur = questsFor(g);
+  const q: Quests = { ...cur, done: [...cur.done] };
+  q[k] += 1;
+  const finished = QUESTS.filter((x) => x.k === k && q[k] >= x.n && !q.done.includes(x.k));
+  finished.forEach((x) => q.done.push(x.k));
+  return { game: { ...g, q }, finished };
+}

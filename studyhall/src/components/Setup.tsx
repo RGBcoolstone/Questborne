@@ -40,8 +40,8 @@ export default function Setup({ onCourse }: { onCourse: (c: Course) => void }) {
 
   return (
     <>
-      <div className="pt-8">
-        <div className="mb-4 h-1 w-16 rounded bg-gradient-to-r from-red to-gold" />
+      <div className="pt-6">
+        <div className="mb-4 h-1 w-16 rounded bg-gradient-to-r from-violet to-gold" />
         <h2 className="text-4xl">What do you need help with?</h2>
       </div>
       <div className="card">
@@ -56,7 +56,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course) => void }) {
           {LANGS.map((l) => <option key={l}>{l}</option>)}
         </select>
         <button className="btn" disabled={busy} onClick={go}>{busy ? 'Building…' : 'Build my course'}</button>
-        <p role="status" className="mt-3 text-sm opacity-80">{info}</p>
+        <p role="status" className="mt-3 text-sm text-mute">{info}</p>
       </div>
     </>
   );
