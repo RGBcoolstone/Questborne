@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "express": "^4.19.2",
     "jose": "^5.9.2",
     "pdfjs-dist": "^4.6.82",
