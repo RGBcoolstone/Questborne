@@ -45,7 +45,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
   return (
     <div
       role="dialog"
-      aria-label="Welcome to StudyHall"
+      aria-label="Welcome to Questborne Academy"
       onClick={close}
       className={`fixed inset-0 z-50 grid place-content-center justify-items-center gap-6 bg-deep p-6 text-center transition-opacity duration-500 ${out ? 'pointer-events-none opacity-0' : ''}`}
     >

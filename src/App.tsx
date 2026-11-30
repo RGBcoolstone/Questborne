@@ -13,12 +13,13 @@ import Splash from './components/Splash';
 import { BADGES, QUESTS, applyXP, level, tickQuest, type QKey } from './lib/game';
 import type { Profile } from './lib/auth';
 import { resizeToAvatar } from './lib/image';
+import { diceUrl, randomSeeds } from './lib/avatars';
 import { load, save } from './lib/storage';
 import type { Course, ExamResult, Game, Player } from './types';
 
 type View = 'setup' | 'quests' | 'lesson' | 'exam' | 'result';
 const EMPTY: Game = { xp: 0, streak: 0, last: '', badges: [] };
-const NOBODY: Player = { name: '', avatar: '🦁' };
+const NOBODY: Player = { name: '', avatar: diceUrl('adventurer', 'questborne') };
 
 export default function App() {
   const [splash, setSplash] = useState(true);
@@ -111,7 +112,7 @@ export default function App() {
   const startSession = () => { save('sh_session', true); setSession(true); setView('setup'); };
   const signOut = () => { save('sh_session', false); setSession(false); setAuth('landing'); };
   const onSocial = (p: Profile) => {
-    const keep = email === p.email && player.avatar.startsWith('data:') ? player.avatar : p.picture || player.avatar || '🦁';
+    const keep = email === p.email && player.avatar.startsWith('data:') ? player.avatar : p.picture || player.avatar || diceUrl('adventurer', randomSeeds(1)[0]);
     const next: Player = { name: p.name || p.email.split('@')[0], avatar: keep };
     setPlayer(next);
     setEmail(p.email);

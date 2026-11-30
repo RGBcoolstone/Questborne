@@ -10,7 +10,7 @@ export default function Header({ game, player, onSignOut }: { game: Game; player
       <div className="mx-auto flex max-w-3xl flex-col items-start gap-2 px-5 py-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-wider text-white">
           <Logo />
-          <span>Study<b className="text-gold">Hall</b></span>
+          <span className="leading-none">Questborne<small className="ml-2 align-middle text-[10px] font-bold tracking-[.35em] text-gold">ACADEMY</small></span>
         </div>
         <div className="flex flex-wrap items-center gap-2" aria-label="Your level and XP">
           {player.name && <span className="chip bg-white/10"><Avatar value={player.avatar} size={18} /> {player.name}</span>}

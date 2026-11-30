@@ -1,3 +1,5 @@
+import { diceUrl } from '../lib/avatars';
+import Avatar from './Avatar';
 import Logo from './Logo';
 
 const STEPS = [
@@ -30,7 +32,7 @@ export default function Landing({ onSignUp, onSignIn }: Props) {
       <nav className="flex items-center justify-between py-4" aria-label="Main">
         <div className="flex items-center gap-2.5 font-display text-2xl font-extrabold">
           <Logo />
-          <span>Study<b className="text-gold">Hall</b></span>
+          <span className="leading-none">Questborne<small className="ml-2 align-middle text-[10px] font-bold tracking-[.35em] text-gold">ACADEMY</small></span>
         </div>
         <div className="flex gap-2">
           <button className="btn-alt px-4 py-2 text-sm" onClick={onSignIn}>Sign in</button>
@@ -48,7 +50,7 @@ export default function Landing({ onSignUp, onSignIn }: Props) {
         </div>
         <div className="card" aria-hidden="true">
           <div className="flex items-center justify-between">
-            <span className="chip bg-white/10">🦊 Amaka</span>
+            <span className="chip bg-white/10"><Avatar value={diceUrl('adventurer', 'Amaka')} size={18} /> Amaka</span>
             <span className="chip border-violet bg-violet">LV 2 · Apprentice</span>
           </div>
           <div className="mb-1 mt-4 h-2.5 overflow-hidden rounded bg-line"><i className="block h-full w-[72%] bg-gradient-to-r from-violet to-gold" /></div>

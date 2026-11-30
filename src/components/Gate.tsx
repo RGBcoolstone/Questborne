@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
+import { AVATAR_STYLES, diceUrl, randomSeeds } from '../lib/avatars';
 import type { Profile } from '../lib/auth';
-import { AVATARS } from '../lib/game';
 import { resizeToAvatar } from '../lib/image';
 import type { Player } from '../types';
 import Avatar from './Avatar';
@@ -9,13 +9,27 @@ import SocialButtons from './SocialButtons';
 type Props = { onStart: (p: Player, email: string) => void; onSocial: (p: Profile) => void; onSignIn: () => void; onBack: () => void };
 
 export default function Gate({ onStart, onSocial, onSignIn, onBack }: Props) {
-  const [avatar, setAvatar] = useState(AVATARS[0]);
+  const [seeds, setSeeds] = useState<string[]>(() => randomSeeds());
+  const [style, setStyle] = useState<string>(AVATAR_STYLES[0].id);
+  const [avatar, setAvatar] = useState(() => diceUrl(AVATAR_STYLES[0].id, seeds[0]));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [err, setErr] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const custom = avatar.startsWith('data:');
 
+  const chooseStyle = (id: string) => {
+    setStyle(id);
+    if (avatar.includes('api.dicebear.com')) {
+      const i = seeds.findIndex((s) => avatar === diceUrl(style, s));
+      setAvatar(diceUrl(id, seeds[Math.max(i, 0)]));
+    }
+  };
+  const shuffle = () => {
+    const next = randomSeeds();
+    setSeeds(next);
+    setAvatar(diceUrl(style, next[0]));
+  };
   const pickPhoto = async (f?: File) => {
     if (!f) return;
     try {
@@ -43,14 +57,25 @@ export default function Gate({ onStart, onSocial, onSignIn, onBack }: Props) {
       <div className="card">
         <SocialButtons onProfile={onSocial} />
         <span className="label">Pick your avatar</span>
-        <div className="mb-4 mt-1.5 flex flex-wrap gap-2">
-          {AVATARS.map((a) => (
-            <button key={a} aria-label={`Avatar ${a}`} onClick={() => setAvatar(a)} className={`rounded-xl border-2 bg-night px-3 py-1.5 text-3xl ${a === avatar ? 'border-gold ring-4 ring-gold/30' : 'border-line'}`}>
-              {a}
+        <div className="mb-2 mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Avatar style">
+          {AVATAR_STYLES.map((s) => (
+            <button key={s.id} onClick={() => chooseStyle(s.id)} className={`rounded-full border px-3 py-1 text-xs font-semibold ${style === s.id ? 'border-gold bg-gold/15 text-white' : 'border-line text-mute'}`}>
+              {s.label}
             </button>
           ))}
+          <button onClick={shuffle} className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-mute hover:border-gold">🎲 Shuffle</button>
+        </div>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {seeds.map((s) => {
+            const url = diceUrl(style, s);
+            return (
+              <button key={s} aria-label="Choose this avatar" onClick={() => setAvatar(url)} className={`rounded-xl border-2 bg-night p-1 ${avatar === url ? 'border-gold ring-4 ring-gold/30' : 'border-line'}`}>
+                <Avatar value={url} size={56} />
+              </button>
+            );
+          })}
           <button aria-label="Upload a photo" onClick={() => file.current?.click()} className={`rounded-xl border-2 bg-night px-3 py-1.5 text-base font-semibold ${custom ? 'border-gold ring-4 ring-gold/30' : 'border-line'}`}>
-            {custom ? <Avatar value={avatar} size={40} /> : '📷 Photo'}
+            {custom ? <Avatar value={avatar} size={48} /> : '📷 Photo'}
           </button>
           <input ref={file} type="file" accept="image/*" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} />
         </div>
