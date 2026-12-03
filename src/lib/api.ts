@@ -1,13 +1,18 @@
-import type { Course } from '../types';
+import type { Brief, CareerMap, Course, Q } from '../types';
 
-export async function buildCourse(p: { text: string; stuck: string; lang: string }): Promise<Course> {
-  const r = await fetch('/api/course', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(p),
-  });
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error ?? 'Something went wrong.');
-  if (!Array.isArray(d.lessons) || !Array.isArray(d.exam)) throw new Error('Unexpected response. Try again.');
-  return d as Course;
+  return d as T;
 }
+
+export async function buildCourse(p: { text: string; stuck: string; lang: string }): Promise<Course> {
+  const d = await post<Course>('/api/course', p);
+  if (!Array.isArray(d.lessons) || !Array.isArray(d.exam)) throw new Error('Unexpected response. Try again.');
+  return d;
+}
+export const mockExam = (text: string) => post<Q[]>('/api/mock', { text });
+export const reviewQuiz = (topic: string, text: string) => post<Q[]>('/api/review', { topic, text });
+export const explainBack = (p: { title: string; lesson: string; answer: string; lang: string }) => post<Brief>('/api/explain', p);
+export const careerPaths = (programme: string) => post<CareerMap>('/api/careers', { programme });

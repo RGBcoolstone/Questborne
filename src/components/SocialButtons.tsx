@@ -50,7 +50,7 @@ export default function SocialButtons({ onProfile }: { onProfile: (p: Profile) =
         {GOOGLE_ID ? (
           <div ref={box} />
         ) : (
-          <button disabled className="inline-flex items-center gap-2.5 rounded-md border border-[#747775] bg-white px-4 py-2.5 text-sm font-semibold text-[#1F1F1F] opacity-60">
+          <button disabled className="inline-flex items-center gap-2.5 rounded-md border border-[#747775] bg-white px-4 py-2.5 text-sm font-semibold text-[#5F6368]">
             <GoogleIcon /> Continue with Google
           </button>
         )}

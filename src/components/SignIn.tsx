@@ -28,8 +28,8 @@ export default function SignIn({ email, hasPlayer, onSuccess, onSocial, onSignUp
         {err && <p role="alert" className="mt-2 font-semibold text-coral">{err}</p>}
         <p className="mt-3 text-sm text-mute">
           Demo only: no password yet, and players are saved on this device.{' '}
-          <button className="font-bold text-gold underline" onClick={onSignUp}>New here? Sign up</button>{' · '}
-          <button className="font-bold text-gold underline" onClick={onBack}>Back</button>
+          <button className="inline-flex min-h-[36px] items-center font-bold text-gold underline" onClick={onSignUp}>New here? Sign up</button>{' · '}
+          <button className="inline-flex min-h-[36px] items-center font-bold text-gold underline" onClick={onBack}>Back</button>
         </p>
       </div>
     </>

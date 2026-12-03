@@ -13,3 +13,14 @@ export function save(key: string, value: unknown): void {
     /* storage full or blocked */
   }
 }
+/** Players saved under the project's earlier prefix (sh_*) keep their progress under Questborne (qb_*). */
+export function migrateOldKeys(): void {
+  try {
+    for (const k of ['email', 'player', 'game', 'session']) {
+      const old = localStorage.getItem(`sh_${k}`);
+      if (old !== null && localStorage.getItem(`qb_${k}`) === null) localStorage.setItem(`qb_${k}`, old);
+    }
+  } catch {
+    /* ignore */
+  }
+}

@@ -12,6 +12,7 @@
     background-attachment: fixed;
   }
   h1, h2, h3 { @apply font-display font-extrabold leading-tight tracking-tight; }
+  button, select { touch-action: manipulation; }
 }
 @layer components {
   /* Framed panel with a double gold border and a gem on the top edge. */
@@ -33,7 +34,7 @@
   }
   .btn {
     @apply rounded-xl border-[1.5px] border-gold px-6 py-3 font-bold tracking-wide text-white transition hover:brightness-110 active:translate-y-[3px] disabled:opacity-50;
-    background: linear-gradient(180deg, #8566ff, #5b3fd4);
+    background: linear-gradient(180deg, #7457f5, #5b3fd4);
     box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
   }

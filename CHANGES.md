@@ -1,27 +1,21 @@
-# Questborne update: what changed
+# Questborne release notes
 
-Drop these files into your project (same paths). If you have edited any of the `src` files yourself,
-apply the small edits listed instead of overwriting.
+## Rename
+Everything now says **Questborne**: `package.json` and `package-lock.json` names, `index.html`, README, server log line,
+source files and comments. Browser storage keys changed from `sh_*` to `qb_*`, and `src/lib/storage.ts` copies old
+saves across automatically.
 
-## New files
-- `public/logo-mark.png` (book and star, transparent): header, splash and favicon
-- `public/questborne-logo.png` (full logo, transparent)
-- `src/lib/avatars.ts` (DiceBear helpers)
+## New
+- **Features built (client + server):** spaced review, explain it back, timed mock exam, career paths and portfolio,
+  saved offline courses, Listen, demo squad, WhatsApp share link. New routes are in `server/features.ts`
+  (registered by two lines in your `server/index.ts`).
+- **Guided UI (progressive disclosure):** staged sign-up and Start a quest, three-stage lessons, labelled "More" toggles,
+  unlockable tabs with NEW dots, a Guide tip on each screen, a First Quest checklist. See `DESIGN_SYSTEM.md`.
+- **Music:** an original generated fantasy loop on the landing page, with a mute toggle (`src/lib/music.ts`).
+- **Avatars:** DiceBear (Adventurer, Pixel art, shuffle) plus photo upload.
+- **Logo:** the Questborne Academy mark in the header, splash, landing and favicon.
 
-## Replaced files
-- `src/components/Logo.tsx`: now shows `/logo-mark.png`
-- `src/components/Avatar.tsx`: handles DiceBear URLs, photos and emoji; falls back to a smiley if an image fails
-- `src/components/Gate.tsx`: DiceBear picker (style chips, shuffle, 6 avatars) plus photo upload
-- `README.md`, `index.html`
-
-## Small edits (if you changed these files yourself)
-- `Header.tsx` and `Landing.tsx`: wordmark `Study<b>Hall</b>` becomes
-  `<span className="leading-none">Questborne<small className="ml-2 align-middle text-[10px] font-bold tracking-[.35em] text-gold">ACADEMY</small></span>`
-- `Landing.tsx`: the sample chip `🦊 Amaka` becomes `<Avatar value={diceUrl('adventurer', 'Amaka')} size={18} /> Amaka` (import `diceUrl` and `Avatar`)
-- `Splash.tsx`: aria-label becomes `Welcome to Questborne Academy`
-- `App.tsx`: import `{ diceUrl, randomSeeds }` from `./lib/avatars`; `NOBODY.avatar` becomes `diceUrl('adventurer', 'questborne')`;
-  the `'🦁'` fallback in `onSocial` becomes `diceUrl('adventurer', randomSeeds(1)[0])`
-- Delete `public/favicon.svg`
-
-## Not changed
-`server/index.ts`, `package.json`, `.env.example` (see my notes in chat). No new npm packages are needed.
+## Things to check
+- `.env`: `GEMINI_API_KEY` must be a real API key from Google AI Studio (starts with `AIza`), not a project ID.
+- `.env.example` now holds a placeholder; keep real keys in `.env` only.
+- DiceBear's public API is for non-commercial use, and some styles need attribution. Review before a commercial launch.

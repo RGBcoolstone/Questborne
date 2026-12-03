@@ -1,54 +1,112 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Busy from './components/Busy';
+import Countdown from './components/Countdown';
+import Explain from './components/Explain';
+import FirstQuest from './components/FirstQuest';
 import Gate from './components/Gate';
+import GuideTip from './components/GuideTip';
 import Header from './components/Header';
 import Landing from './components/Landing';
 import Lesson from './components/Lesson';
 import LevelUp from './components/LevelUp';
+import Portfolio from './components/Portfolio';
 import Quests from './components/Quests';
 import Quiz from './components/Quiz';
 import Result from './components/Result';
+import Review from './components/Review';
+import Saved from './components/Saved';
 import Setup from './components/Setup';
 import SignIn from './components/SignIn';
 import Splash from './components/Splash';
-import { BADGES, QUESTS, applyXP, level, tickQuest, type QKey } from './lib/game';
+import Squad from './components/Squad';
+import { mockExam, reviewQuiz } from './lib/api';
 import type { Profile } from './lib/auth';
-import { resizeToAvatar } from './lib/image';
 import { diceUrl, randomSeeds } from './lib/avatars';
+import { BADGES, QUESTS, applyXP, level, tickQuest, type QKey } from './lib/game';
+import { resizeToAvatar } from './lib/image';
+import { startMusic, stopMusic } from './lib/music';
 import { load, save } from './lib/storage';
-import type { Course, ExamResult, Game, Player } from './types';
+import { TAB_LABEL, TAB_ORDER, UNLOCK_HINT, unlockedTabs, type Tab } from './lib/unlock';
+import type { Course, CourseContext, ExamResult, Game, HistItem, Player, Progress, Q, SavedCourse } from './types';
 
-type View = 'setup' | 'quests' | 'lesson' | 'exam' | 'result';
+type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick';
+type Stored = { course: Course; ctx: CourseContext };
+
 const EMPTY: Game = { xp: 0, streak: 0, last: '', badges: [] };
 const NOBODY: Player = { name: '', avatar: diceUrl('adventurer', 'questborne') };
+const INTERVALS = [2, 5, 12];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function App() {
   const [splash, setSplash] = useState(true);
-  const [session, setSession] = useState<boolean>(() => load('sh_session', false));
+  const [session, setSession] = useState<boolean>(() => load('qb_session', false));
   const [auth, setAuth] = useState<'landing' | 'signin' | 'signup'>('landing');
-  const [email, setEmail] = useState(() => load('sh_email', ''));
-  const [player, setPlayer] = useState<Player>(() => load('sh_player', NOBODY));
-  const [game, setGame] = useState<Game>(() => load('sh_game', EMPTY));
+  const [email, setEmail] = useState<string>(() => load('qb_email', ''));
+  const [player, setPlayer] = useState<Player>(() => load('qb_player', NOBODY));
+  const [game, setGame] = useState<Game>(() => load('qb_game', EMPTY));
+  const stored = useMemo(() => load<Stored | null>('qb_course', null), []);
+  const [course, setCourse] = useState<Course | null>(stored?.course ?? null);
+  const [ctx, setCtx] = useState<CourseContext>(stored?.ctx ?? { text: '', stuck: '', lang: 'English' });
+  const [hist, setHist] = useState<HistItem[]>(() => load('qb_hist', []));
+  const [savedList, setSavedList] = useState<SavedCourse[]>(() => load('qb_saved', []));
+  const [prog, setProg] = useState<Progress>(() => load('qb_progress', { built: false, lesson: false, boss: false }));
+  const [visited, setVisited] = useState<string[]>(() => load('qb_visited', []));
   const [view, setView] = useState<View>('setup');
-  const [course, setCourse] = useState<Course | null>(null);
   const [li, setLi] = useState(0);
   const [res, setRes] = useState<ExamResult | null>(null);
   const [earned, setEarned] = useState(0);
+  const [mock, setMock] = useState<{ items: Q[]; end: number } | null>(null);
+  const [quick, setQuick] = useState<{ i: number; qs: Q[] } | null>(null);
+  const [busy, setBusy] = useState<{ msg: string; err?: string }>({ msg: '' });
   const [toasts, setToasts] = useState<string[]>([]);
   const [levelUp, setLevelUp] = useState<{ n: number; title: string } | null>(null);
+  const [musicPref, setMusicPref] = useState<boolean>(() => load('qb_music', true));
+  const [appMusic, setAppMusic] = useState(false);
   const ref = useRef(game);
   const combo = useRef(0);
+  const answers = useRef<(number | null)[]>([]);
+  const finishing = useRef(false);
 
+  // ---------- auth / derived ----------
+  const signedIn = session && EMAIL_RE.test(email) && player.name !== '';
+  const onLanding = !signedIn && auth === 'landing';
+  const lvl = level(game.xp);
+  const un = unlockedTabs({ hasCourse: !!course, exams: hist.length, level: lvl.n });
+  const unKey = TAB_ORDER.filter((t) => un[t]).join(',');
+  const prevUn = useRef(unKey);
+
+  // ---------- toasts, music, unlock announcements ----------
+  const toast = (...m: string[]) => setToasts((t) => [...t, ...m]);
   useEffect(() => {
     if (!toasts.length) return;
     const id = setTimeout(() => setToasts((t) => t.slice(1)), 2000);
     return () => clearTimeout(id);
   }, [toasts]);
 
-  const toast = (...m: string[]) => setToasts((t) => [...t, ...m]);
+  const wantMusic = signedIn ? appMusic : musicPref;
+  useEffect(() => {
+    if (wantMusic) startMusic();
+    else stopMusic();
+  }, [wantMusic]);
+  useEffect(() => () => stopMusic(), []);
+  const toggleMusic = () => {
+    if (signedIn) return setAppMusic(!appMusic);
+    save('qb_music', !musicPref);
+    setMusicPref(!musicPref);
+  };
+
+  useEffect(() => {
+    if (prevUn.current === unKey) return;
+    const before = prevUn.current.split(',');
+    unKey.split(',').filter((t) => t && !before.includes(t)).forEach((t) => toast(`New feature unlocked: ${TAB_LABEL[t as Tab]}`));
+    prevUn.current = unKey;
+  }, [unKey]);
+
+  // ---------- game state ----------
   const commit = (g: Game) => {
     ref.current = g;
     setGame(g);
-    save('sh_game', g);
+    save('qb_game', g);
   };
   const addXP = (n: number, why: string) => {
     const r = applyXP(ref.current, n);
@@ -71,7 +129,11 @@ export default function App() {
     t.finished.forEach((x) => addXP(x.xp, `Quest: ${x.title}`));
     if (t.game.q && t.game.q.done.length === QUESTS.length) badge('quests');
   };
-
+  const markProg = (p: Partial<Progress>) => {
+    const next = { ...prog, ...p };
+    setProg(next);
+    save('qb_progress', next);
+  };
   const onAnswer = (ok: boolean) => {
     if (!ok) {
       combo.current = 0;
@@ -84,115 +146,231 @@ export default function App() {
     if (c >= 5) badge('combo5');
   };
 
-  const onCourse = (c: Course) => {
+  // ---------- courses, exams, reviews ----------
+  const onCourse = (c: Course, info: CourseContext) => {
     setCourse(c);
+    setCtx(info);
+    save('qb_course', { course: c, ctx: info } satisfies Stored);
     setLi(0);
     setEarned(0);
+    setMock(null);
+    markProg({ built: true });
     setView('lesson');
     addXP(15, 'Course built');
     badge('first');
   };
-
-  const finish = (answers: (number | null)[]) => {
+  const openSaved = (s: SavedCourse) => {
+    setCourse(s.course);
+    setLi(0);
+    setEarned(0);
+    setMock(null);
+    setView('lesson');
+  };
+  const saveOffline = () => {
     if (!course) return;
-    const wrong = course.exam.map((q, i) => ({ q, a: answers[i] })).filter((x) => x.a !== x.q.answer);
-    const score = course.exam.length - wrong.length;
-    setRes({ score, total: course.exam.length, wrong, weak: [...new Set(wrong.map((x) => x.q.topic ?? 'General'))] });
-    addXP(50 + 10 * score, 'Exam complete');
-    if (score === course.exam.length) badge('perfect');
-    if (score >= Math.ceil(course.exam.length * 0.7)) {
-      badge('boss');
-      quest('e');
-    }
-    setView('result');
+    const kb = Math.max(1, Math.round(JSON.stringify(course).length / 1024));
+    const list = savedList.some((s) => s.id === course.title) ? savedList : [...savedList, { id: course.title, course, date: new Date().toLocaleDateString('en-GB'), kb }];
+    setSavedList(list);
+    save('qb_saved', list);
+    toast(`Saved offline · ≈${kb} KB`);
+  };
+  const onNext = () => {
+    if (!course) return;
+    addXP(20, 'Lesson complete');
+    quest('l');
+    markProg({ lesson: true });
+    if (li < course.lessons.length - 1) setLi(li + 1);
+    else setView('exam');
+    window.scrollTo(0, 0);
   };
 
-  const signedIn = session && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && player.name !== '';
-  const onLanding = !signedIn && auth === 'landing';
-  const startSession = () => { save('sh_session', true); setSession(true); setView('setup'); };
-  const signOut = () => { save('sh_session', false); setSession(false); setAuth('landing'); };
+  const fail = (e: unknown, fallback: string) => setBusy({ msg: '', err: e instanceof Error ? e.message : fallback });
+  const startMock = async () => {
+    if (!course) return;
+    setBusy({ msg: 'Writing your mock exam…' });
+    setView('busy');
+    try {
+      const items = await mockExam(ctx.text || JSON.stringify(course).slice(0, 9000));
+      finishing.current = false;
+      answers.current = [];
+      setMock({ items, end: Date.now() + 8 * 60000 });
+      setView('exam');
+    } catch (e) {
+      fail(e, 'Couldn’t build the mock exam.');
+    }
+  };
+  const finish = (ans: (number | null)[]) => {
+    if (!course || finishing.current) return;
+    finishing.current = true;
+    const items = mock ? mock.items : course.exam;
+    const wrong = items.map((q, i) => ({ q, a: ans[i] ?? null })).filter((x) => x.a !== x.q.answer);
+    const score = items.length - wrong.length;
+    const weak: string[] = [...new Set(wrong.map((x) => x.q.topic ?? 'General'))];
+    setRes({ score, total: items.length, wrong, weak });
+    const item: HistItem = { title: course.title, date: new Date().toLocaleDateString('en-GB'), score, total: items.length, weak, mock: !!mock };
+    const h = [...hist, item].slice(-30);
+    setHist(h);
+    save('qb_hist', h);
+    const rev = [...(ref.current.rev ?? [])];
+    weak.forEach((w) => {
+      if (!rev.some((r) => r.topic === w && r.title === course.title)) rev.push({ topic: w, title: course.title, due: Date.now() + INTERVALS[0] * 864e5, step: 0, text: ctx.text.slice(0, 6000) });
+    });
+    commit({ ...ref.current, rev });
+    addXP(50 + 10 * score, mock ? 'Mock exam complete' : 'Exam complete');
+    if (score === items.length) badge('perfect');
+    if (score >= Math.ceil(items.length * 0.7)) {
+      badge('boss');
+      quest('e');
+      markProg({ boss: true });
+    }
+    setMock(null);
+    setView('result');
+  };
+  const startReview = async (i: number) => {
+    const r = ref.current.rev?.[i];
+    if (!r) return;
+    setBusy({ msg: 'Preparing your review…' });
+    setView('busy');
+    try {
+      setQuick({ i, qs: await reviewQuiz(r.topic, r.text || ctx.text) });
+      setView('quick');
+    } catch (e) {
+      fail(e, 'Couldn’t prepare the review.');
+    }
+  };
+  const finishReview = (ans: (number | null)[]) => {
+    if (!quick) return;
+    const good = ans.filter((a, k) => a === quick.qs[k].answer).length;
+    addXP(30 + 5 * good, 'Review done');
+    const rev = [...(ref.current.rev ?? [])];
+    const r = { ...rev[quick.i] };
+    if (good >= Math.ceil(quick.qs.length / 2)) {
+      r.step += 1;
+      if (r.step >= INTERVALS.length) rev.splice(quick.i, 1);
+      else {
+        r.due = Date.now() + INTERVALS[r.step] * 864e5;
+        rev[quick.i] = r;
+      }
+    } else {
+      r.due = Date.now() + 864e5;
+      rev[quick.i] = r;
+    }
+    commit({ ...ref.current, rev });
+    setView('review');
+  };
+
+  // ---------- accounts ----------
+  const startSession = () => {
+    save('qb_session', true);
+    setSession(true);
+    setView('setup');
+  };
+  const signOut = () => {
+    save('qb_session', false);
+    setSession(false);
+    setAuth('landing');
+  };
   const onSocial = (p: Profile) => {
     const keep = email === p.email && player.avatar.startsWith('data:') ? player.avatar : p.picture || player.avatar || diceUrl('adventurer', randomSeeds(1)[0]);
     const next: Player = { name: p.name || p.email.split('@')[0], avatar: keep };
     setPlayer(next);
     setEmail(p.email);
-    save('sh_player', next);
-    save('sh_email', p.email);
+    save('qb_player', next);
+    save('qb_email', p.email);
     startSession();
   };
   const changePhoto = async (f: File) => {
     try {
       const next = { ...player, avatar: await resizeToAvatar(f) };
       setPlayer(next);
-      save('sh_player', next);
+      save('qb_player', next);
       toast('Photo updated');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Couldn’t use that image.');
     }
   };
-  const tabs: [View, string][] = [['setup', 'Learn'], ['quests', 'Quests']];
+
+  // ---------- navigation ----------
+  const openTab = (t: Tab) => {
+    setView(t);
+    if (!visited.includes(t)) {
+      const v = [...visited, t];
+      setVisited(v);
+      save('qb_visited', v);
+    }
+  };
+  const nextLocked = TAB_ORDER.find((t) => !un[t]);
+  const isTab = (TAB_ORDER as string[]).includes(view);
+  const shown: View = isTab && !un[view as Tab] ? 'setup' : view;
+  const examItems = mock ? mock.items : course?.exam ?? [];
 
   return (
     <>
       {splash && <Splash onDone={() => setSplash(false)} />}
-      {!onLanding && <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} />}
       {onLanding ? (
-        <Landing onSignUp={() => setAuth('signup')} onSignIn={() => setAuth('signin')} />
+        <Landing
+          onSignUp={() => setAuth('signup')}
+          onSignIn={() => setAuth('signin')}
+          music={{ on: wantMusic, toggle: toggleMusic }}
+        />
       ) : (
-      <main className="mx-auto max-w-3xl px-5 pb-16">
-        {!signedIn ? (
-          auth === 'signin' ? (
-            <SignIn email={email} hasPlayer={player.name !== ''} onSuccess={startSession} onSocial={onSocial} onSignUp={() => setAuth('signup')} onBack={() => setAuth('landing')} />
-          ) : (
-            <Gate
-              onStart={(p, e) => { setPlayer(p); setEmail(e); save('sh_player', p); save('sh_email', e); startSession(); }}
-              onSocial={onSocial}
-              onSignIn={() => setAuth('signin')}
-              onBack={() => setAuth('landing')}
-            />
-          )
-        ) : (
-          <>
-            {(view === 'setup' || view === 'quests') && (
-              <nav className="mt-4 flex gap-2" aria-label="Sections">
-                {tabs.map(([v, label]) => (
-                  <button key={v} aria-current={view === v} onClick={() => setView(v)} className={`rounded-full border-2 px-4 py-1.5 text-sm font-bold ${view === v ? 'border-violet bg-violet text-white' : 'border-line text-ink'}`}>
-                    {label}
-                  </button>
-                ))}
-              </nav>
+        <>
+          <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} music={{ on: wantMusic, toggle: toggleMusic }} />
+          <main className="mx-auto max-w-3xl px-5 pb-16">
+            {!signedIn ? (
+              auth === 'signin' ? (
+                <SignIn email={email} hasPlayer={player.name !== ''} onSuccess={startSession} onSocial={onSocial} onSignUp={() => setAuth('signup')} onBack={() => setAuth('landing')} />
+              ) : (
+                <Gate
+                  onStart={(p, e) => { setPlayer(p); setEmail(e); save('qb_player', p); save('qb_email', e); startSession(); }}
+                  onSocial={onSocial}
+                  onSignIn={() => setAuth('signin')}
+                  onBack={() => setAuth('landing')}
+                />
+              )
+            ) : (
+              <>
+                {isTab && (
+                  <nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="Sections">
+                    {TAB_ORDER.filter((t) => un[t]).map((t) => (
+                      <button key={t} aria-current={shown === t} onClick={() => openTab(t)} className={`relative rounded-full border-2 px-4 py-1.5 text-sm font-bold ${shown === t ? 'border-violet bg-violet text-white' : 'border-line text-ink'}`}>
+                        {TAB_LABEL[t]}
+                        {t !== 'setup' && !visited.includes(t) && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-gold" aria-label="New" />}
+                      </button>
+                    ))}
+                    {nextLocked && <span className="rounded-full border border-dashed border-line px-3 py-1 text-xs text-mute">🔒 Next unlock: {TAB_LABEL[nextLocked]} · {UNLOCK_HINT[nextLocked]}</span>}
+                  </nav>
+                )}
+                {shown === 'setup' && (<><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>)}
+                {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} />}
+                {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
+                {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
+                {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
+                {shown === 'squad' && <Squad game={game} player={player} onNudge={(n) => toast(`Nudge sent to ${n}`)} />}
+                {shown === 'portfolio' && <Portfolio game={game} hist={hist} course={course} />}
+                {shown === 'busy' && <Busy message={busy.msg} error={busy.err} onBack={() => setView('setup')} />}
+                {shown === 'lesson' && course && (
+                  <Lesson key={`${course.title}-${li}`} lesson={course.lessons[li]} index={li} total={course.lessons.length} title={course.title} onAnswer={onAnswer} onNext={onNext} onSave={saveOffline} />
+                )}
+                {shown === 'exam' && course && (
+                  <div className="card mt-8">
+                    <h2 className="text-3xl">{mock ? 'Timed mock boss ⏱' : 'Boss exam ⚔️'}</h2>
+                    {mock && <Countdown endsAt={mock.end} onEnd={() => finish(answers.current)} />}
+                    <GuideTip>You can change an answer until you submit. Score 70% or more to defeat the boss.</GuideTip>
+                    <Quiz key={mock ? 'mock' : 'boss'} items={examItems} instant={false} onChange={(a) => { answers.current = a; }} onDone={finish} doneLabel="Submit exam" />
+                  </div>
+                )}
+                {shown === 'quick' && quick && (
+                  <div className="card mt-8">
+                    <h2 className="text-3xl">Review: {game.rev?.[quick.i]?.topic}</h2>
+                    <Quiz key={quick.i} items={quick.qs} instant onDone={finishReview} doneLabel="Finish review" />
+                  </div>
+                )}
+                {shown === 'result' && res && <Result res={res} earned={earned} onAgain={() => setView('setup')} onMock={startMock} />}
+              </>
             )}
-            {view === 'quests' ? (
-              <Quests game={game} player={player} onPhoto={changePhoto} />
-            ) : view === 'setup' || !course ? (
-              <Setup onCourse={onCourse} />
-            ) : view === 'lesson' ? (
-              <Lesson
-                lesson={course.lessons[li]}
-                index={li}
-                total={course.lessons.length}
-                title={course.title}
-                onAnswer={onAnswer}
-                onNext={() => {
-                  addXP(20, 'Lesson complete');
-                  quest('l');
-                  if (li < course.lessons.length - 1) setLi(li + 1);
-                  else setView('exam');
-                  window.scrollTo(0, 0);
-                }}
-              />
-            ) : view === 'exam' ? (
-              <div className="card mt-8">
-                <h2 className="text-3xl">Boss exam ⚔️</h2>
-                <p className="mb-4 text-sm text-mute">Answer all {course.exam.length} questions, then submit. Score 70% to win.</p>
-                <Quiz items={course.exam} instant={false} onDone={finish} doneLabel="Submit exam" />
-              </div>
-            ) : res ? (
-              <Result res={res} earned={earned} onAgain={() => setView('setup')} />
-            ) : null}
-          </>
-        )}
-      </main>
+          </main>
+        </>
       )}
       {toasts[0] && (
         <div role="status" className="fixed bottom-6 left-1/2 z-40 w-max max-w-[90vw] -translate-x-1/2 rounded-full border-2 border-gold bg-deep px-6 py-2.5 text-center font-semibold text-white shadow-xl">

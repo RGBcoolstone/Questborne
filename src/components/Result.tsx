@@ -1,6 +1,6 @@
 import type { ExamResult } from '../types';
 
-export default function Result({ res, earned, onAgain }: { res: ExamResult; earned: number; onAgain: () => void }) {
+export default function Result({ res, earned, onAgain, onMock }: { res: ExamResult; earned: number; onAgain: () => void; onMock: () => void }) {
   const won = res.score >= Math.ceil(res.total * 0.7);
   return (
     <>
@@ -29,7 +29,10 @@ export default function Result({ res, earned, onAgain }: { res: ExamResult; earn
           ))}
         </div>
       )}
-      <button className="btn" onClick={onAgain}>Play again</button>
+      <div className="flex flex-wrap gap-3">
+        <button className="btn" onClick={onMock}>⏱ Timed mock exam</button>
+        <button className="btn-alt" onClick={onAgain}>Play again</button>
+      </div>
     </>
   );
 }

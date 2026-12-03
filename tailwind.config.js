@@ -1,4 +1,4 @@
-/** StudyHall "fantasy academy" palette: midnight navy, brass gold, royal violet. */
+/** Questborne "fantasy academy" palette: midnight navy, brass gold, royal violet. */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {

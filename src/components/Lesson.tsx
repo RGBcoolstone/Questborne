@@ -1,26 +1,70 @@
+import { useState } from 'react';
 import type { Lesson as L } from '../types';
+import GuideTip from './GuideTip';
 import Quiz from './Quiz';
 
-type Props = { lesson: L; index: number; total: number; title: string; onAnswer: (ok: boolean) => void; onNext: () => void };
+type Props = { lesson: L; index: number; total: number; title: string; onAnswer: (ok: boolean) => void; onNext: () => void; onSave: () => void };
+const STAGES = ['Learn it', 'See it', 'Prove it'];
 
-export default function Lesson({ lesson, index, total, title, onAnswer, onNext }: Props) {
+/** Each lesson is three short stages, so players meet one idea at a time. */
+export default function Lesson({ lesson, index, total, title, onAnswer, onNext, onSave }: Props) {
+  const [stage, setStage] = useState(0);
+  const [tools, setTools] = useState(false);
   const last = index === total - 1;
+  const listen = () => {
+    try {
+      if (speechSynthesis.speaking) return speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(`${lesson.title}. ${lesson.explain} Example. ${lesson.example}`));
+    } catch { /* speech not supported */ }
+  };
   return (
     <>
-      <p className="mt-6 text-sm text-mute">{title}</p>
+      <p className="mt-6 text-sm text-mute">{title} · Lesson {index + 1} of {total}</p>
       <div className="my-2 h-1.5 overflow-hidden rounded bg-line">
-        <i className="block h-full bg-gradient-to-r from-violet to-gold transition-all" style={{ width: `${(index / (total + 1)) * 100}%` }} />
+        <i className="block h-full bg-gradient-to-r from-violet to-gold transition-all" style={{ width: `${((index + (stage + 1) / 3) / (total + 1)) * 100}%` }} />
       </div>
+      <ol className="my-3 flex gap-2" aria-label="Lesson stages">
+        {STAGES.map((s, i) => (
+          <li key={s} aria-current={i === stage ? 'step' : undefined} className={`rounded-full border px-3 py-1 text-xs font-bold ${i === stage ? 'border-gold bg-gold/15 text-white' : i < stage ? 'border-gold/50 text-gold' : 'border-line text-mute'}`}>
+            {i < stage ? '✓ ' : ''}{s}
+          </li>
+        ))}
+      </ol>
       <div className="card">
-        <h2 className="text-3xl">Lesson {index + 1}: {lesson.title}</h2>
-        <p className="mt-3 whitespace-pre-wrap">{lesson.explain}</p>
-        <div className="my-3 rounded-lg border-l-4 border-gold bg-night p-4"><b>Worked example</b><p className="whitespace-pre-wrap">{lesson.example}</p></div>
-        <div className="my-3 rounded-lg border-l-4 border-cyan bg-night p-4"><b>Think of it like this</b><p className="whitespace-pre-wrap">{lesson.analogy}</p></div>
-        {lesson.source && <p className="text-sm text-mute">From your notes: {lesson.source}</p>}
+        <h2 className="text-3xl">{lesson.title}</h2>
+        {stage === 0 && (
+          <>
+            <p className="mt-3 whitespace-pre-wrap">{lesson.explain}</p>
+            <GuideTip>Read this once, then move on. You will see an example next.</GuideTip>
+            <button className="btn" onClick={() => setStage(1)}>Next: see it</button>
+          </>
+        )}
+        {stage === 1 && (
+          <>
+            <div className="my-3 rounded-lg border-l-4 border-gold bg-night p-4"><b>Worked example</b><p className="whitespace-pre-wrap">{lesson.example}</p></div>
+            <div className="my-3 rounded-lg border-l-4 border-cyan bg-night p-4"><b>Think of it like this</b><p className="whitespace-pre-wrap">{lesson.analogy}</p></div>
+            {lesson.source && <p className="text-sm text-mute">From your notes: {lesson.source}</p>}
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button className="btn-alt" onClick={() => setStage(0)}>Back</button>
+              <button className="btn" onClick={() => setStage(2)}>Next: prove it</button>
+            </div>
+          </>
+        )}
+        {stage === 2 && (
+          <>
+            <GuideTip>Answer all {lesson.quiz.length} questions. Right answers in a row build a combo for bonus XP.</GuideTip>
+            <Quiz key={index} items={lesson.quiz} instant onAnswer={onAnswer} onDone={onNext} doneLabel={last ? 'Fight the boss ⚔️' : 'Next lesson'} />
+          </>
+        )}
       </div>
-      <div className="card">
-        <h2 className="mb-3 text-3xl">Quick check</h2>
-        <Quiz key={index} items={lesson.quiz} instant onAnswer={onAnswer} onDone={onNext} doneLabel={last ? 'Fight the boss ⚔️' : 'Next lesson'} />
+      <div className="mb-4">
+        <button className="inline-flex min-h-[36px] items-center text-sm font-bold text-gold underline" aria-expanded={tools} onClick={() => setTools(!tools)}>{tools ? 'Hide tools' : 'More tools'}</button>
+        {tools && (
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button className="btn-alt" onClick={listen}>🔊 Listen</button>
+            <button className="btn-alt" onClick={onSave}>⬇ Save offline</button>
+          </div>
+        )}
       </div>
     </>
   );

@@ -2,6 +2,7 @@
 import express from 'express';
 import { GoogleGenAI } from '@google/genai';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { registerFeatures } from './features';
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -144,6 +145,9 @@ ${text.slice(0, 14000)}`;
   }
 });
 
+// Mock exam, spaced review, explain-it-back and career paths
+registerFeatures(app, ai, MODEL);
+
 // Google and Apple authentication
 
 const GOOGLE_ID = process.env.GOOGLE_CLIENT_ID;
@@ -241,5 +245,5 @@ app.post('/api/auth/apple', async (req, res) => {
 });
 
 app.listen(8787, () => {
-  console.log(`StudyHall API running on http://localhost:8787`);
+  console.log(`Questborne API running on http://localhost:8787`);
 });

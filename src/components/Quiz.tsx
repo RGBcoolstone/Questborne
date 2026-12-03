@@ -5,16 +5,19 @@ type Props = {
   items: Q[];
   instant: boolean;
   onAnswer?: (correct: boolean) => void;
+  onChange?: (answers: (number | null)[]) => void;
   onDone: (answers: (number | null)[]) => void;
   doneLabel: string;
 };
 
-export default function Quiz({ items, instant, onAnswer, onDone, doneLabel }: Props) {
+export default function Quiz({ items, instant, onAnswer, onChange, onDone, doneLabel }: Props) {
   const [a, setA] = useState<(number | null)[]>(() => items.map(() => null));
 
   const pick = (qi: number, oi: number) => {
     if (instant && a[qi] !== null) return;
-    setA((p) => p.map((x, i) => (i === qi ? oi : x)));
+    const next = a.map((x, i) => (i === qi ? oi : x));
+    setA(next);
+    onChange?.(next);
     if (instant) onAnswer?.(oi === items[qi].answer);
   };
 

@@ -1,15 +1,22 @@
 import { useState } from 'react';
 import { buildCourse } from '../lib/api';
 import { pdfText } from '../lib/pdf';
-import type { Course } from '../types';
+import type { Course, CourseContext } from '../types';
+import GuideTip from './GuideTip';
+import PageHead from './PageHead';
+import Stepper from './Stepper';
 
 const MAX = 14000;
 const LANGS = ['English', 'Nigerian Pidgin', 'Yoruba', 'Igbo', 'Hausa'];
+const STEPS = ['Your notes', 'Stuck point', 'Build'];
 
-export default function Setup({ onCourse }: { onCourse: (c: Course) => void }) {
+/** Staged disclosure: notes first, then the stuck point, then build. Language hides under "More options". */
+export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseContext) => void }) {
+  const [step, setStep] = useState(0);
   const [text, setText] = useState('');
   const [stuck, setStuck] = useState('');
   const [lang, setLang] = useState(LANGS[0]);
+  const [more, setMore] = useState(false);
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -26,12 +33,18 @@ export default function Setup({ onCourse }: { onCourse: (c: Course) => void }) {
     }
   };
 
-  const go = async () => {
-    if (text.trim().length < 80 || !stuck.trim()) return setInfo('Add your notes (a few lines at least) and say where you’re stuck.');
+  const next = () => {
+    if (step === 0 && text.trim().length < 80) return setInfo('Add a few lines of notes first (at least a short paragraph).');
+    if (step === 1 && !stuck.trim()) return setInfo('Tell the guide where you’re stuck, even in a few words.');
+    setInfo('');
+    setStep(step + 1);
+  };
+  const build = async () => {
     setBusy(true);
-    setInfo('Building your course… this can take up to a minute.');
+    setInfo('');
     try {
-      onCourse(await buildCourse({ text: text.trim(), stuck: stuck.trim(), lang }));
+      const info2 = { text: text.trim(), stuck: stuck.trim(), lang };
+      onCourse(await buildCourse(info2), info2);
     } catch (e) {
       setInfo(e instanceof Error ? e.message : 'Something went wrong.');
       setBusy(false);
@@ -40,23 +53,51 @@ export default function Setup({ onCourse }: { onCourse: (c: Course) => void }) {
 
   return (
     <>
-      <div className="pt-6">
-        <div className="mb-4 h-1 w-16 rounded bg-gradient-to-r from-violet to-gold" />
-        <h2 className="text-4xl">What do you need help with?</h2>
-      </div>
+      <PageHead title="Start a quest" sub="Turn your own notes into a course, a quiz and a boss exam." />
+      <Stepper steps={STEPS} current={step} />
       <div className="card">
-        <label className="label" htmlFor="notes">Your notes</label>
-        <textarea id="notes" rows={6} className="input" placeholder="Paste notes here, or upload a PDF below" value={text} onChange={(e) => setText(e.target.value)} />
-        <label className="label" htmlFor="file">Or upload a PDF or text file</label>
-        <input id="file" type="file" accept=".pdf,.txt,.md" className="input" onChange={(e) => onFile(e.target.files?.[0])} />
-        <label className="label" htmlFor="stuck">Where are you stuck?</label>
-        <textarea id="stuck" rows={2} className="input" placeholder="e.g. I don’t understand normalisation in chapter 3" value={stuck} onChange={(e) => setStuck(e.target.value)} />
-        <label className="label" htmlFor="lang">Explain in</label>
-        <select id="lang" className="input" value={lang} onChange={(e) => setLang(e.target.value)}>
-          {LANGS.map((l) => <option key={l}>{l}</option>)}
-        </select>
-        <button className="btn" disabled={busy} onClick={go}>{busy ? 'Building…' : 'Build my course'}</button>
-        <p role="status" className="mt-3 text-sm text-mute">{info}</p>
+        {step === 0 && (
+          <>
+            <GuideTip>Paste a few paragraphs from your lecture notes, or upload a PDF. The AI only uses what you give it.</GuideTip>
+            <label className="label" htmlFor="notes">Your notes</label>
+            <textarea id="notes" rows={7} className="input" placeholder="Paste notes here, or upload a PDF below" value={text} onChange={(e) => setText(e.target.value)} />
+            <label className="label" htmlFor="file">Or upload a PDF or text file</label>
+            <input id="file" type="file" accept=".pdf,.txt,.md" className="input" onChange={(e) => onFile(e.target.files?.[0])} />
+          </>
+        )}
+        {step === 1 && (
+          <>
+            <GuideTip>The more specific, the better. “I don’t get normalisation in chapter 3” beats “databases”.</GuideTip>
+            <label className="label" htmlFor="stuck">Where are you stuck?</label>
+            <textarea id="stuck" rows={3} className="input" placeholder="e.g. I don’t understand normalisation in chapter 3" value={stuck} onChange={(e) => setStuck(e.target.value)} />
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <GuideTip>Ready. The guide will write 3 lessons, quizzes after each, and a boss exam.</GuideTip>
+            <div className="mb-3 rounded-lg border-l-4 border-gold bg-night p-4 text-sm">
+              <p><b>Notes:</b> {text.trim().length.toLocaleString()} characters</p>
+              <p><b>Stuck on:</b> {stuck.trim()}</p>
+              <p><b>Explained in:</b> {lang}</p>
+            </div>
+            <button className="mb-3 flex min-h-[36px] items-center text-sm font-bold text-gold underline" aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? 'Hide options' : 'More options: change the language'}
+            </button>
+            {more && (
+              <>
+                <label className="label" htmlFor="lang">Explain in</label>
+                <select id="lang" className="input" value={lang} onChange={(e) => setLang(e.target.value)}>
+                  {LANGS.map((l) => <option key={l}>{l}</option>)}
+                </select>
+              </>
+            )}
+          </>
+        )}
+        {info && <p role="status" className="mb-3 text-sm text-mute">{info}</p>}
+        <div className="flex flex-wrap gap-3">
+          {step > 0 && <button className="btn-alt" disabled={busy} onClick={() => { setInfo(''); setStep(step - 1); }}>Back</button>}
+          {step < 2 ? <button className="btn" onClick={next}>Next</button> : <button className="btn" disabled={busy} onClick={build}>{busy ? 'Building… (up to a minute)' : 'Build my course'}</button>}
+        </div>
       </div>
     </>
   );

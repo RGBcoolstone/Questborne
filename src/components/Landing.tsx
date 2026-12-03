@@ -1,6 +1,7 @@
 import { diceUrl } from '../lib/avatars';
 import Avatar from './Avatar';
 import Logo from './Logo';
+import MusicToggle from './MusicToggle';
 
 const STEPS = [
   ['1', 'Upload your notes', 'A PDF, a text file or pasted notes.'],
@@ -17,10 +18,10 @@ const FEATURES = [
 ];
 const RANKS = ['Rookie', 'Appren.', 'Scholar', 'Strateg.', 'Master', 'Legend'];
 
-type Props = { onSignUp: () => void; onSignIn: () => void };
+type Props = { onSignUp: () => void; onSignIn: () => void; music: { on: boolean; toggle: () => void } };
 
 /** Public landing page shown before sign up or sign in. */
-export default function Landing({ onSignUp, onSignIn }: Props) {
+export default function Landing({ onSignUp, onSignIn, music }: Props) {
   const Buttons = ({ light = false }: { light?: boolean }) => (
     <div className="flex flex-wrap gap-3">
       <button className={light ? 'rounded-xl bg-white px-6 py-3 font-bold text-night' : 'btn'} onClick={onSignUp}>Sign up</button>
@@ -30,13 +31,14 @@ export default function Landing({ onSignUp, onSignIn }: Props) {
   return (
     <div className="mx-auto max-w-5xl px-5 pb-16">
       <nav className="flex items-center justify-between py-4" aria-label="Main">
-        <div className="flex items-center gap-2.5 font-display text-2xl font-extrabold">
+        <div className="flex items-center gap-2.5 font-display text-xl font-extrabold sm:text-2xl">
           <Logo />
-          <span className="leading-none">Questborne<small className="ml-2 align-middle text-[10px] font-bold tracking-[.35em] text-gold">ACADEMY</small></span>
+          <span className="leading-none max-[359px]:hidden">Questborne<small className="ml-2 hidden align-middle text-[10px] font-bold tracking-[.35em] text-gold sm:inline">ACADEMY</small></span>
         </div>
-        <div className="flex gap-2">
-          <button className="btn-alt px-4 py-2 text-sm" onClick={onSignIn}>Sign in</button>
-          <button className="btn px-4 py-2 text-sm" onClick={onSignUp}>Sign up</button>
+        <div className="flex items-center gap-2">
+          <MusicToggle on={music.on} onToggle={music.toggle} />
+          <button className="btn-alt hidden px-4 py-2 text-sm sm:inline-flex" onClick={onSignIn}>Sign in</button>
+          <button className="btn whitespace-nowrap px-4 py-2 text-sm" onClick={onSignUp}>Sign up</button>
         </div>
       </nav>
 
@@ -95,12 +97,13 @@ export default function Landing({ onSignUp, onSignIn }: Props) {
           <p className="text-sm text-mute">A new level every 150 XP.</p>
           <div className="mt-3 flex h-32 items-end gap-2">
             {RANKS.map((r, i) => (
-              <div key={r} className="flex flex-1 flex-col justify-end gap-1 text-center text-xs font-bold">
+              <div key={r} className="flex min-w-0 flex-1 flex-col justify-end gap-1 text-center text-xs font-bold">
                 <i className={`block rounded-t-md ${i === RANKS.length - 1 ? 'bg-gold' : 'bg-violet'}`} style={{ height: 22 + i * 16 }} />
-                {r}
+                <span className="hidden sm:block">{r}</span>
               </div>
             ))}
           </div>
+          <p className="mt-2 flex justify-between text-xs font-semibold text-mute sm:hidden"><span>Rookie</span><span>Legend</span></p>
         </div>
         <div className="card m-0">
           <h3 className="text-xl">Learn in your language</h3>
