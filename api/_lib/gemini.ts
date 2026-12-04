@@ -11,7 +11,7 @@ let client: GoogleGenAI | null | undefined;
 
 function getClient() {
   if (client !== undefined) return client;
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.GEMINI_API_KEY?.trim();
   client = key ? new GoogleGenAI({ apiKey: key }) : null;
   return client;
 }
