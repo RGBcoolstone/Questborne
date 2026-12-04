@@ -4,8 +4,7 @@ Level up your studying. Upload your notes, say where you are stuck, and get a sh
 AI-built course with quizzes and a boss exam. Earn XP, build combos, finish daily quests,
 climb the ranks and collect badges.
 
-**Stack:** React + TypeScript + Tailwind CSS (Vite), plus a small Node/Express (TypeScript)
-API that calls **Google Gemini** to build courses, so your key never reaches the browser.
+**Stack:** React + TypeScript + Tailwind CSS (Vite), plus server-side **Google Gemini** API functions for Vercel. The Gemini key stays on the server and is never bundled into the browser.
 The Tailwind and PostCSS config files are plain JavaScript.
 
 ## Run it
