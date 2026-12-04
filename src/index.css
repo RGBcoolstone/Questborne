@@ -149,3 +149,28 @@ main > * { animation: page-enter .48s cubic-bezier(.2,.75,.25,1) both; }
   .magic-fireflies i { width: 4px; height: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .magic-fireflies i { animation: none !important; opacity: .5; } }
+
+
+/* Learning-first landing experience */
+.landing-demo { position: relative; }
+.landing-quiz-card { background: linear-gradient(145deg, rgba(35,31,82,.98), rgba(13,17,43,.98)); }
+.landing-quiz-card button:disabled { cursor: default; }
+.landing-quiz-card button:focus-visible, .landing-faq summary:focus-visible { outline: 2px solid #e0b84a; outline-offset: 3px; }
+.landing-faq details[open] { border-color: rgba(224,184,74,.75); }
+.landing-faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.landing-faq summary::-webkit-details-marker { display: none; }
+.landing-faq summary::after { content: '+'; color: #e0b84a; font-size: 1.35rem; line-height: 1; }
+.landing-faq details[open] summary::after { content: '−'; }
+.landing-page .card { backdrop-filter: blur(8px); }
+.landing-page .landing-hero > div:first-child { animation: hero-rise .7s ease both; }
+.landing-page .landing-hero > div:last-child { animation: hero-rise .85s .08s ease both; }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 639px) {
+  .landing-demo { margin-block: 2rem; }
+  .landing-demo h2 { font-size: 2rem; }
+  .landing-quiz-card { padding: 1.1rem; }
+  .landing-faq .card { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .landing-hero > div:first-child, .landing-page .landing-hero > div:last-child { animation: none !important; }
+}
