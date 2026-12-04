@@ -9,7 +9,7 @@ const STEPS=['Pick your hero','Name your hero','Create your account'];
 export default function Gate({onSocial,onSignIn,onBack}:Props){
  const [step,setStep]=useState(0),[seeds,setSeeds]=useState<string[]>(()=>randomSeeds()),[style,setStyle]=useState<string>(AVATAR_STYLES[0].id),[avatar,setAvatar]=useState(()=>diceUrl(AVATAR_STYLES[0].id,seeds[0])),[name,setName]=useState(''),[err,setErr]=useState('');
  const file=useRef<HTMLInputElement>(null); const custom=avatar.startsWith('data:');
- const next=()=>{if(step===1&&name.trim().length<2)return setErr('Pick a player name (2+ letters).');setErr('');setStep(step+1);};
+ const next=()=>{if(step===1&&name.trim().length<2)return setErr('Pick a player name (2+ letters).');if(step===1)window.localStorage.setItem('qb_pending_player_name',name.trim());setErr('');setStep(step+1);};
  const pick=async(f?:File)=>{if(!f)return;try{setAvatar(await resizeToAvatar(f));setErr('')}catch(e){setErr(e instanceof Error?e.message:'Could not use photo.')}};
  const complete=(p:Profile)=>onSocial({...p,name:name.trim()||p.name,picture:custom?avatar:p.picture});
  return <><div className="pt-8"><div className="mb-4 h-1 w-16 rounded bg-gradient-to-r from-violet to-gold"/><h1 className="text-4xl sm:text-5xl">Create your hero</h1><p className="mt-3 max-w-prose text-mute">Choose your look, pick a player name, then secure your progress with a real account.</p></div><Stepper steps={STEPS} current={step}/><div className="card">
