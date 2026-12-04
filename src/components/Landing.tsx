@@ -29,20 +29,20 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
     </div>
   );
   return (
-    <div className="mx-auto max-w-5xl px-5 pb-16">
-      <nav className="flex items-center justify-between py-4" aria-label="Main">
+    <div className="landing-page mx-auto max-w-5xl px-5 pb-24 sm:pb-16">
+      <nav className="landing-nav flex items-center justify-between py-4" aria-label="Main">
         <div className="flex items-center gap-2.5 font-display text-xl font-extrabold sm:text-2xl">
           <Logo />
           <span className="leading-none max-[359px]:hidden">Questborne<small className="ml-2 hidden align-middle text-[10px] font-bold tracking-[.35em] text-gold sm:inline">ACADEMY</small></span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="landing-nav-actions flex items-center gap-2">
           <MusicToggle on={music.on} onToggle={music.toggle} />
           <button className="btn-alt hidden px-4 py-2 text-sm sm:inline-flex" onClick={onSignIn}>Sign in</button>
           <button className="btn whitespace-nowrap px-4 py-2 text-sm" onClick={onSignUp}>Sign up</button>
         </div>
       </nav>
 
-      <section className="grid items-center gap-9 py-8 md:grid-cols-[1.15fr_.85fr]">
+      <section className="landing-hero grid items-center gap-9 py-8 md:grid-cols-[1.15fr_.85fr]">
         <div>
           <p className="mb-2 text-xs font-bold tracking-[3px] text-gold">THE STUDY QUEST</p>
           <h1 className="text-4xl sm:text-6xl">Level up your <span className="bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent">studying.</span></h1>
@@ -63,7 +63,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         </div>
       </section>
 
-      <section className="py-8">
+      <section className="landing-section py-8">
         <h2 className="text-4xl">How it works</h2>
         <p className="text-mute">Three steps from a pile of notes to a boss fight.</p>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -90,7 +90,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         </div>
       </section>
 
-      <section className="grid gap-4 py-4 md:grid-cols-2">
+      <section className="landing-section grid gap-4 py-4 md:grid-cols-2">
         <div className="card m-0">
           <h3 className="text-xl">Climb the ranks</h3>
           <p className="text-sm text-mute">A new level every 150 XP.</p>
@@ -111,11 +111,12 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         </div>
       </section>
 
-      <section className="my-10 rounded-3xl border border-gold bg-gradient-to-b from-[#5b3fd4] to-[#3f2a94] px-6 py-9 text-center text-white outline outline-1 -outline-offset-8 outline-gold/35">
+      <section className="landing-cta my-10 rounded-3xl border border-gold bg-gradient-to-b from-[#5b3fd4] to-[#3f2a94] px-6 py-9 text-center text-white outline outline-1 -outline-offset-8 outline-gold/35">
         <h2 className="text-4xl">Begin your quest</h2>
         <p className="mb-5 mt-1 text-white/80">Pick an avatar, choose a name and start your first course.</p>
         <div className="flex justify-center"><Buttons light /></div>
       </section>
+      <div className="landing-mobile-dock sm:hidden"><button className="landing-dock-signin" onClick={onSignIn}>Sign in</button><button className="landing-dock-signup" onClick={onSignUp}>Begin quest ✦</button></div>
     </div>
   );
 }
