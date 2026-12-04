@@ -7,7 +7,11 @@ import { registerFeatures } from './features';
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
-const KEY = process.env.GEMINI_API_KEY;
+const KEY = process.env.GEMINI_API_KEY?.trim();
+
+if (KEY && !KEY.startsWith('AIza') && !KEY.startsWith('AQ.')) {
+  console.warn('GEMINI_API_KEY has an unrecognised format. Google AI Studio keys may start with AIza or AQ.');
+}
 const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.8-flash';
 
 const ai = KEY ? new GoogleGenAI({ apiKey: KEY }) : null;
