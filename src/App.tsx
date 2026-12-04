@@ -20,7 +20,8 @@ import SignIn from './components/SignIn';
 import Splash from './components/Splash';
 import Squad from './components/Squad';
 import { mockExam, reviewQuiz } from './lib/api';
-import type { Profile } from './lib/auth';
+import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
+import { readPlayerData, writePlayerData } from './lib/cloud';
 import { diceUrl, randomSeeds } from './lib/avatars';
 import { BADGES, QUESTS, applyXP, level, tickQuest, type QKey } from './lib/game';
 import { resizeToAvatar } from './lib/image';
@@ -39,7 +40,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function App() {
   const [splash, setSplash] = useState(true);
-  const [session, setSession] = useState<boolean>(() => load('qb_session', false));
+  const [session, setSession] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [cloudReady, setCloudReady] = useState(false);
   const [auth, setAuth] = useState<'landing' | 'signin' | 'signup'>('landing');
   const [email, setEmail] = useState<string>(() => load('qb_email', ''));
   const [player, setPlayer] = useState<Player>(() => load('qb_player', NOBODY));
@@ -68,7 +71,34 @@ export default function App() {
   const finishing = useRef(false);
 
   // ---------- auth / derived ----------
-  const signedIn = session && EMAIL_RE.test(email) && player.name !== '';
+  const signedIn = session && !!userId && EMAIL_RE.test(email) && player.name !== '';
+
+  useEffect(() => subscribeAuth(async (p) => {
+    setCloudReady(false);
+    if (!p) { setUserId(null); setSession(false); setCloudReady(true); return; }
+    setUserId(p.uid); setSession(true); setEmail(p.email);
+    const localPlayer = load<Player>('qb_player', NOBODY);
+    const localState = { player: localPlayer, game: load<Game>('qb_game', EMPTY), course: load<Stored | null>('qb_course', null), hist: load<HistItem[]>('qb_hist', []), savedList: load<SavedCourse[]>('qb_saved', []), prog: load<Progress>('qb_progress', { built:false, lesson:false, boss:false }), visited: load<string[]>('qb_visited', []) };
+    try {
+      const remote = await readPlayerData(p.uid);
+      const state = remote ?? localState;
+      const nextPlayer = (state.player as Player | undefined) ?? { name:p.name, avatar:p.picture ?? NOBODY.avatar };
+      setPlayer(nextPlayer); setGame((state.game as Game | undefined) ?? EMPTY); ref.current = (state.game as Game | undefined) ?? EMPTY;
+      const savedCourse = state.course as Stored | null | undefined; setCourse(savedCourse?.course ?? null); setCtx(savedCourse?.ctx ?? {text:'',stuck:'',lang:'English'});
+      setHist((state.hist as HistItem[] | undefined) ?? []); setSavedList((state.savedList as SavedCourse[] | undefined) ?? []);
+      setProg((state.prog as Progress | undefined) ?? {built:false,lesson:false,boss:false}); setVisited((state.visited as string[] | undefined) ?? []);
+      save('qb_player',nextPlayer); save('qb_game',state.game ?? EMPTY); save('qb_course',savedCourse ?? null); save('qb_hist',state.hist ?? []); save('qb_saved',state.savedList ?? []); save('qb_progress',state.prog ?? {built:false,lesson:false,boss:false}); save('qb_visited',state.visited ?? []);
+      if (!remote) await writePlayerData(p.uid,localState,{email:p.email,name:nextPlayer.name,avatar:nextPlayer.avatar});
+    } catch (e) { console.error('Questborne cloud sync failed',e); toast('Cloud sync unavailable. Check Firebase setup.'); }
+    setCloudReady(true); setView('setup');
+  }), []);
+
+  useEffect(() => {
+    if (!userId || !cloudReady) return;
+    const state = { player, game, course: course ? {course,ctx} : null, hist, savedList, prog, visited };
+    const id = window.setTimeout(() => { void writePlayerData(userId,state,{email,name:player.name,avatar:player.avatar}).catch(e=>console.error('Cloud save failed',e)); },700);
+    return () => window.clearTimeout(id);
+  }, [userId,cloudReady,player,game,course,ctx,hist,savedList,prog,visited,email]);
   const onLanding = !signedIn && auth === 'landing';
   const lvl = level(game.xp);
   const un = unlockedTabs({ hasCourse: !!course, exams: hist.length, level: lvl.n });
@@ -260,16 +290,8 @@ export default function App() {
   };
 
   // ---------- accounts ----------
-  const startSession = () => {
-    save('qb_session', true);
-    setSession(true);
-    setView('setup');
-  };
-  const signOut = () => {
-    save('qb_session', false);
-    setSession(false);
-    setAuth('landing');
-  };
+  const startSession = () => { setView('setup'); };
+  const signOut = () => { void firebaseSignOut().then(() => setAuth('landing')).catch(e => toast(e instanceof Error ? e.message : 'Could not sign out.')); };
   const onSocial = (p: Profile) => {
     const keep = email === p.email && player.avatar.startsWith('data:') ? player.avatar : p.picture || player.avatar || diceUrl('adventurer', randomSeeds(1)[0]);
     const next: Player = { name: p.name || p.email.split('@')[0], avatar: keep };
@@ -319,10 +341,9 @@ export default function App() {
           <main className="mx-auto max-w-3xl px-5 pb-16">
             {!signedIn ? (
               auth === 'signin' ? (
-                <SignIn email={email} hasPlayer={player.name !== ''} onSuccess={startSession} onSocial={onSocial} onSignUp={() => setAuth('signup')} onBack={() => setAuth('landing')} />
+                <SignIn onSocial={onSocial} onSignUp={() => setAuth('signup')} onBack={() => setAuth('landing')} />
               ) : (
                 <Gate
-                  onStart={(p, e) => { setPlayer(p); setEmail(e); save('qb_player', p); save('qb_email', e); startSession(); }}
                   onSocial={onSocial}
                   onSignIn={() => setAuth('signin')}
                   onBack={() => setAuth('landing')}
