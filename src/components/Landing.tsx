@@ -48,7 +48,6 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
           <h1 className="text-4xl sm:text-6xl">Level up your <span className="bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent">studying.</span></h1>
           <p className="my-5 max-w-[48ch] text-lg text-mute">Upload your notes, say where you’re stuck, and get a course, quizzes and a boss exam built just for you. Earn XP, climb the ranks and keep your streak alive.</p>
           <Buttons />
-          <p className="mt-3 text-sm text-mute">Demo: players are saved on this device only.</p>
         </div>
         <div className="card" aria-hidden="true">
           <div className="flex items-center justify-between">
