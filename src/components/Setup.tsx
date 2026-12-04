@@ -63,6 +63,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
             <textarea id="notes" rows={7} className="input" placeholder="Paste notes here, or upload a PDF below" value={text} onChange={(e) => setText(e.target.value)} />
             <label className="label" htmlFor="file">Or upload a PDF or text file</label>
             <input id="file" type="file" accept=".pdf,.txt,.md" className="input" onChange={(e) => onFile(e.target.files?.[0])} />
+            <p className="mt-2 text-right text-xs text-mute">{text.length.toLocaleString()} / {MAX.toLocaleString()} characters</p>
           </>
         )}
         {step === 1 && (
@@ -74,7 +75,15 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
         )}
         {step === 2 && (
           <>
-            <GuideTip>Ready. The guide will write 3 lessons, quizzes after each, and a boss exam.</GuideTip>
+            <GuideTip>Ready. Gemini will turn your notes into a guided learning path. You will learn each concept, work through examples, practise, then test your understanding.</GuideTip>
+            <div className="mb-3 rounded-xl border border-violet/50 bg-night/80 p-4">
+              <p className="mb-3 text-xs font-bold tracking-widest text-gold">YOUR LEARNING PATH</p>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div className="rounded-lg border border-line bg-white/5 p-3"><span className="text-lg">📖</span><p className="mt-1 font-bold">3 guided lessons</p><p className="text-xs text-mute">Understand the concepts step by step</p></div>
+                <div className="rounded-lg border border-line bg-white/5 p-3"><span className="text-lg">🧠</span><p className="mt-1 font-bold">9 practice questions</p><p className="text-xs text-mute">Check understanding after each lesson</p></div>
+                <div className="rounded-lg border border-line bg-white/5 p-3"><span className="text-lg">⚔️</span><p className="mt-1 font-bold">6-question boss exam</p><p className="text-xs text-mute">Test what you have learned</p></div>
+              </div>
+            </div>
             <div className="mb-3 rounded-lg border-l-4 border-gold bg-night p-4 text-sm">
               <p><b>Notes:</b> {text.trim().length.toLocaleString()} characters</p>
               <p><b>Stuck on:</b> {stuck.trim()}</p>
@@ -96,7 +105,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
         {info && <p role="status" className="mb-3 text-sm text-mute">{info}</p>}
         <div className="flex flex-wrap gap-3">
           {step > 0 && <button className="btn-alt" disabled={busy} onClick={() => { setInfo(''); setStep(step - 1); }}>Back</button>}
-          {step < 2 ? <button className="btn" onClick={next}>Next</button> : <button className="btn" disabled={busy} onClick={build}>{busy ? 'Building… (up to a minute)' : 'Build my course'}</button>}
+          {step < 2 ? <button className="btn" onClick={next}>Next</button> : <button className="btn" disabled={busy} onClick={build}>{busy ? 'Gemini is building your learning path…' : 'Build my course'}</button>}
         </div>
       </div>
     </>
