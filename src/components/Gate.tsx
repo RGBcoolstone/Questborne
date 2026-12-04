@@ -7,7 +7,7 @@ import Avatar from './Avatar'; import GuideTip from './GuideTip'; import SocialB
 type Props={onStart?:(p:Player,email:string)=>void;onSocial:(p:Profile)=>void;onSignIn:()=>void;onBack:()=>void};
 const STEPS=['Pick your hero','Name your hero','Create your account'];
 export default function Gate({onSocial,onSignIn,onBack}:Props){
- const [step,setStep]=useState(0),[seeds,setSeeds]=useState<string[]>(()=>randomSeeds()),[style,setStyle]=useState(AVATAR_STYLES[0].id),[avatar,setAvatar]=useState(()=>diceUrl(AVATAR_STYLES[0].id,seeds[0])),[name,setName]=useState(''),[err,setErr]=useState('');
+ const [step,setStep]=useState(0),[seeds,setSeeds]=useState<string[]>(()=>randomSeeds()),[style,setStyle]=useState<string>(AVATAR_STYLES[0].id),[avatar,setAvatar]=useState(()=>diceUrl(AVATAR_STYLES[0].id,seeds[0])),[name,setName]=useState(''),[err,setErr]=useState('');
  const file=useRef<HTMLInputElement>(null); const custom=avatar.startsWith('data:');
  const next=()=>{if(step===1&&name.trim().length<2)return setErr('Pick a player name (2+ letters).');setErr('');setStep(step+1);};
  const pick=async(f?:File)=>{if(!f)return;try{setAvatar(await resizeToAvatar(f));setErr('')}catch(e){setErr(e instanceof Error?e.message:'Could not use photo.')}};
