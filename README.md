@@ -29,8 +29,8 @@ npm run dev              # web on :5173, API on :8787
 - Career paths and a copyable portfolio profile
 - Listen to lessons, and save courses offline as text
 - Daily quests, XP, combos, ranks, streaks, badges, level-up screen
-- Demo squad and leaderboard (made-up teammates until the backend exists), WhatsApp share link
-- Google and Apple sign-in (needs your credentials), DiceBear and photo avatars
+- Firebase Authentication with Google and email/password sign-in; Apple sign-in is available after Apple provider setup
+- Firestore-backed player profiles and study progress, DiceBear and photo avatars
 - Original fantasy music on the landing page (generated in the browser, mutable)
 
 **Guided by design:** sign-up, Start a quest and every lesson are short stages; extras hide behind labelled
@@ -49,16 +49,18 @@ npm run dev              # web on :5173, API on :8787
 |---|---|
 | `GEMINI_API_KEY` | Gemini API key from Google AI Studio (a long key starting `AIza`, not a project ID) |
 | `GEMINI_MODEL` | Optional. Defaults to `gemini-3.8-flash` |
-| `GOOGLE_CLIENT_ID`, `VITE_GOOGLE_CLIENT_ID` | Google sign-in (optional) |
-| `APPLE_CLIENT_ID`, `VITE_APPLE_CLIENT_ID`, `VITE_APPLE_REDIRECT_URI` | Apple sign-in (optional) |
+| `VITE_FIREBASE_API_KEY` | Firebase web app configuration |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Authentication domain |
+| `VITE_FIREBASE_PROJECT_ID` | Firebase project ID |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Firebase Storage bucket |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase messaging sender ID |
+| `VITE_FIREBASE_APP_ID` | Firebase web app ID |
+| `VITE_FIREBASE_MEASUREMENT_ID` | Optional Firebase Analytics measurement ID |
 
 Never put a real key in `.env.example`. `.env` is git-ignored.
 
-## Flow
-Splash, then a **landing page** with **Sign up** and **Sign in** buttons, then the main site. Sign up
-creates a player (avatar, name, email); Sign in matches the email saved on this device; Sign out returns
-to the landing page. This is demo auth only (no password, data kept in the browser), so real accounts
-come later.
+## Accounts and cloud sync
+The landing page offers **Sign up** and **Sign in**. Players can create an account with email and password or use Google. Apple sign-in requires Apple provider credentials and configuration. Firebase Authentication manages accounts; Firestore stores each authenticated player's profile and study progress under their own user ID. Sign out returns to the landing page. Local browser storage is used for offline continuity, not as the only account store.
 
 ## Avatars
 Players pick a **DiceBear** avatar (Adventurer or Pixel art styles, with a shuffle button), or upload their own photo.
@@ -68,13 +70,8 @@ Players pick a **DiceBear** avatar (Adventurer or Pixel art styles, with a shuff
   style's licence on dicebear.com (some styles need attribution).
 - Uploaded photos (PNG, JPG, WebP or GIF, max 5 MB) are centre-cropped to 128 px and saved as a small JPEG in the browser.
 
-## Google and Apple sign-in
-- **Google:** create an OAuth client ID (type Web) in Google Cloud, add your site as an authorised JavaScript
-  origin, then set `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID`.
-- **Apple:** needs an Apple Developer Program membership and a Services ID with your HTTPS domain registered;
-  Apple does not allow plain `localhost`.
-- The server (`/api/auth/google`, `/api/auth/apple`) verifies each token with `jose`. It does **not** yet issue
-  a session cookie or store users. Add a database and sessions before launch.
+## Authentication setup
+Enable Google and Email/Password providers in Firebase Authentication. Add the production and preview domains you use to Firebase Authentication's authorised domains. Apple sign-in additionally requires an Apple Developer account, a Services ID, a signing key and Firebase Apple provider configuration.
 
 ## Look and feel
 A "fantasy academy" interface: midnight navy panels with a double brass-gold frame and a gem on the top edge,
@@ -101,9 +98,8 @@ WCAG AA text contrast (see `DESIGN_SYSTEM.md`), reduced-motion support, and a mu
 - `server/index.ts`: the Gemini course generator and Google/Apple token checks
 - `server/features.ts`: mock exam, review, explain-it-back and career-path routes
 
-## Next: the backend
-Real accounts and email verification, sessions, a database (users, progress, saved courses), real squads and
-leaderboards, server-side photo storage, scheduled WhatsApp reminders, rate limiting, an XP shop, an LMS integration.
+## Remaining production work
+Verify Apple sign-in after provider setup; add email verification and password reset flows; replace the currently illustrative squad experience with real multiplayer data; add server-side photo storage, scheduled reminders, rate limiting, and an LMS integration.
 
-## Before going live
-Add accounts, rate limiting on `/api/course`, and a privacy policy (NDPA).
+## Before wider launch
+Review Firebase security rules, add rate limiting on `/api/course`, publish a privacy policy aligned with Nigeria's NDPA, and complete end-to-end account and cloud-sync testing.
