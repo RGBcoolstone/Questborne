@@ -47,3 +47,65 @@
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
 @keyframes boom { from { transform: scale(0.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+
+/* Enchanted academy atmosphere */
+html { scroll-behavior: smooth; }
+body { position: relative; isolation: isolate; overflow-x: hidden; }
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  opacity: .7;
+  background:
+    radial-gradient(3px 3px at 12% 24%, rgba(255,226,126,.9), transparent 70%),
+    radial-gradient(2px 2px at 31% 72%, rgba(157,133,255,.9), transparent 70%),
+    radial-gradient(3px 3px at 68% 18%, rgba(255,222,122,.85), transparent 70%),
+    radial-gradient(2px 2px at 84% 64%, rgba(110,232,255,.8), transparent 70%),
+    radial-gradient(2px 2px at 53% 48%, rgba(255,226,126,.8), transparent 70%);
+  background-size: 420px 460px;
+  animation: firefly-drift 24s ease-in-out infinite alternate, firefly-glow 5s ease-in-out infinite;
+}
+body::after {
+  opacity: .22;
+  background: radial-gradient(ellipse at 50% 0%, rgba(116,87,245,.24), transparent 62%);
+  animation: aurora-breathe 12s ease-in-out infinite alternate;
+}
+@keyframes firefly-drift { from { transform: translate3d(-1.5%, -1%, 0); } to { transform: translate3d(1.5%, 2%, 0); } }
+@keyframes firefly-glow { 0%,100% { opacity: .3; filter: blur(.2px); } 50% { opacity: .85; filter: blur(1px); } }
+@keyframes aurora-breathe { from { opacity: .15; transform: scale(1); } to { opacity: .42; transform: scale(1.08); } }
+@keyframes page-enter { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+@keyframes card-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes nav-shimmer { 0%,100% { box-shadow: 0 0 0 rgba(154,125,255,0); } 50% { box-shadow: 0 0 18px rgba(154,125,255,.22); } }
+main > * { animation: page-enter .48s cubic-bezier(.2,.75,.25,1) both; }
+.card { animation: page-enter .55s ease both; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.card:hover { border-color: rgba(224,184,74,.85); box-shadow: inset 0 0 0 5px #141a45, inset 0 0 0 6px rgba(224,184,74,.32), 0 22px 42px -18px rgba(0,0,0,.68), 0 0 22px rgba(116,87,245,.12); }
+.btn, .btn-alt { transition: transform .2s ease, filter .2s ease, box-shadow .2s ease; }
+.btn:hover, .btn-alt:hover { transform: translateY(-2px); filter: brightness(1.12); }
+.quest-nav { position: sticky; top: 0; z-index: 30; margin: 1rem 0 1.25rem; padding: .5rem 0; }
+.quest-nav-inner {
+  display: flex; align-items: center; gap: .5rem; overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: .5rem;
+  border: 1px solid rgba(224,184,74,.22); border-radius: 1.25rem;
+  background: rgba(12,15,38,.82); backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+.quest-nav-inner::-webkit-scrollbar { display: none; }
+.quest-nav-item { flex: 0 0 auto; min-height: 40px; white-space: nowrap; color: #c6c2df; border-color: rgba(164,155,208,.22); transition: .2s ease; }
+.quest-nav-item:hover { border-color: rgba(224,184,74,.7); color: white; }
+.quest-nav-item.is-active { color: white; border-color: rgba(174,151,255,.9); background: linear-gradient(135deg, #7457f5, #4933a8); box-shadow: 0 0 18px rgba(116,87,245,.38), inset 0 1px rgba(255,255,255,.18); animation: nav-shimmer 3s ease-in-out infinite; }
+.quest-nav-unlock { flex: 0 0 auto; margin-left: auto; padding: .5rem .75rem; border: 1px dashed rgba(224,184,74,.35); border-radius: 999px; color: #b8b4cf; font-size: .7rem; white-space: nowrap; }
+@media (max-width: 767px) {
+  .quest-nav { position: fixed; top: auto; bottom: 0; left: 0; right: 0; margin: 0; padding: .45rem max(.5rem, env(safe-area-inset-left)) calc(.45rem + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, rgba(7,9,25,.94) 22%); }
+  .quest-nav-inner { gap: .4rem; border-radius: 1rem; padding: .45rem; background: rgba(12,15,38,.94); }
+  .quest-nav-item { min-height: 42px; padding: .6rem .8rem; font-size: .72rem; }
+  .quest-nav-unlock { display: none; }
+}
+@media (min-width: 768px) { .quest-nav { backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, main > *, .card, .quest-nav-item.is-active { animation: none !important; }
+}
