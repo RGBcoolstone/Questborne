@@ -1,0 +1,57 @@
+import { GoogleGenAI } from '@google/genai';
+
+export type ApiRequest = { method?: string; body?: Record<string, unknown> };
+export type ApiResponse = {
+  status: (code: number) => ApiResponse;
+  json: (body: unknown) => void;
+};
+
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+let client: GoogleGenAI | null | undefined;
+
+function getClient() {
+  if (client !== undefined) return client;
+  const key = process.env.GEMINI_API_KEY;
+  client = key ? new GoogleGenAI({ apiKey: key }) : null;
+  return client;
+}
+
+export function text(value: unknown, max: number) {
+  return typeof value === 'string' ? value.slice(0, max) : '';
+}
+
+export function validQuestion(q: any) {
+  return !!q && typeof q.q === 'string' && Array.isArray(q.options) &&
+    q.options.length === 4 && q.options.every((x: unknown) => typeof x === 'string') &&
+    Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3 &&
+    typeof q.why === 'string';
+}
+
+export async function generateJson(prompt: string, maxOutputTokens = 6000): Promise<any> {
+  const ai = getClient();
+  if (!ai) throw new Error('MISSING_GEMINI_KEY');
+  const response = await ai.models.generateContent({
+    model: MODEL,
+    contents: prompt,
+    config: { responseMimeType: 'application/json', maxOutputTokens, temperature: 0.35 },
+  });
+  if (!response.text) throw new Error('EMPTY_GEMINI_RESPONSE');
+  return JSON.parse(response.text);
+}
+
+export function methodGuard(req: ApiRequest, res: ApiResponse) {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed.' });
+    return false;
+  }
+  return true;
+}
+
+export function fail(res: ApiResponse, error: unknown, fallback: string) {
+  if (error instanceof Error && error.message === 'MISSING_GEMINI_KEY') {
+    res.status(500).json({ error: 'Course generation is not configured yet. Add GEMINI_API_KEY to the Vercel project environment variables.' });
+    return;
+  }
+  console.error('Questborne Gemini request failed:', error);
+  res.status(502).json({ error: fallback });
+}
