@@ -82,7 +82,10 @@ export default function App() {
     try {
       const remote = await readPlayerData(p.uid);
       const state = remote ?? localState;
-      const nextPlayer = (state.player as Player | undefined) ?? { name:p.name, avatar:p.picture ?? NOBODY.avatar };
+      const pendingName = !remote ? window.localStorage.getItem('qb_pending_player_name') : null;
+      const storedPlayer = state.player as Player | undefined;
+      const nextPlayer = storedPlayer ? { ...storedPlayer, name: pendingName || storedPlayer.name || p.name } : { name:pendingName || p.name, avatar:p.picture ?? NOBODY.avatar };
+      if (!remote && pendingName) window.localStorage.removeItem('qb_pending_player_name');
       setPlayer(nextPlayer); setGame((state.game as Game | undefined) ?? EMPTY); ref.current = (state.game as Game | undefined) ?? EMPTY;
       const savedCourse = state.course as Stored | null | undefined; setCourse(savedCourse?.course ?? null); setCtx(savedCourse?.ctx ?? {text:'',stuck:'',lang:'English'});
       setHist((state.hist as HistItem[] | undefined) ?? []); setSavedList((state.savedList as SavedCourse[] | undefined) ?? []);
