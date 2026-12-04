@@ -296,6 +296,7 @@ export default function App() {
   const startSession = () => { setView('setup'); };
   const signOut = () => { void firebaseSignOut().then(() => setAuth('landing')).catch(e => toast(e instanceof Error ? e.message : 'Could not sign out.')); };
   const onSocial = (p: Profile) => {
+    if (p.name) window.localStorage.setItem('qb_pending_player_name', p.name);
     const keep = email === p.email && player.avatar.startsWith('data:') ? player.avatar : p.picture || player.avatar || diceUrl('adventurer', randomSeeds(1)[0]);
     const next: Player = { name: p.name || p.email.split('@')[0], avatar: keep };
     setPlayer(next);
@@ -366,7 +367,7 @@ export default function App() {
                   </nav>
                 )}
                 {shown === 'setup' && (<><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>)}
-                {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} />}
+                {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
                 {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
