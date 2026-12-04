@@ -109,3 +109,43 @@ main > * { animation: page-enter .48s cubic-bezier(.2,.75,.25,1) both; }
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after, main > *, .card, .quest-nav-item.is-active { animation: none !important; }
 }
+
+
+/* Stronger visible fantasy layer shared by landing, auth and academy */
+.magic-fireflies { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.magic-fireflies i { position: absolute; display: block; width: 5px; height: 5px; border-radius: 50%; background: #ffe69a; box-shadow: 0 0 7px 2px rgba(255,222,125,.85), 0 0 18px 5px rgba(157,133,255,.45); opacity: .72; animation: firefly-float 9s ease-in-out infinite, firefly-pulse 2.8s ease-in-out infinite alternate; }
+.magic-fireflies i:nth-child(1) { left: 7%; top: 20%; animation-delay: -2s; }
+.magic-fireflies i:nth-child(2) { left: 18%; top: 66%; animation-delay: -5s; }
+.magic-fireflies i:nth-child(3) { left: 29%; top: 35%; background:#b9efff; animation-delay: -1s; }
+.magic-fireflies i:nth-child(4) { left: 39%; top: 82%; animation-delay: -7s; }
+.magic-fireflies i:nth-child(5) { left: 51%; top: 16%; background:#cbbaff; animation-delay: -3s; }
+.magic-fireflies i:nth-child(6) { left: 62%; top: 57%; animation-delay: -6s; }
+.magic-fireflies i:nth-child(7) { left: 73%; top: 28%; background:#b9efff; animation-delay: -4s; }
+.magic-fireflies i:nth-child(8) { left: 84%; top: 73%; animation-delay: -8s; }
+.magic-fireflies i:nth-child(9) { left: 94%; top: 42%; animation-delay: -2.5s; }
+.magic-fireflies i:nth-child(10) { left: 13%; top: 91%; background:#cbbaff; animation-delay: -6.5s; }
+.magic-fireflies i:nth-child(11) { left: 47%; top: 48%; animation-delay: -1.5s; }
+.magic-fireflies i:nth-child(12) { left: 89%; top: 12%; animation-delay: -5.5s; }
+@keyframes firefly-float { 0%,100% { transform: translate3d(0,0,0) scale(.8); } 50% { transform: translate3d(22px,-34px,0) scale(1.35); } }
+@keyframes firefly-pulse { from { opacity:.22; filter:blur(.2px); } to { opacity:.95; filter:blur(1px); } }
+.landing-page { position: relative; z-index: 3; }
+.landing-nav { position: sticky; top: 0; z-index: 35; margin-inline: -1.25rem; padding-inline: 1.25rem; background: linear-gradient(180deg, rgba(8,10,29,.96), rgba(8,10,29,.72)); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(224,184,74,.2); }
+.landing-hero { min-height: 65vh; }
+.landing-hero h1 { text-shadow: 0 0 32px rgba(151,124,255,.22); }
+.landing-section { position: relative; }
+.landing-section .card { background: linear-gradient(145deg, rgba(31,29,72,.94), rgba(13,17,43,.96)); }
+.landing-cta { box-shadow: 0 0 42px rgba(116,87,245,.22), inset 0 0 35px rgba(255,255,255,.06); }
+.landing-mobile-dock { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: flex; gap: .65rem; padding: .7rem max(.8rem, env(safe-area-inset-left)) calc(.7rem + env(safe-area-inset-bottom)); background: rgba(8,10,29,.94); border-top: 1px solid rgba(224,184,74,.35); backdrop-filter: blur(18px); box-shadow: 0 -12px 35px rgba(0,0,0,.35); }
+.landing-mobile-dock button { flex: 1; min-height: 46px; border-radius: 13px; font-weight: 800; }
+.landing-dock-signin { color: #eeeaff; border: 1px solid rgba(224,184,74,.5); background: rgba(255,255,255,.04); }
+.landing-dock-signup { color: white; border: 1px solid #e0b84a; background: linear-gradient(120deg,#7457f5,#4933a8); box-shadow: 0 0 18px rgba(116,87,245,.38); }
+@media (max-width: 639px) {
+  .landing-page { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .landing-nav-actions .btn-alt { display: inline-flex !important; }
+  .landing-nav-actions button { padding: .55rem .7rem; font-size: .75rem; }
+  .landing-hero { min-height: auto; padding-top: 2.2rem; }
+  .landing-hero h1 { font-size: clamp(2.5rem, 12vw, 3.8rem); }
+  .landing-section h2 { font-size: 2rem; }
+  .magic-fireflies i { width: 4px; height: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .magic-fireflies i { animation: none !important; opacity: .5; } }
