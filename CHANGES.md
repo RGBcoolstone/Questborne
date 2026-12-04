@@ -16,6 +16,6 @@ saves across automatically.
 - **Logo:** the Questborne Academy mark in the header, splash, landing and favicon.
 
 ## Things to check
-- `.env`: `GEMINI_API_KEY` must be a real API key from Google AI Studio (starts with `AIza`), not a project ID.
+- `.env`: `GEMINI_API_KEY` must be a real API key from Google AI Studio. New Authentication Keys may start with `AQ.`; older keys may start with `AIza`. Run `npm run check:gemini` to verify the key against the live API.
 - `.env.example` now holds a placeholder; keep real keys in `.env` only.
 - DiceBear's public API is for non-commercial use, and some styles need attribution. Review before a commercial launch.
