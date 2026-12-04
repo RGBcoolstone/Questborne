@@ -1,0 +1,16 @@
+import { fail, generateJson, methodGuard, text, type ApiRequest, type ApiResponse } from './_lib/gemini';
+
+export default async function handler(req: ApiRequest, res: ApiResponse) {
+  if (!methodGuard(req, res)) return;
+  const programme = text(req.body?.programme, 120).trim();
+  if (!programme) { res.status(400).json({ error: 'Enter your course or programme.' }); return; }
+  try {
+    const out = await generateJson(`A student is studying "${programme}". Suggest 3 realistic entry-level career roles in Nigeria or remote work. Do not invent salary figures or guarantee employment. Return JSON: { "roles": [{ "role": "...", "why": "...", "skills": ["..."] }], "next_steps": ["..."] }.`, 3000);
+    const roles = Array.isArray(out.roles) ? out.roles.slice(0, 3).map((r: any) => ({
+      role: text(r.role, 80), why: text(r.why, 300),
+      skills: Array.isArray(r.skills) ? r.skills.filter((x: unknown) => typeof x === 'string').slice(0, 5) : [],
+    })).filter((r: any) => r.role) : [];
+    if (!roles.length) throw new Error('INVALID_CAREERS');
+    res.status(200).json({ roles, next_steps: Array.isArray(out.next_steps) ? out.next_steps.filter((x: unknown) => typeof x === 'string').slice(0, 5) : [] });
+  } catch (error) { fail(res, error, 'Could not map those career paths. Please try again.'); }
+}
