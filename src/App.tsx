@@ -342,7 +342,7 @@ export default function App() {
       ) : (
         <>
           <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} music={{ on: wantMusic, toggle: toggleMusic }} />
-          <main className="mx-auto max-w-3xl px-5 pb-16">
+          <main className="mx-auto max-w-3xl px-4 pb-28 sm:px-5 md:pb-16">
             {!signedIn ? (
               auth === 'signin' ? (
                 <SignIn onSocial={onSocial} onSignUp={() => setAuth('signup')} onBack={() => setAuth('landing')} />
@@ -355,17 +355,17 @@ export default function App() {
               )
             ) : (
               <>
-                {isTab && (
-                  <nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="Sections">
+                <nav className="quest-nav" aria-label="Sections">
+                  <div className="quest-nav-inner">
                     {TAB_ORDER.filter((t) => un[t]).map((t) => (
-                      <button key={t} aria-current={shown === t} onClick={() => openTab(t)} className={`relative rounded-full border-2 px-4 py-1.5 text-sm font-bold ${shown === t ? 'border-violet bg-violet text-white' : 'border-line text-ink'}`}>
+                      <button key={t} aria-current={shown === t} onClick={() => openTab(t)} className={`quest-nav-item relative rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${shown === t ? 'is-active' : ''}`}>
                         {TAB_LABEL[t]}
-                        {t !== 'setup' && !visited.includes(t) && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-gold" aria-label="New" />}
+                        {t !== 'setup' && !visited.includes(t) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_10px_#e0b84a]" aria-label="New" />}
                       </button>
                     ))}
-                    {nextLocked && <span className="rounded-full border border-dashed border-line px-3 py-1 text-xs text-mute">🔒 Next unlock: {TAB_LABEL[nextLocked]} · {UNLOCK_HINT[nextLocked]}</span>}
-                  </nav>
-                )}
+                    {nextLocked && <span className="quest-nav-unlock">🔒 {TAB_LABEL[nextLocked]} · {UNLOCK_HINT[nextLocked]}</span>}
+                  </div>
+                </nav>
                 {shown === 'setup' && (<><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>)}
                 {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
