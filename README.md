@@ -14,6 +14,7 @@ Needs Node 20.6+.
 npm install
 cp .env.example .env     # then add your GEMINI_API_KEY to .env
 npm run dev              # web on :5173, API on :8787
+npm run check:gemini     # verify the key and test a real Gemini API request
 ```
 
 `npm run build` type-checks and builds the front end into `dist/`.
@@ -46,7 +47,7 @@ npm run dev              # web on :5173, API on :8787
 ## Environment
 | Variable | What it is |
 |---|---|
-| `GEMINI_API_KEY` | Gemini API key from Google AI Studio (a long key starting `AIza`, not a project ID) |
+| `GEMINI_API_KEY` | Gemini API key from Google AI Studio (new keys may start with `AQ.`; older keys may start with `AIza`) |
 | `GEMINI_MODEL` | Optional. Defaults to `gemini-3.8-flash` |
 | `VITE_FIREBASE_API_KEY` | Firebase web app configuration |
 | `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Authentication domain |
