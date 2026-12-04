@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { diceUrl } from '../lib/avatars';
 import Avatar from './Avatar';
 import Logo from './Logo';
@@ -17,6 +18,72 @@ const FEATURES = [
   ['Review that sticks', 'Weak topics come back later so you actually remember them.'],
 ];
 const RANKS = ['Rookie', 'Appren.', 'Scholar', 'Strateg.', 'Master', 'Legend'];
+
+const DEMO_QUESTIONS = [
+  { prompt: 'Which part of a computer carries out instructions?', options: ['CPU', 'Monitor', 'Keyboard', 'Speaker'], answer: 0, explain: 'The CPU (Central Processing Unit) executes program instructions.' },
+  { prompt: 'What does RAM mainly provide?', options: ['Permanent storage', 'Temporary working memory', 'Internet access', 'Power supply'], answer: 1, explain: 'RAM temporarily holds data and programs currently in use.' },
+  { prompt: 'Which is an example of an input device?', options: ['Monitor', 'Printer', 'Keyboard', 'Projector'], answer: 2, explain: 'A keyboard sends data and commands into the computer.' },
+];
+
+function StudyDemo() {
+  const [index, setIndex] = useState(0);
+  const [choice, setChoice] = useState<number | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [score, setScore] = useState(0);
+  const [complete, setComplete] = useState(false);
+  const q = DEMO_QUESTIONS[index];
+  const check = () => {
+    if (choice === null || checked) return;
+    setChecked(true);
+    if (choice === q.answer) setScore((s) => s + 1);
+  };
+  const next = () => {
+    if (index === DEMO_QUESTIONS.length - 1) { setComplete(true); return; }
+    setIndex((i) => i + 1); setChoice(null); setChecked(false);
+  };
+  const restart = () => { setIndex(0); setChoice(null); setChecked(false); setScore(0); setComplete(false); };
+  return (
+    <section className="landing-demo my-10 grid items-center gap-5 md:grid-cols-[.8fr_1.2fr]">
+      <div>
+        <p className="mb-2 text-xs font-bold tracking-[3px] text-gold">TRY A MINI LESSON</p>
+        <h2 className="text-4xl">Your first XP starts here.</h2>
+        <p className="mt-3 text-mute">Take this short Computer Architecture sample. Choose an answer, check it and get instant feedback. This is a preview of the learning loop inside Questborne.</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+          <span className="chip">3 questions</span><span className="chip">Instant feedback</span><span className="chip">Sample only</span>
+        </div>
+      </div>
+      <div className="card landing-quiz-card m-0">
+        {complete ? (
+          <div className="py-5 text-center">
+            <div className="text-4xl">🏆</div><h3 className="mt-3 text-2xl">Sample quest complete!</h3>
+            <p className="my-2 text-mute">You got {score} out of {DEMO_QUESTIONS.length} correct.</p>
+            <div className="mx-auto my-4 h-2 max-w-xs overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-gradient-to-r from-violet to-gold" style={{ width: `${(score / DEMO_QUESTIONS.length) * 100}%` }} /></div>
+            <button className="btn" onClick={restart}>Try again</button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3 text-xs font-bold text-mute"><span>COMPUTER ARCHITECTURE · SAMPLE</span><span>{index + 1}/{DEMO_QUESTIONS.length}</span></div>
+            <div className="my-3 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-gradient-to-r from-violet to-gold transition-all" style={{ width: `${((index + 1) / DEMO_QUESTIONS.length) * 100}%` }} /></div>
+            <h3 className="my-5 text-xl">{q.prompt}</h3>
+            <div className="grid gap-2">
+              {q.options.map((option, i) => (
+                <button key={option} disabled={checked} onClick={() => setChoice(i)} className={`rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${choice === i ? 'border-gold bg-violet/25 text-white' : 'border-line bg-night/70 text-mute hover:border-violet'} ${checked && i === q.answer ? 'border-mint bg-mint/10 text-white' : ''} ${checked && choice === i && choice !== q.answer ? 'border-red-400 bg-red-400/10' : ''}`}>
+                  <span className="mr-2 text-gold">{String.fromCharCode(65 + i)}.</span>{option}
+                </button>
+              ))}
+            </div>
+            {checked && <p className="my-3 rounded-lg border border-line bg-night p-3 text-sm text-mute">{choice === q.answer ? 'Correct! ' : 'Not quite. '}{q.explain}</p>}
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <span className="text-xs text-mute">Score: {score}/{index + (checked ? 1 : 0)}</span>
+              {!checked ? <button className="btn" disabled={choice === null} onClick={check}>Check answer</button> : <button className="btn" onClick={next}>{index === DEMO_QUESTIONS.length - 1 ? 'See result' : 'Next question'}</button>}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 
 type Props = { onSignUp: () => void; onSignIn: () => void; music: { on: boolean; toggle: () => void } };
 
@@ -77,6 +144,8 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         </div>
       </section>
 
+      <StudyDemo />
+
       <section className="py-8">
         <h2 className="text-4xl">Built like a game</h2>
         <p className="text-mute">Studying gets a next step, so you come back tomorrow.</p>
@@ -108,6 +177,17 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
           <h3 className="text-xl">Learn in your language</h3>
           <p className="text-sm text-mute">Explanations in English, Nigerian Pidgin, Yoruba, Igbo or Hausa, with everyday analogies.</p>
           <p className="mt-3 rounded-lg border-l-4 border-gold bg-night p-4 font-bold">“An API is like a waiter at a buka: you order, and the food comes back to you.”</p>
+        </div>
+      </section>
+
+
+      <section className="landing-faq my-10 py-5">
+        <h2 className="text-3xl">Questions before your first quest?</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <details className="card m-0"><summary className="cursor-pointer font-bold">Is Questborne actually for studying?</summary><p className="mt-3 text-sm text-mute">Yes. You learn from your own study material through structured lessons, practice questions, explanations and exams. Game mechanics make progress more motivating.</p></details>
+          <details className="card m-0"><summary className="cursor-pointer font-bold">Do I need to be a gamer?</summary><p className="mt-3 text-sm text-mute">No. XP, ranks and quests are simply ways to track learning. You can focus on the academic content.</p></details>
+          <details className="card m-0"><summary className="cursor-pointer font-bold">Can I use my own notes?</summary><p className="mt-3 text-sm text-mute">Yes. Questborne is designed around material you provide, so your course can follow the topics you need to study.</p></details>
+          <details className="card m-0"><summary className="cursor-pointer font-bold">Which languages are supported?</summary><p className="mt-3 text-sm text-mute">The learning experience includes English, Nigerian Pidgin, Yoruba, Igbo and Hausa options.</p></details>
         </div>
       </section>
 
