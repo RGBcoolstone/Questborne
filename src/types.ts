@@ -10,5 +10,5 @@ export type HistItem = { title: string; date: string; score: number; total: numb
 export type SavedCourse = { id: string; course: Course; date: string; kb: number };
 export type Brief = { score: number; right: string[]; missing: string[]; misconceptions: string[]; tip: string };
 export type CareerMap = { roles: { role: string; why: string; skills: string[] }[]; next_steps: string[] };
-export type Progress = { built: boolean; lesson: boolean; boss: boolean };
+export type Progress = { built: boolean; lesson: boolean; boss: boolean; completedLessons?: Record<string, number[]> };
 export type CourseContext = { text: string; stuck: string; lang: string };
