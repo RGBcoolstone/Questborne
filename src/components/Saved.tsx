@@ -5,9 +5,16 @@ import PageHead from './PageHead';
 
 type Filter = 'all' | 'in-progress' | 'completed' | 'not-started';
 
-export default function Saved({ items, onOpen, onDelete }: { items: SavedCourse[]; onOpen: (c: SavedCourse) => void; onDelete: (id: string) => void }) {
+export default function Saved({ items, onOpen, onUpdate, onDelete }: {
+  items: SavedCourse[];
+  onOpen: (c: SavedCourse) => void;
+  onUpdate: (c: SavedCourse) => void;
+  onDelete: (id: string) => void;
+}) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [editing, setEditing] = useState<SavedCourse | null>(null);
+  const [lessonIndex, setLessonIndex] = useState(0);
 
   const filtered = useMemo(() => items.filter((item) => {
     const titleMatches = item.course.title.toLowerCase().includes(query.trim().toLowerCase());
@@ -21,32 +28,78 @@ export default function Saved({ items, onOpen, onDelete }: { items: SavedCourse[
     return titleMatches && statusMatches;
   }), [items, query, filter]);
 
+  const startEdit = (item: SavedCourse) => {
+    setEditing({ ...item, course: { ...item.course, lessons: item.course.lessons.map((lesson) => ({ ...lesson, quiz: [...lesson.quiz] })) } });
+    setLessonIndex(0);
+  };
+
+  const updateLesson = (field: 'title' | 'explain' | 'example' | 'analogy', value: string) => {
+    if (!editing) return;
+    const lessons = editing.course.lessons.map((lesson, index) => index === lessonIndex ? { ...lesson, [field]: value } : lesson);
+    setEditing({ ...editing, course: { ...editing.course, lessons } });
+  };
+
+  const saveEdit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editing || !editing.course.title.trim()) return;
+    onUpdate({ ...editing, course: { ...editing.course, title: editing.course.title.trim() } });
+    setEditing(null);
+  };
+
   return (
     <>
       <PageHead title="Course library" sub="Your saved courses, ready to pick up right where you left off." />
-      <GuideTip>Search by course title or filter your library by learning progress. Your resume position updates as you move through lessons.</GuideTip>
+      <GuideTip>Search, filter, rename a course, or edit its lesson notes. Changes are saved to your account.</GuideTip>
+      {editing && (
+        <form className="card mb-5 space-y-4" onSubmit={saveEdit}>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-xl font-bold">Edit course</h3>
+            <button type="button" className="btn-alt" onClick={() => setEditing(null)}>Cancel</button>
+          </div>
+          <label className="block">
+            <span className="mb-1 block text-sm font-semibold">Course name</span>
+            <input className="w-full rounded-lg border border-white/15 bg-night px-4 py-3 text-white outline-none focus:border-gold" value={editing.course.title} onChange={(e) => setEditing({ ...editing, course: { ...editing.course, title: e.target.value } })} required maxLength={100} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-semibold">Lesson to edit</span>
+            <select className="w-full rounded-lg border border-white/15 bg-night px-4 py-3 text-white outline-none focus:border-gold" value={lessonIndex} onChange={(e) => setLessonIndex(Number(e.target.value))}>
+              {editing.course.lessons.map((lesson, index) => <option key={index} value={index}>{index + 1}. {lesson.title}</option>)}
+            </select>
+          </label>
+          {editing.course.lessons[lessonIndex] && (
+            <div className="space-y-3 rounded-lg border border-white/10 bg-night p-4">
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold">Lesson title</span>
+                <input className="w-full rounded-lg border border-white/15 bg-deep px-3 py-2 text-white outline-none focus:border-gold" value={editing.course.lessons[lessonIndex].title} onChange={(e) => updateLesson('title', e.target.value)} required maxLength={140} />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold">Explanation</span>
+                <textarea className="min-h-32 w-full rounded-lg border border-white/15 bg-deep px-3 py-2 text-white outline-none focus:border-gold" value={editing.course.lessons[lessonIndex].explain} onChange={(e) => updateLesson('explain', e.target.value)} />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold">Example</span>
+                <textarea className="min-h-24 w-full rounded-lg border border-white/15 bg-deep px-3 py-2 text-white outline-none focus:border-gold" value={editing.course.lessons[lessonIndex].example} onChange={(e) => updateLesson('example', e.target.value)} />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold">Analogy</span>
+                <textarea className="min-h-24 w-full rounded-lg border border-white/15 bg-deep px-3 py-2 text-white outline-none focus:border-gold" value={editing.course.lessons[lessonIndex].analogy} onChange={(e) => updateLesson('analogy', e.target.value)} />
+              </label>
+            </div>
+          )}
+          <button className="btn" type="submit">Save course changes</button>
+          <p className="text-xs text-mute">Quiz questions and boss exam answers are left unchanged.</p>
+        </form>
+      )}
       <div className="card">
         {items.length > 0 && (
           <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
             <label className="block">
               <span className="mb-1 block text-sm font-semibold">Search courses</span>
-              <input
-                className="w-full rounded-lg border border-white/15 bg-night px-4 py-3 text-white outline-none focus:border-gold"
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Type a course title..."
-                aria-label="Search saved courses"
-              />
+              <input className="w-full rounded-lg border border-white/15 bg-night px-4 py-3 text-white outline-none focus:border-gold" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type a course title..." aria-label="Search saved courses" />
             </label>
             <label className="block">
               <span className="mb-1 block text-sm font-semibold">Progress</span>
-              <select
-                className="w-full rounded-lg border border-white/15 bg-night px-4 py-3 text-white outline-none focus:border-gold"
-                value={filter}
-                onChange={(event) => setFilter(event.target.value as Filter)}
-                aria-label="Filter courses by progress"
-              >
+              <select className="w-full rounded-lg border border-white/15 bg-night px-4 py-3 text-white outline-none focus:border-gold" value={filter} onChange={(event) => setFilter(event.target.value as Filter)} aria-label="Filter courses by progress">
                 <option value="all">All courses</option>
                 <option value="not-started">Not started</option>
                 <option value="in-progress">In progress</option>
@@ -69,8 +122,9 @@ export default function Saved({ items, onOpen, onDelete }: { items: SavedCourse[
                 <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${percent}%` }} />
               </div>
               <p className="mt-1 text-xs text-mute">{completed} of {total} lessons completed · {percent}%</p>
-              <div className="mt-3 flex gap-3">
+              <div className="mt-3 flex flex-wrap gap-3">
                 <button className="btn" onClick={() => onOpen(x)}>{resumeLabel}</button>
+                <button className="btn-alt" onClick={() => startEdit(x)}>Edit</button>
                 <button className="btn-alt" onClick={() => onDelete(x.id)}>Delete</button>
               </div>
             </div>
