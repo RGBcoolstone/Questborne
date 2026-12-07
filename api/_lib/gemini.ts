@@ -30,13 +30,35 @@ export function validQuestion(q: any) {
 export async function generateJson(prompt: string, maxOutputTokens = 6000): Promise<any> {
   const ai = getClient();
   if (!ai) throw new Error('MISSING_GEMINI_KEY');
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: prompt,
-    config: { responseMimeType: 'application/json', maxOutputTokens, temperature: 0.35 },
-  });
-  if (!response.text) throw new Error('EMPTY_GEMINI_RESPONSE');
-  return JSON.parse(response.text);
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await ai.models.generateContent({
+        model: MODEL,
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          maxOutputTokens,
+          temperature: 0.35,
+        },
+      });
+
+      if (!response.text) throw new Error('EMPTY_GEMINI_RESPONSE');
+      return JSON.parse(response.text);
+    } catch (error: any) {
+      const status = error?.status ?? error?.code;
+      const temporary = [429, 500, 502, 503, 504].includes(Number(status));
+
+      if (!temporary || attempt === 2) {
+        if (temporary) throw new Error('GEMINI_TEMPORARILY_UNAVAILABLE');
+        throw error;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
+    }
+  }
+
+  throw new Error('GEMINI_TEMPORARILY_UNAVAILABLE');
 }
 
 export function methodGuard(req: ApiRequest, res: ApiResponse) {
@@ -49,9 +71,19 @@ export function methodGuard(req: ApiRequest, res: ApiResponse) {
 
 export function fail(res: ApiResponse, error: unknown, fallback: string) {
   if (error instanceof Error && error.message === 'MISSING_GEMINI_KEY') {
-    res.status(500).json({ error: 'Course generation is not configured yet. Add GEMINI_API_KEY to the Vercel project environment variables.' });
+    res.status(500).json({
+      error: 'Course generation is not configured yet. Contact support.',
+    });
     return;
   }
+
+  if (error instanceof Error && error.message === 'GEMINI_TEMPORARILY_UNAVAILABLE') {
+    res.status(503).json({
+      error: 'Gemini is temporarily busy. Your notes are not the problem. Please try again shortly.',
+    });
+    return;
+  }
+
   console.error('Questborne Gemini request failed:', error);
   res.status(502).json({ error: fallback });
 }
