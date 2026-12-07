@@ -212,9 +212,18 @@ export default function App() {
   };
   const onNext = () => {
     if (!course) return;
-    addXP(20, 'Lesson complete');
-    quest('l');
-    markProg({ lesson: true });
+    const completed = prog.completedLessons ?? {};
+    const courseLessons = completed[course.title] ?? [];
+    if (!courseLessons.includes(li)) {
+      addXP(20, 'Lesson complete');
+      quest('l');
+      markProg({
+        lesson: true,
+        completedLessons: { ...completed, [course.title]: [...courseLessons, li] },
+      });
+    } else {
+      markProg({ lesson: true });
+    }
     if (li < course.lessons.length - 1) setLi(li + 1);
     else setView('exam');
     window.scrollTo(0, 0);
