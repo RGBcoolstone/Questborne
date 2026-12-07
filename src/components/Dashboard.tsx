@@ -12,6 +12,11 @@ export default function Dashboard({ game, hist, course, prog, player }: {
   player: { name: string; avatar: string };
 }) {
   const rank = level(game.xp);
+  const completedLessons = course
+    ? [...new Set((prog.completedLessons?.[course.title] ?? []).filter((index) => index >= 0 && index < course.lessons.length))].length
+    : 0;
+  const lessonTotal = course?.lessons.length ?? 0;
+  const lessonPct = lessonTotal ? Math.round(completedLessons / lessonTotal * 100) : 0;
   const totalQuestions = hist.reduce((sum, item) => sum + item.total, 0);
   const correctAnswers = hist.reduce((sum, item) => sum + item.score, 0);
   const average = hist.length ? Math.round(hist.reduce((sum, item) => sum + (item.total ? item.score / item.total : 0), 0) / hist.length * 100) : 0;
@@ -117,7 +122,23 @@ export default function Dashboard({ game, hist, course, prog, player }: {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-sm text-mute">Current course: {course?.title ?? 'No active course yet'}</p>
+        <div className="mt-4 rounded-xl border border-line bg-night p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs text-mute">Current course progress</p>
+              <p className="mt-1 truncate font-semibold">{course?.title ?? 'No active course yet'}</p>
+            </div>
+            {course && <p className="font-display text-xl font-extrabold text-gold">{lessonPct}%</p>}
+          </div>
+          {course ? (
+            <>
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-line">
+                <i className="block h-full rounded-full bg-gradient-to-r from-violet to-gold transition-all duration-700" style={{ width: `${lessonPct}%` }} />
+              </div>
+              <p className="mt-2 text-xs text-mute">{completedLessons} of {lessonTotal} lessons completed</p>
+            </>
+          ) : <p className="mt-2 text-xs text-mute">Generate or open a course to start tracking lesson completion.</p>}
+        </div>
       </section>
 
       <section className="card">
