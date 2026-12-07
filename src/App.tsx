@@ -206,10 +206,25 @@ export default function App() {
   const saveOffline = () => {
     if (!course) return;
     const kb = Math.max(1, Math.round(JSON.stringify(course).length / 1024));
-    const list = savedList.some((s) => s.id === course.title) ? savedList : [...savedList, { id: course.title, course, date: new Date().toLocaleDateString('en-GB'), kb }];
+    const existing = savedList.find((s) => s.course.title === course.title);
+    const list = existing
+      ? savedList.map((s) => s.id === existing.id ? { ...s, course, kb } : s)
+      : [...savedList, { id: course.title, course, date: new Date().toLocaleDateString('en-GB'), kb, lastLesson: li }];
     setSavedList(list);
     save('qb_saved', list);
     toast(`Saved offline Â· â‰ˆ${kb} KB`);
+  };
+  const updateSavedCourse = (updated: SavedCourse) => {
+    const kb = Math.max(1, Math.round(JSON.stringify(updated.course).length / 1024));
+    const next = { ...updated, kb };
+    const list = savedList.map((item) => item.id === updated.id ? next : item);
+    setSavedList(list);
+    save('qb_saved', list);
+    if (course && savedList.find((item) => item.id === updated.id)?.course.title === course.title) {
+      setCourse(next.course);
+      save('qb_course', { course: next.course, ctx });
+    }
+    toast('Course changes saved');
   };
   const onNext = () => {
     if (!course) return;
@@ -398,7 +413,7 @@ export default function App() {
                 {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
-                {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
+                {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onUpdate={updateSavedCourse} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
                 {shown === 'squad' && <Squad game={game} player={player} onNudge={(n) => toast(`Nudge sent to ${n}`)} />}
                 {shown === 'portfolio' && <Portfolio game={game} hist={hist} course={course} />}
                 {shown === 'busy' && <Busy message={busy.msg} error={busy.err} onBack={() => setView('setup')} />}
