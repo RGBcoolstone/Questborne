@@ -16,3 +16,6 @@ export const mockExam = (text: string) => post<Q[]>('/api/mock', { text });
 export const reviewQuiz = (topic: string, text: string) => post<Q[]>('/api/review', { topic, text });
 export const explainBack = (p: { title: string; lesson: string; answer: string; lang: string }) => post<Brief>('/api/explain', p);
 export const careerPaths = (programme: string) => post<CareerMap>('/api/careers', { programme });
+
+export type TutorReply = { answer: string; followUp: string };
+export const askTutor = (p: { title: string; notes: string; question: string; lang: string }) => post<TutorReply>('/api/tutor', p);
