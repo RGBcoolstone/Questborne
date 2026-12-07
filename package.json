@@ -12,7 +12,7 @@
   "dependencies": {
     "@google/genai": "^3.6.1",
     "express": "^4.19.2",
-    "firebase": "^12.6.0",
+    "firebase": "^12.19.0",
     "jose": "^5.9.2",
     "pdfjs-dist": "^4.6.82",
     "react": "^18.3.1",

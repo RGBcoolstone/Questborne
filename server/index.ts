@@ -3,6 +3,7 @@ import express from 'express';
 import { GoogleGenAI } from '@google/genai';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { registerFeatures } from './features';
+import { friendlyGeminiError, generateJson, keyLooksValid, normalizeCourse } from './gemini';
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -93,59 +94,32 @@ NOTES:
 ${text.slice(0, 14000)}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: MODEL,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        maxOutputTokens: 6000,
-        temperature: 0.4,
-      },
-    });
-
-    const output = response.text;
-
-    if (!output) {
-      throw new Error('Gemini returned an empty response.');
+    const course = normalizeCourse(await generateJson(ai, MODEL, prompt));
+    if (!course) {
+      return res.status(502).json({ error: 'Gemini’s answer didn’t contain a usable course. Try again, or add more detail to your notes.' });
     }
-
-    const course = JSON.parse(output);
-
-    if (
-      !course ||
-      typeof course.title !== 'string' ||
-      !Array.isArray(course.lessons) ||
-      course.lessons.length !== 3 ||
-      !Array.isArray(course.exam) ||
-      course.exam.length !== 6
-    ) {
-      throw new Error('Gemini returned an invalid course structure.');
-    }
-
-    for (const lesson of course.lessons) {
-      if (
-        !Array.isArray(lesson.quiz) ||
-        lesson.quiz.length !== 3 ||
-        lesson.quiz.some(
-          (q: any) =>
-            !Array.isArray(q.options) ||
-            q.options.length !== 4 ||
-            !Number.isInteger(q.answer) ||
-            q.answer < 0 ||
-            q.answer > 3
-        )
-      ) {
-        throw new Error('Invalid lesson quiz structure.');
-      }
-    }
-
     res.json(course);
   } catch (error) {
     console.error('Gemini course generation failed:', error);
+    const f = friendlyGeminiError(error, MODEL);
+    res.status(f.status).json({ error: f.message });
+  }
+});
 
-    res.status(502).json({
-      error: 'Could not build the course. Please try again.',
-    });
+// Quick checks while setting up: is the key present and shaped like a key, and which models can it use?
+app.get('/api/health', (_req, res) => {
+  res.json({ geminiKeyPresent: !!KEY, geminiKeyLooksValid: keyLooksValid(KEY), model: MODEL });
+});
+
+app.get('/api/models', async (_req, res) => {
+  if (!ai) return res.status(500).json({ error: 'Server is missing GEMINI_API_KEY.' });
+  try {
+    const names: string[] = [];
+    for await (const m of await ai.models.list()) if (m.name?.includes('gemini')) names.push(m.name.replace('models/', ''));
+    res.json({ current: MODEL, available: names.slice(0, 60) });
+  } catch (error) {
+    const f = friendlyGeminiError(error, MODEL);
+    res.status(f.status).json({ error: f.message });
   }
 });
 
@@ -250,4 +224,6 @@ app.post('/api/auth/apple', async (req, res) => {
 
 app.listen(8787, () => {
   console.log(`Questborne API running on http://localhost:8787`);
+  if (!KEY) console.warn('Warning: GEMINI_API_KEY is missing. Add it to .env, then restart.');
+  else if (!keyLooksValid(KEY)) console.warn('Warning: GEMINI_API_KEY does not look like a Gemini API key (they start with "AIza"). Run: npm run check:gemini');
 });

@@ -44,6 +44,22 @@ npm run check:gemini     # verify the key and test a real Gemini API request
 | Review, Portfolio | you finish your first boss exam |
 | Squad | you reach level 2 |
 
+## Troubleshooting the Gemini course builder
+Run `npm run check:gemini` first. It prints whether your key is present, whether it looks like a real key, and
+whether Gemini answers. While the server runs you can also open `http://localhost:8787/api/health` and
+`http://localhost:8787/api/models` (the models your key can use).
+
+| What you see | Cause | Fix |
+|---|---|---|
+| "Gemini rejected the API key" | The value in `.env` is not a Gemini API key. Keys start with `AIza`. A value like `gen-lang-client-…` is a Google Cloud **project ID**. | Create a key at https://aistudio.google.com/apikey and paste it as `GEMINI_API_KEY`, then restart `npm run dev`. |
+| "Server is missing GEMINI_API_KEY" | `.env` is missing, misnamed (`_env`, `.env.txt`) or in the wrong folder. | Save it as `.env` next to `package.json`, then restart. |
+| "Gemini can't use the model…" | `GEMINI_MODEL` isn't available to your key. | Open `/api/models` and set `GEMINI_MODEL` to one of the names listed. |
+| "over quota or going too fast" | Free-tier rate limit. | Wait a minute and try again. |
+| "reply was not valid JSON" or "no text" | Gemini cut off or blocked the reply. | Try again, or use shorter notes. |
+
+The server also tidies sloppy answers (for example 2 lessons or 5 exam questions) instead of rejecting them.
+Restart the server after every change to `.env`.
+
 ## Environment
 | Variable | What it is |
 |---|---|

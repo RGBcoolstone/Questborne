@@ -1,5 +1,6 @@
 import type { Express, Response } from 'express';
 import type { GoogleGenAI } from '@google/genai';
+import { friendlyGeminiError, generateJson } from './gemini';
 
 type Q = { q: string; options: string[]; answer: number; why: string; topic?: string };
 
@@ -16,16 +17,13 @@ export function registerFeatures(app: Express, ai: GoogleGenAI | null, model: st
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async function askJson(prompt: string): Promise<any> {
     if (!ai) throw new Error('missing key');
-    const r = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: { responseMimeType: 'application/json', maxOutputTokens: 6000, temperature: 0.4 },
-    });
-    if (!r.text) throw new Error('empty response');
-    return JSON.parse(r.text);
+    return generateJson(ai, model, prompt);
   }
   const noKey = (res: Response) => res.status(500).json({ error: 'Server is missing GEMINI_API_KEY.' });
-  const failed = (res: Response, what: string) => res.status(502).json({ error: `Couldn’t ${what}. Please try again.` });
+  const failed = (res: Response, e: unknown) => {
+    const m = friendlyGeminiError(e, model);
+    res.status(m.status).json({ error: m.message });
+  };
 
   const QUESTION_SHAPE = '{"q":"Question","options":["A","B","C","D"],"answer":0,"why":"Short reason","topic":"Short topic name"}';
 
@@ -44,7 +42,7 @@ ${text}`);
       res.json(qs);
     } catch (e) {
       console.error('mock exam failed:', e);
-      failed(res, 'build the mock exam');
+      failed(res, e);
     }
   });
 
@@ -64,7 +62,7 @@ ${text}`);
       res.json(qs);
     } catch (e) {
       console.error('review failed:', e);
-      failed(res, 'prepare the review');
+      failed(res, e);
     }
   });
 
@@ -91,7 +89,7 @@ ${answer}`);
       });
     } catch (e) {
       console.error('explain failed:', e);
-      failed(res, 'check that explanation');
+      failed(res, e);
     }
   });
 
@@ -109,7 +107,7 @@ Return ONLY JSON: {"roles":[{"role":"...","why":"...","skills":["..."]}],"next_s
       res.json({ roles, next_steps: strings(out.next_steps, 5) });
     } catch (e) {
       console.error('careers failed:', e);
-      failed(res, 'map careers');
+      failed(res, e);
     }
   });
 }

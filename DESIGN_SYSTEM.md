@@ -160,16 +160,28 @@ Instrument these once the backend exists, and review them with real student test
 
 ## 12. Responsive behaviour
 
-The app is **mobile first** and tested at 320, 360, 390, 430, 768, 1024, 1440 and 844x390 (phone landscape).
+The app is **mobile first** and tested at 320, 360, 375, 390, 430, 640, 768, 1024, 1440 and 844x390 (phone landscape).
 
-- **Layout:** one column on phones. Steps and feature cards become three columns from the `md` breakpoint (768px).
-  App screens stay in a centred `max-w-3xl` column; the landing page uses `max-w-5xl`.
-- **No sideways scrolling** at any width. If content can exceed 320px (like a row of labels), hide or abbreviate it on small screens.
-- **Landing nav:** logo, mute toggle and **Sign up** only on phones. Below 360px the wordmark hides and only the logo shows. **Sign in** joins at 640px+.
-- **Touch targets:** every button, toggle and link is at least **36px** tall on every device (WCAG 2.2 asks for 24px minimum; 44px is the comfortable target for primary buttons).
-- **Text:** body text is 16px or larger. Secondary text is 14px at the smallest.
-- **Safe test matrix before shipping:** phone portrait and landscape, tablet portrait, laptop, large desktop, plus browser zoom at 200%.
-- **Motion:** all animation is switched off under `prefers-reduced-motion`.
+**Header (one compact row on every screen size, always 58px tall):**
+- Left: logo, plus the "Questborne" wordmark from 420px up and "ACADEMY" from 768px up.
+- Middle: level chip (`LV 3`, plus the rank name from 640px), the XP bar, and the XP number from 640px.
+- Right: the **profile button** (avatar, with the name from 640px). It opens a small menu with the streak, XP, **Music** and **Sign out**.
+  This is the level-2 disclosure for secondary controls, so they never crowd the bar.
+- Signed out (sign-up and sign-in screens): logo and a music toggle only. The stats appear once you are signed in.
+- The header is sticky and uses the same width as the content below it (768px, then 1024px from `lg`).
+
+**Layout:**
+- One column on phones. From `lg` (1024px) a **player sidebar** appears beside the content: player card, today's quests and the next unlock.
+- The tab bar is a **single horizontally scrolling row** on phones (the next tab peeks in as a hint) and wraps from `md` (768px).
+- Steps and feature cards become three columns from `md`. App screens use a centred `max-w-3xl` column, widening to `max-w-5xl` with the sidebar from `lg`.
+- **No sideways scrolling** at any width. If content can exceed 320px, hide or abbreviate it on small screens.
+- **Landing nav:** logo, mute toggle and **Sign up** on phones. Below 360px the wordmark hides. **Sign in** joins at 640px+.
+
+**Touch and text:** every button, toggle and link is at least 36px tall on every device (40px for the profile button). Body text is 16px or larger; secondary text is 14px at the smallest.
+
+**Test matrix before shipping:** phone portrait and landscape, tablet portrait, laptop, large desktop, and browser zoom at 200%.
+
+**Motion:** all animation is switched off under `prefers-reduced-motion`.
 
 ## 13. Colour combinations and contrast
 
