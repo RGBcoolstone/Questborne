@@ -2,6 +2,7 @@
 import Sidebar from './components/Sidebar';
 import Busy from './components/Busy';
 import Countdown from './components/Countdown';
+import Dashboard from './components/Dashboard';
 import Explain from './components/Explain';
 import FirstQuest from './components/FirstQuest';
 import Gate from './components/Gate';
@@ -374,6 +375,7 @@ export default function App() {
                 </nav>
                 <div className="min-w-0">
                 {shown === 'setup' && (<><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>)}
+                {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} />}
                 {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
