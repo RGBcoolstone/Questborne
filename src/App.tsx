@@ -21,6 +21,7 @@ import Setup from './components/Setup';
 import SignIn from './components/SignIn';
 import Splash from './components/Splash';
 import Squad from './components/Squad';
+import Tutor from './components/Tutor';
 import { mockExam, reviewQuiz } from './lib/api';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
 import { readPlayerData, writePlayerData } from './lib/cloud';
@@ -377,6 +378,7 @@ export default function App() {
                 {shown === 'setup' && (<><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>)}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} />}
                 {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
+                {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
                 {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
