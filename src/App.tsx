@@ -197,10 +197,11 @@ export default function App() {
   };
   const openSaved = (s: SavedCourse) => {
     setCourse(s.course);
-    setLi(0);
+    const resumeAt = Math.min(Math.max(0, s.lastLesson ?? 0), s.course.lessons.length);
+    setLi(Math.min(resumeAt, Math.max(0, s.course.lessons.length - 1)));
     setEarned(0);
     setMock(null);
-    setView('lesson');
+    setView(resumeAt >= s.course.lessons.length ? 'exam' : 'lesson');
   };
   const saveOffline = () => {
     if (!course) return;
@@ -224,7 +225,14 @@ export default function App() {
     } else {
       markProg({ lesson: true });
     }
-    if (li < course.lessons.length - 1) setLi(li + 1);
+    const nextLesson = li < course.lessons.length - 1 ? li + 1 : course.lessons.length;
+    const saved = savedList.find((s) => s.id === course.title);
+    if (saved) {
+      const updated = savedList.map((s) => s.id === course.title ? { ...s, lastLesson: nextLesson } : s);
+      setSavedList(updated);
+      save('qb_saved', updated);
+    }
+    if (li < course.lessons.length - 1) setLi(nextLesson);
     else setView('exam');
     window.scrollTo(0, 0);
   };
