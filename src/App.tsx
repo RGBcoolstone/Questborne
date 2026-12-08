@@ -3,6 +3,7 @@ import Sidebar from './components/Sidebar';
 import Busy from './components/Busy';
 import Countdown from './components/Countdown';
 import Dashboard from './components/Dashboard';
+import AdventureMap from './components/AdventureMap';
 import Explain from './components/Explain';
 import FirstQuest from './components/FirstQuest';
 import Gate from './components/Gate';
@@ -563,6 +564,7 @@ export default function App() {
                 <div className="min-w-0">
                 {shown === 'setup' && (<><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>)}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} />}
+                {shown === 'adventure' && <><div className="pt-5"><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Explore the world</p><h2 className="mt-1 text-3xl sm:text-4xl">Adventure Map</h2><p className="mt-2 text-sm text-mute">Your learning journey, regions, campaign progress and daily missions.</p></div><AdventureMap game={game} course={course} prog={prog} /></>}
                 {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
                 {shown === 'training' && <TrainingGrounds course={course} game={game} onReward={claimTrainingReward} />}
                 {shown === 'armory' && <Armory game={game} onBuy={buyCosmetic} onEquip={equipCosmetic} />}
