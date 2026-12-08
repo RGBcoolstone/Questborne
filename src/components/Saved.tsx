@@ -51,7 +51,7 @@ export default function Saved({ items, onOpen, onUpdate, onDuplicate, onImport, 
       const bytes = new TextEncoder().encode(payload);
       let binary = '';
       bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-      const encoded = btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+      const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
       const url = `${window.location.origin}${window.location.pathname}#qb-share=${encoded}`;
       if (url.length > 18000) {
         window.alert('This course is too large for a share link. Use Export instead to share its backup file.');
@@ -237,7 +237,9 @@ export default function Saved({ items, onOpen, onUpdate, onDuplicate, onImport, 
               <div className="mt-3 flex flex-wrap gap-3">
                 <button className="btn" onClick={() => onOpen(x)}>{resumeLabel}</button>
                 <button className="btn-alt" onClick={() => startEdit(x)}>Edit</button>
-                <button className="btn-alt" onClick={() => onDuplicate(x)}>Duplicate</button>\n                <button className="btn-alt" onClick={() => exportCourse(x)}>Export</button>
+                <button className="btn-alt" onClick={() => onDuplicate(x)}>Duplicate</button>
+                <button className="btn-alt" onClick={() => shareCourse(x)}>Share link</button>
+                <button className="btn-alt" onClick={() => exportCourse(x)}>Export</button>
                 <button className="btn-alt" onClick={() => onDelete(x.id)}>Delete</button>
               </div>
             </div>
