@@ -9,6 +9,7 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
   items: SavedCourse[];
   onOpen: (c: SavedCourse) => void;
   onUpdate: (c: SavedCourse) => void;
+  onDuplicate: (c: SavedCourse) => void;
   onDelete: (id: string) => void;
 }) {
   const [query, setQuery] = useState('');
@@ -125,6 +126,7 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
               <div className="mt-3 flex flex-wrap gap-3">
                 <button className="btn" onClick={() => onOpen(x)}>{resumeLabel}</button>
                 <button className="btn-alt" onClick={() => startEdit(x)}>Edit</button>
+                <button className="btn-alt" onClick={() => onDuplicate(x)}>Duplicate</button>
                 <button className="btn-alt" onClick={() => onDelete(x.id)}>Delete</button>
               </div>
             </div>
