@@ -492,7 +492,7 @@ export default function App() {
                       </button>
                     ))}
                     <button type="button" onClick={() => setShowTutorial(true)} className="quest-nav-item rounded-full border border-gold/50 px-3 py-2 text-xs font-bold text-gold sm:px-4 sm:text-sm">? Take the tour</button>
-                    {nextLocked && <span className="quest-nav-unlock">ðŸ”’ {TAB_LABEL[nextLocked]} Â· {UNLOCK_HINT[nextLocked]}</span>}
+                    {nextLocked && <span className="quest-nav-unlock">🔒 {TAB_LABEL[nextLocked]} · {UNLOCK_HINT[nextLocked]}</span>}
                   </div>
                 </nav>
                 <div className="min-w-0">
