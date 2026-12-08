@@ -456,7 +456,6 @@ export default function App() {
 
   return (
     <>
-      <div className="magic-fireflies" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
       {splash && <Splash onDone={() => setSplash(false)} />}
       {onLanding ? (
         <Landing
