@@ -34,15 +34,15 @@ export default function Lesson({ lesson, index, total, title, onAnswer, onNext, 
         <h2 className="text-3xl">{lesson.title}</h2>
         {stage === 0 && (
           <>
-            <p className="mt-3 whitespace-pre-wrap">{lesson.explain}</p>
+            <p className="mt-4 whitespace-pre-wrap text-base leading-8">{lesson.explain}</p>
             <GuideTip>Read this once, then move on. You will see an example next.</GuideTip>
             <button className="btn" onClick={() => setStage(1)}>Next: see it</button>
           </>
         )}
         {stage === 1 && (
           <>
-            <div className="my-3 rounded-lg border-l-4 border-gold bg-night p-4"><b>Worked example</b><p className="whitespace-pre-wrap">{lesson.example}</p></div>
-            <div className="my-3 rounded-lg border-l-4 border-cyan bg-night p-4"><b>Think of it like this</b><p className="whitespace-pre-wrap">{lesson.analogy}</p></div>
+            <div className="my-3 rounded-lg border-l-4 border-gold bg-night p-4"><b>Worked example</b><p className="mt-2 whitespace-pre-wrap text-base leading-7">{lesson.example}</p></div>
+            <div className="my-3 rounded-lg border-l-4 border-cyan bg-night p-4"><b>Think of it like this</b><p className="mt-2 whitespace-pre-wrap text-base leading-7">{lesson.analogy}</p></div>
             {lesson.source && <p className="text-sm text-mute">From your notes: {lesson.source}</p>}
             <div className="mt-3 flex flex-wrap gap-3">
               <button className="btn-alt" onClick={() => setStage(0)}>Back</button>
