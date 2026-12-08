@@ -10,6 +10,7 @@ export default function Saved({ items, onOpen, onUpdate, onDuplicate, onImport, 
   onOpen: (c: SavedCourse) => void;
   onUpdate: (c: SavedCourse) => void;
   onDuplicate: (c: SavedCourse) => void;
+  onImport: (c: SavedCourse) => void;
   onDelete: (id: string) => void;
 }) {
   const [query, setQuery] = useState('');
@@ -42,6 +43,30 @@ export default function Saved({ items, onOpen, onUpdate, onDuplicate, onImport, 
     if (!editing) return;
     const lessons = editing.course.lessons.map((lesson, index) => index === lessonIndex ? { ...lesson, [field]: value } : lesson);
     setEditing({ ...editing, course: { ...editing.course, lessons } });
+  };
+
+  const shareCourse = async (item: SavedCourse) => {
+    try {
+      const payload = JSON.stringify({ format: 'questborne-share', version: 1, course: item.course });
+      const bytes = new TextEncoder().encode(payload);
+      let binary = '';
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+      const encoded = btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+      const url = `${window.location.origin}${window.location.pathname}#qb-share=${encoded}`;
+      if (url.length > 18000) {
+        window.alert('This course is too large for a share link. Use Export instead to share its backup file.');
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ title: item.course.title, text: `Study this Questborne course: ${item.course.title}`, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        window.alert('Share link copied. Anyone with the link can import this course.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      window.alert('Could not create or share this link. Try Export instead.');
+    }
   };
 
   const exportCourse = (item: SavedCourse) => {
