@@ -471,8 +471,8 @@ export default function App() {
 
   return (
     <>
-      {splash && <Splash onDone={() => setSplash(false)} />
-      {showAcademyGate && <AcademyEntrance onDone={() => setShowAcademyGate(false)} />}}
+      {splash && <Splash onDone={() => setSplash(false)} />}
+      {showAcademyGate && <AcademyEntrance onDone={() => setShowAcademyGate(false)} />}
       {onLanding ? (
         <Landing
           onSignUp={() => setAuth('signup')}
