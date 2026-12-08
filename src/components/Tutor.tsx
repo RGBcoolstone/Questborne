@@ -71,7 +71,7 @@ export default function Tutor({ course, notes, lang }: { course: Course | null; 
             {messages.map((m, i) => (
               <div key={i} className={m.role === 'user' ? 'ml-6 rounded-2xl rounded-br-sm border border-violet/60 bg-violet/20 p-3' : 'mr-4 rounded-2xl rounded-bl-sm border border-line bg-night p-3'}>
                 <p className="mb-1 text-[10px] font-extrabold uppercase tracking-widest text-gold">{m.role === 'user' ? 'You' : 'Questborne Tutor'}</p>
-                <p className="whitespace-pre-wrap text-sm leading-6">{m.text}</p>
+                <p className="whitespace-pre-wrap text-base leading-7">{m.text}</p>
               </div>
             ))}
             {busy && <div className="mr-4 rounded-xl border border-line bg-night p-3 text-sm text-mute" role="status">Thinking through your question…</div>}
