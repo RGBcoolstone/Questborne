@@ -40,6 +40,14 @@ NON-NEGOTIABLE:
 - Exactly 3 quiz questions per lesson and exactly 6 boss-exam questions.
 - Every question has 4 distinct options and one unambiguous correct answer (answer is index 0-3).
 - Teach before testing: lessons progress from foundational understanding to application.
+- Each lesson explanation must be substantial: target 180-250 words, normally 3-5 clear paragraphs.
+- Start with a plain-language definition, then explain how or why the concept works in a logical sequence.
+- Break complex processes into numbered steps when appropriate; define unfamiliar terms before using them.
+- Include important details, conditions, formulas and distinctions present in the notes; do not skip key reasoning.
+- The worked example should target 100-150 words and show the method or reasoning step by step.
+- The analogy should target 50-80 words, use a familiar everyday situation, and explain where the comparison stops being accurate.
+- Each quiz explanation should explain why the correct answer is right and address a tempting wrong choice when useful.
+- Avoid repetition, padding, unexplained jargon and one-sentence explanations. Make lessons useful for revision and exam preparation.
 - Use examples and explanations, not vague summaries or filler.
 - Do not invent facts, definitions, page numbers, references or topics absent from the notes.
 - If the notes do not contain enough information to answer the student's stuck point, say so honestly in the lesson explanation and teach only what the notes support.
