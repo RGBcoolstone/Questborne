@@ -111,9 +111,9 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
 
       <section className="landing-hero grid items-center gap-9 py-8 md:grid-cols-[1.15fr_.85fr]">
         <div>
-          <p className="mb-2 text-xs font-bold tracking-[3px] text-gold">THE STUDY QUEST</p>
-          <h1 className="text-4xl sm:text-6xl">Level up your <span className="bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent">studying.</span></h1>
-          <p className="my-5 max-w-[48ch] text-lg text-mute">Upload your notes, say where you’re stuck, and get a course, quizzes and a boss exam built just for you. Earn XP, climb the ranks and keep your streak alive.</p>
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3 py-1.5 text-[10px] font-extrabold tracking-[.22em] text-gold"><span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_10px_#65e6b7]" /> THE STUDY QUEST STARTS HERE</p>
+          <h1 className="max-w-[12ch] text-4xl sm:text-6xl">Turn your notes into your <span className="bg-gradient-to-r from-violet via-cyan to-gold bg-clip-text text-transparent">next level.</span></h1>
+          <p className="my-5 max-w-[48ch] text-lg leading-relaxed text-mute">Learn from the material you already have. Questborne turns your notes into guided lessons, practice quizzes and boss exams — while XP, streaks and quests keep your progress moving.</p>
           <Buttons />
         </div>
         <div className="card" aria-hidden="true">
@@ -128,6 +128,12 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
           <div className="rounded-xl border-2 border-mint bg-mint/15 px-4 py-2.5">Lets programs talk to each other</div>
           <p className="mt-1.5 text-sm text-mute">Correct! Combo x3 · +14 XP</p>
         </div>
+      </section>
+
+      <section className="landing-proof my-3 grid grid-cols-1 gap-2 rounded-2xl border border-white/10 bg-white/[.035] p-3 text-center sm:grid-cols-3 sm:p-4">
+        <div className="rounded-xl px-3 py-2"><p className="text-sm font-extrabold text-white">Your material</p><p className="text-xs text-mute">Start with your own notes</p></div>
+        <div className="rounded-xl border-y border-white/10 px-3 py-2 sm:border-x sm:border-y-0"><p className="text-sm font-extrabold text-white">Your learning path</p><p className="text-xs text-mute">Lessons, quizzes and review</p></div>
+        <div className="rounded-xl px-3 py-2"><p className="text-sm font-extrabold text-white">Your progress</p><p className="text-xs text-mute">XP, ranks and study streaks</p></div>
       </section>
 
       <section className="landing-section py-8">
@@ -196,6 +202,12 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         <p className="mb-5 mt-1 text-white/80">Pick an avatar, choose a name and start your first course.</p>
         <div className="flex justify-center"><Buttons light /></div>
       </section>
+      <footer className="landing-footer mt-12 border-t border-white/10 pb-5 pt-6 text-center">
+        <div className="mb-2 flex items-center justify-center gap-2 text-sm font-extrabold tracking-wide text-white/80"><Logo /><span>Questborne Academy</span></div>
+        <p className="text-xs text-mute">Learn with purpose. Level up with every lesson.</p>
+        <p className="mt-4 text-[11px] font-semibold tracking-[.08em] text-gold/75">A CoolStone Innovates project</p>
+        <p className="mt-1 text-[10px] text-mute/60">© {new Date().getFullYear()} CoolStone Innovates. All rights reserved.</p>
+      </footer>
       <div className="landing-mobile-dock sm:hidden"><button className="landing-dock-signin" onClick={onSignIn}>Sign in</button><button className="landing-dock-signup" onClick={onSignUp}>Begin quest ✦</button></div>
     </div>
   );
