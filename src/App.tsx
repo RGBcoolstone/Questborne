@@ -238,6 +238,7 @@ export default function App() {
       date: new Date().toLocaleDateString('en-GB'),
       kb: Math.max(1, Math.round(JSON.stringify(courseCopy).length / 1024)),
       lastLesson: 0,
+      folder: source.folder,
     };
     const next = [...savedList, copy];
     setSavedList(next);
