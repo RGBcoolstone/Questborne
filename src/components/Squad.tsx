@@ -97,8 +97,8 @@ export default function Squad({ game, player, userId, course }: { game: Game; pl
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const total = 340 + 210 + 420 + 150 + game.xp;
-  const rows: [string, number][] = [['You', game.xp], ['Ibrahim', 420], ['Amaka', 340], ['Tolu', 210], ['Chidi', 150]].sort((a,b) => b[1]-a[1]);
-  const squads: [string, number][] = [['Lekki Legends', 2100], ['Yaba Scholars', 1850], ['Squad Mainland', total], ['Ikoyi Owls', 900]].sort((a,b) => b[1]-a[1]);
+  const rows = ([['You', game.xp], ['Ibrahim', 420], ['Amaka', 340], ['Tolu', 210], ['Chidi', 150]] as [string, number][]).sort((a,b) => b[1]-a[1]);
+  const squads = ([['Lekki Legends', 2100], ['Yaba Scholars', 1850], ['Squad Mainland', total], ['Ikoyi Owls', 900]] as [string, number][]).sort((a,b) => b[1]-a[1]);
   const share = 'https://wa.me/?text=' + encodeURIComponent('Join me on Questborne Academy for a live study session!');
 
   useEffect(() => {
