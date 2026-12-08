@@ -1,16 +1,18 @@
 import { useMemo } from 'react';
 import { BADGES, level } from '../lib/game';
 import type { Course, Game, HistItem, Progress } from '../types';
+import type { Tab } from '../lib/unlock';
 import Avatar from './Avatar';
 import AdventureMap from './AdventureMap';
 import PageHead from './PageHead';
 
-export default function Dashboard({ game, hist, course, prog, player }: {
+export default function Dashboard({ game, hist, course, prog, player, onNavigate }: {
   game: Game;
   hist: HistItem[];
   course: Course | null;
   prog: Progress;
   player: { name: string; avatar: string };
+  onNavigate: (tab: Tab) => void;
 }) {
   const rank = level(game.xp);
   const completedLessons = course
@@ -58,7 +60,7 @@ export default function Dashboard({ game, hist, course, prog, player }: {
         </div>
       </section>
 
-      <AdventureMap game={game} course={course} prog={prog} />
+      <AdventureMap game={game} course={course} prog={prog} onNavigate={onNavigate} />
 
       <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Learning statistics">
         {[
