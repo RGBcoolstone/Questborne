@@ -22,6 +22,7 @@ import SignIn from './components/SignIn';
 import Splash from './components/Splash';
 import Squad from './components/Squad';
 import Tutor from './components/Tutor';
+import Tutorial from './components/Tutorial';
 import { mockExam, reviewQuiz } from './lib/api';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
 import { readPlayerData, writePlayerData } from './lib/cloud';
@@ -43,6 +44,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function App() {
   const [splash, setSplash] = useState(true);
+  const [showTutorial, setShowTutorial] = useState(false);
   const [session, setSession] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
@@ -75,6 +77,16 @@ export default function App() {
 
   // ---------- auth / derived ----------
   const signedIn = session && !!userId && EMAIL_RE.test(email) && player.name !== '';
+
+  useEffect(() => {
+    if (!signedIn || !cloudReady) return;
+    if (window.localStorage.getItem('qb_tutorial_seen') !== '1') setShowTutorial(true);
+  }, [signedIn, cloudReady]);
+
+  const closeTutorial = () => {
+    window.localStorage.setItem('qb_tutorial_seen', '1');
+    setShowTutorial(false);
+  };
 
   useEffect(() => subscribeAuth(async (p) => {
     setCloudReady(false);
@@ -479,6 +491,7 @@ export default function App() {
                         {t !== 'setup' && !visited.includes(t) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_10px_#e0b84a]" aria-label="New" />}
                       </button>
                     ))}
+                    <button type="button" onClick={() => setShowTutorial(true)} className="quest-nav-item rounded-full border border-gold/50 px-3 py-2 text-xs font-bold text-gold sm:px-4 sm:text-sm">? Take the tour</button>
                     {nextLocked && <span className="quest-nav-unlock">ðŸ”’ {TAB_LABEL[nextLocked]} Â· {UNLOCK_HINT[nextLocked]}</span>}
                   </div>
                 </nav>
@@ -527,6 +540,7 @@ export default function App() {
           {toasts[0]}
         </div>
       )}
+      {signedIn && showTutorial && <Tutorial onClose={closeTutorial} />}
       {levelUp && <LevelUp n={levelUp.n} title={levelUp.title} avatar={player.avatar} onClose={() => setLevelUp(null)} />}
     </>
   );
