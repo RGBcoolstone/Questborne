@@ -198,3 +198,30 @@ body::before, body::after { animation: none; filter: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+
+/* Stability and low-end mobile performance tuning */
+html { scroll-behavior: auto; }
+body { background-attachment: scroll; }
+body::before, body::after { content: none; display: none; }
+.magic-fireflies { display: none !important; }
+.card {
+  box-shadow: 0 8px 20px -16px rgba(0,0,0,.45);
+  transition: border-color .12s ease;
+}
+.card::before { display: none; }
+.card:hover {
+  box-shadow: 0 8px 20px -16px rgba(0,0,0,.45);
+  transform: none;
+}
+.btn, .btn-alt { transition: filter .12s ease; }
+.btn:hover, .btn-alt:hover { transform: none; }
+.landing-cta { box-shadow: none; }
+.landing-nav, .landing-mobile-dock, .quest-nav-inner { backdrop-filter: none !important; }
+@media (max-width: 767px) {
+  .quest-nav { transform: translateZ(0); }
+  .landing-page { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:active { transition-duration: 0s; }
+}
