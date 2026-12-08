@@ -248,9 +248,11 @@ export default function App() {
   const updateSavedCourse = (updated: SavedCourse) => {
     const kb = Math.max(1, Math.round(JSON.stringify(updated.course).length / 1024));
     const next = { ...updated, kb };
-    const list = savedList.map((item) => item.id === updated.id ? next : item);
-    setSavedList(list);
-    save('qb_saved', list);
+    setSavedList((current) => {
+      const list = current.map((item) => item.id === updated.id ? next : item);
+      save('qb_saved', list);
+      return list;
+    });
     if (course && savedList.find((item) => item.id === updated.id)?.course.title === course.title) {
       setCourse(next.course);
       save('qb_course', { course: next.course, ctx });
