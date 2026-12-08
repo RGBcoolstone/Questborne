@@ -214,6 +214,36 @@ export default function App() {
     save('qb_saved', list);
     toast(`Saved offline Â· â‰ˆ${kb} KB`);
   };
+  const duplicateSavedCourse = (source: SavedCourse) => {
+    const baseTitle = source.course.title.replace(/\s+\(Copy(?:\s+\d+)?\)$/i, '');
+    const existingTitles = new Set(savedList.map((item) => item.course.title.toLowerCase()));
+    let title = `${baseTitle} (Copy)`;
+    let suffix = 2;
+    while (existingTitles.has(title.toLowerCase())) {
+      title = `${baseTitle} (Copy ${suffix})`;
+      suffix += 1;
+    }
+    const courseCopy: Course = {
+      ...source.course,
+      title,
+      lessons: source.course.lessons.map((lesson) => ({
+        ...lesson,
+        quiz: lesson.quiz.map((question) => ({ ...question, options: [...question.options] })),
+      })),
+      exam: source.course.exam.map((question) => ({ ...question, options: [...question.options] })),
+    };
+    const copy: SavedCourse = {
+      id: `${source.id}-copy-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      course: courseCopy,
+      date: new Date().toLocaleDateString('en-GB'),
+      kb: Math.max(1, Math.round(JSON.stringify(courseCopy).length / 1024)),
+      lastLesson: 0,
+    };
+    const next = [...savedList, copy];
+    setSavedList(next);
+    save('qb_saved', next);
+    toast('Course duplicated. Your original is unchanged.');
+  };
   const updateSavedCourse = (updated: SavedCourse) => {
     const kb = Math.max(1, Math.round(JSON.stringify(updated.course).length / 1024));
     const next = { ...updated, kb };
@@ -413,7 +443,7 @@ export default function App() {
                 {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
-                {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onUpdate={updateSavedCourse} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
+                {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onUpdate={updateSavedCourse} onDuplicate={duplicateSavedCourse} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
                 {shown === 'squad' && <Squad game={game} player={player} onNudge={(n) => toast(`Nudge sent to ${n}`)} />}
                 {shown === 'portfolio' && <Portfolio game={game} hist={hist} course={course} />}
                 {shown === 'busy' && <Busy message={busy.msg} error={busy.err} onBack={() => setView('setup')} />}
