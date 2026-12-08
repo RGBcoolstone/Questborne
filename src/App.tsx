@@ -431,6 +431,10 @@ export default function App() {
   const signOut = () => { void firebaseSignOut().then(() => setAuth('landing')).catch((e: unknown) => toast(e instanceof Error ? e.message : 'Could not sign out.')); };
   const onSocial = (p: Profile) => {
     entrancePending.current = true;
+    if (signedIn && cloudReady) {
+      entrancePending.current = false;
+      setShowAcademyGate(true);
+    }
     if (p.name) window.localStorage.setItem('qb_pending_player_name', p.name);
     const keep = email === p.email && player.avatar.startsWith('data:') ? player.avatar : p.picture || player.avatar || diceUrl('adventurer', randomSeeds(1)[0]);
     const next: Player = { name: p.name || p.email.split('@')[0], avatar: keep };
