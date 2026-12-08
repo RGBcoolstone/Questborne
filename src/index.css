@@ -225,3 +225,16 @@ body::before, body::after { content: none; display: none; }
 @media (prefers-reduced-motion: no-preference) {
   button:active { transition-duration: 0s; }
 }
+
+
+/* Lightweight landing scroll reveals: animate only once as sections enter view. */
+.landing-page .landing-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.25,1);
+  will-change: opacity, transform;
+}
+.landing-page .landing-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0); will-change: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .landing-reveal { opacity: 1; transform: none; transition: none; }
+}
