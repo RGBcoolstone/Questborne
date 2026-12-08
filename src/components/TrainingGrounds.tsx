@@ -3,14 +3,14 @@ import type { Course, Game, Q } from '../types';
 import PageHead from './PageHead';
 
 const MODES = [
-  { id: 'bronze', name: 'Bronze Trial', icon: '🥉', count: 3, seconds: 90, reward: 20, detail: 'A quick warm-up to sharpen your recall.' },
-  { id: 'silver', name: 'Silver Trial', icon: '🥈', count: 5, seconds: 150, reward: 35, detail: 'A longer test of accuracy and consistency.' },
-  { id: 'gold', name: 'Gold Trial', icon: '🥇', count: 7, seconds: 210, reward: 50, detail: 'The full challenge. Stay focused under pressure.' },
+  { id: 'bronze', name: 'Bronze Trial', icon: '🥉', count: 3, seconds: 90, reward: 20, coins: 15, detail: 'A quick warm-up to sharpen your recall.' },
+  { id: 'silver', name: 'Silver Trial', icon: '🥈', count: 5, seconds: 150, reward: 35, coins: 30, detail: 'A longer test of accuracy and consistency.' },
+  { id: 'gold', name: 'Gold Trial', icon: '🥇', count: 7, seconds: 210, reward: 50, coins: 50, detail: 'The full challenge. Stay focused under pressure.' },
 ];
 const today = () => new Date().toLocaleDateString('en-CA');
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-export default function TrainingGrounds({ course, game, onReward }: { course: Course | null; game: Game; onReward: (tier: string, xp: number) => void }) {
+export default function TrainingGrounds({ course, game, onReward }: { course: Course | null; game: Game; onReward: (tier: string, xp: number, coins: number) => void }) {
   const pool = useMemo(() => course ? [...course.lessons.flatMap((lesson) => lesson.quiz), ...course.exam] : [], [course]);
   const [mode, setMode] = useState<typeof MODES[number] | null>(null);
   const [items, setItems] = useState<Q[]>([]);
@@ -27,7 +27,7 @@ export default function TrainingGrounds({ course, game, onReward }: { course: Co
     const alreadyClaimed = claimed.includes(mode.id);
     const rewarded = passed && !alreadyClaimed;
     setResult({ score, total: items.length, passed, rewarded });
-    if (rewarded) onReward(mode.id, mode.reward);
+    if (rewarded) onReward(mode.id, mode.reward, mode.coins);
   }
 
   useEffect(() => {
@@ -65,13 +65,13 @@ export default function TrainingGrounds({ course, game, onReward }: { course: Co
             {MODES.map((item) => {
               const unavailable = pool.length < item.count;
               const done = claimed.includes(item.id);
-              return <div key={item.id} className="rounded-xl border border-line bg-night p-4"><div className="flex items-center justify-between"><span className="text-3xl">{item.icon}</span><span className="text-xs font-bold text-gold">{done ? 'REWARD CLAIMED' : `+${item.reward} XP`}</span></div><h4 className="mt-3 text-lg font-bold">{item.name}</h4><p className="mt-1 min-h-10 text-sm text-mute">{item.detail}</p><p className="mt-3 text-xs text-mute">{item.count} questions · {Math.round(item.seconds / 60)} min limit · 70% to pass</p><button disabled={unavailable} onClick={() => start(item)} className="btn mt-4 w-full disabled:cursor-not-allowed disabled:opacity-40">{unavailable ? `Need ${item.count} questions` : 'Enter trial'}</button></div>;
+              return <div key={item.id} className="rounded-xl border border-line bg-night p-4"><div className="flex items-center justify-between"><span className="text-3xl">{item.icon}</span><span className="text-xs font-bold text-gold">{done ? 'REWARD CLAIMED' : `+${item.reward} XP · +${item.coins} 🪙`}</span></div><h4 className="mt-3 text-lg font-bold">{item.name}</h4><p className="mt-1 min-h-10 text-sm text-mute">{item.detail}</p><p className="mt-3 text-xs text-mute">{item.count} questions · {Math.round(item.seconds / 60)} min limit · 70% to pass</p><button disabled={unavailable} onClick={() => start(item)} className="btn mt-4 w-full disabled:cursor-not-allowed disabled:opacity-40">{unavailable ? `Need ${item.count} questions` : 'Enter trial'}</button></div>;
             })}
           </div>
           <p className="mt-4 text-xs text-mute">Each trial's XP reward can be earned once per day. You can practise again, but repeat clears won't farm XP.</p>
         </section>
       ) : result ? (
-        <section className="card text-center"><p className="text-5xl">{result.passed ? '🏆' : '🛡️'}</p><p className="mt-3 text-xs font-bold uppercase tracking-[.2em] text-gold">{mode.name} complete</p><h3 className="mt-1 text-3xl font-extrabold">{result.score}/{result.total}</h3><p className="mt-2 text-mute">{result.passed ? 'Trial cleared. Your knowledge held up under pressure.' : 'Not cleared yet. Review the lesson material and challenge the trial again.'}</p>{result.rewarded ? <p className="mt-3 font-bold text-gold">+{mode.reward} XP earned</p> : result.passed ? <p className="mt-3 text-sm text-mute">You already claimed today's reward for this trial.</p> : null}<div className="mt-5 flex flex-wrap justify-center gap-2"><button className="btn" onClick={reset}>Back to arena</button><button className="btn-alt" onClick={() => start(mode)}>Retry trial</button></div></section>
+        <section className="card text-center"><p className="text-5xl">{result.passed ? '🏆' : '🛡️'}</p><p className="mt-3 text-xs font-bold uppercase tracking-[.2em] text-gold">{mode.name} complete</p><h3 className="mt-1 text-3xl font-extrabold">{result.score}/{result.total}</h3><p className="mt-2 text-mute">{result.passed ? 'Trial cleared. Your knowledge held up under pressure.' : 'Not cleared yet. Review the lesson material and challenge the trial again.'}</p>{result.rewarded ? <p className="mt-3 font-bold text-gold">+{mode.reward} XP · +{mode.coins} coins earned</p> : result.passed ? <p className="mt-3 text-sm text-mute">You already claimed today's reward for this trial.</p> : null}<div className="mt-5 flex flex-wrap justify-center gap-2"><button className="btn" onClick={reset}>Back to arena</button><button className="btn-alt" onClick={() => start(mode)}>Retry trial</button></div></section>
       ) : (
         <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-gold">{mode.name}</p><h3 className="mt-1 text-2xl">{course.title}</h3></div><div className={remaining <= 20 ? 'rounded-xl border border-coral/50 bg-coral/10 px-4 py-2 text-xl font-extrabold text-coral' : 'rounded-xl border border-gold/30 bg-gold/10 px-4 py-2 text-xl font-extrabold text-gold'}>⏱ {formatTime(remaining)}</div></div>
