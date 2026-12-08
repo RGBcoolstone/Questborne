@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { BADGES, QUESTS, level, questsFor } from '../lib/game';
 import type { Game, Player } from '../types';
 import Avatar from './Avatar';
+import AvatarForge from './AvatarForge';
 
-export default function Quests({ game, player, onPhoto, onName }: { game: Game; player: Player; onPhoto: (f: File) => void; onName:(name:string)=>void }) {
+export default function Quests({ game, player, onPhoto, onName, onAvatar }: { game: Game; player: Player; onPhoto: (f: File) => void; onName:(name:string)=>void; onAvatar:(avatar:string)=>void }) {
   const q = questsFor(game);
   const l = level(game.xp);
   const [name,setName]=useState(player.name);
@@ -34,7 +35,7 @@ export default function Quests({ game, player, onPhoto, onName }: { game: Game; 
       </div>
       <div className="card">
         <div className="flex flex-wrap items-center gap-3">
-          <Avatar value={player.avatar} size={44} />
+          <Avatar value={player.avatar} size={52} />
           <h3 className="text-2xl">Level {l.n} · {l.title}</h3>
           <label className="btn-alt ml-auto cursor-pointer px-3 py-1.5 text-sm">
             Change photo
@@ -56,6 +57,7 @@ export default function Quests({ game, player, onPhoto, onName }: { game: Game; 
           return <span key={id} className={`mr-2 mt-1 inline-block rounded-xl px-3.5 py-1.5 text-sm font-bold ${has ? 'bg-gradient-to-br from-gold to-amber-200 text-deep' : 'bg-line text-mute'}`}>{has ? '🏅 ' : '🔒 '}{name}</span>;
         })}
       </div>
+      <AvatarForge value={player.avatar} onSave={onAvatar} />
     </>
   );
 }
