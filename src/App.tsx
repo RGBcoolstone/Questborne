@@ -23,6 +23,7 @@ import SignIn from './components/SignIn';
 import Splash from './components/Splash';
 import Squad from './components/Squad';
 import Tutor from './components/Tutor';
+import TrainingGrounds from './components/TrainingGrounds';
 import Tutorial from './components/Tutorial';
 import { mockExam, reviewQuiz } from './lib/api';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
@@ -178,6 +179,13 @@ export default function App() {
       const l = level(r.game.xp);
       setLevelUp({ n: l.n, title: l.title });
     }
+  };
+  const claimTrainingReward = (tier: string, xp: number) => {
+    const today = new Date().toLocaleDateString('en-CA');
+    const current = ref.current.training?.d === today ? ref.current.training.claimed : [];
+    if (current.includes(tier)) return;
+    commit({ ...ref.current, training: { d: today, claimed: [...current, tier] } });
+    addXP(xp, 'Training Grounds clear');
   };
   const badge = (id: string) => {
     if (ref.current.badges.includes(id)) return;
@@ -517,6 +525,7 @@ export default function App() {
                 {shown === 'setup' && (<><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>)}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} />}
                 {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
+                {shown === 'training' && <TrainingGrounds course={course} game={game} onReward={claimTrainingReward} />}
                 {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
