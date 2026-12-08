@@ -10,6 +10,7 @@ import GuideTip from './components/GuideTip';
 import Header from './components/Header';
 import Landing from './components/Landing';
 import AcademyEntrance from './components/AcademyEntrance';
+import Armory from './components/Armory';
 import Lesson from './components/Lesson';
 import LevelUp from './components/LevelUp';
 import Portfolio from './components/Portfolio';
@@ -180,12 +181,25 @@ export default function App() {
       setLevelUp({ n: l.n, title: l.title });
     }
   };
-  const claimTrainingReward = (tier: string, xp: number) => {
+  const claimTrainingReward = (tier: string, xp: number, coins: number) => {
     const today = new Date().toLocaleDateString('en-CA');
     const current = ref.current.training?.d === today ? ref.current.training.claimed : [];
     if (current.includes(tier)) return;
-    commit({ ...ref.current, training: { d: today, claimed: [...current, tier] } });
+    commit({ ...ref.current, coins: (ref.current.coins ?? 0) + coins, training: { d: today, claimed: [...current, tier] } });
     addXP(xp, 'Training Grounds clear');
+    toast(`+${coins} Academy coins earned`);
+  };
+  const buyCosmetic = (id: string, price: number) => {
+    const current = ref.current;
+    if ((current.inventory ?? []).includes(id)) return toast('You already own this item.');
+    if ((current.coins ?? 0) < price) return toast('Not enough Academy coins.');
+    commit({ ...current, coins: (current.coins ?? 0) - price, inventory: [...(current.inventory ?? []), id] });
+    toast('Relic added to your inventory.');
+  };
+  const equipCosmetic = (id: string) => {
+    if (!(ref.current.inventory ?? []).includes(id)) return;
+    commit({ ...ref.current, equipped: id });
+    toast('Cosmetic equipped.');
   };
   const badge = (id: string) => {
     if (ref.current.badges.includes(id)) return;
@@ -526,6 +540,7 @@ export default function App() {
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} />}
                 {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
                 {shown === 'training' && <TrainingGrounds course={course} game={game} onReward={claimTrainingReward} />}
+                {shown === 'armory' && <Armory game={game} onBuy={buyCosmetic} onEquip={equipCosmetic} />}
                 {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
