@@ -260,6 +260,34 @@ export default function App() {
     save('qb_saved', next);
     toast('Course imported into your library');
   };
+  useEffect(() => {
+    if (!signedIn || !cloudReady || !window.location.hash.startsWith('#qb-share=')) return;
+    try {
+      const encoded = window.location.hash.slice('#qb-share='.length).replace(/-/g, '+').replace(/_/g, '/');
+      const binary = atob(encoded);
+      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      const shared = payload?.course;
+      if (payload?.format !== 'questborne-share' || payload?.version !== 1 || !shared || typeof shared.title !== 'string' || !Array.isArray(shared.lessons) || !Array.isArray(shared.exam)) {
+        throw new Error('This share link is invalid or unsupported.');
+      }
+      if (JSON.stringify(shared).length > 5 * 1024 * 1024 || !shared.lessons.every((lesson: any) => lesson && typeof lesson.title === 'string' && Array.isArray(lesson.quiz)) || !shared.exam.every((question: any) => question && typeof question.q === 'string' && Array.isArray(question.options) && Number.isInteger(question.answer))) {
+        throw new Error('The shared course data is invalid or too large.');
+      }
+      importSavedCourse({
+        id: `shared-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        course: shared,
+        date: new Date().toLocaleDateString('en-GB'),
+        kb: Math.max(1, Math.round(JSON.stringify(shared).length / 1024)),
+        lastLesson: 0,
+      });
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      setView('saved');
+    } catch (error) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      toast(error instanceof Error ? error.message : 'Could not import this share link.');
+    }
+  }, [signedIn, cloudReady]);
   const updateSavedCourse = (updated: SavedCourse) => {
     const kb = Math.max(1, Math.round(JSON.stringify(updated.course).length / 1024));
     const next = { ...updated, kb };
