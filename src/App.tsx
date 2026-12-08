@@ -82,17 +82,19 @@ export default function App() {
   const signedIn = session && !!userId && EMAIL_RE.test(email) && player.name !== '';
 
   useEffect(() => {
-    if (signedIn && cloudReady && entrancePending.current) {
+    if (!signedIn || !cloudReady) return;
+    if (entrancePending.current) {
       entrancePending.current = false;
       setShowAcademyGate(true);
+    } else if (window.localStorage.getItem('qb_tutorial_seen') !== '1') {
+      setShowTutorial(true);
     }
   }, [signedIn, cloudReady]);
 
-  useEffect(() => {
-    if (!signedIn || !cloudReady) return;
-    if (window.location.hash.startsWith('#study-room=')) setView('squad');
+  const finishAcademyEntrance = () => {
+    setShowAcademyGate(false);
     if (window.localStorage.getItem('qb_tutorial_seen') !== '1') setShowTutorial(true);
-  }, [signedIn, cloudReady]);
+  };
 
   const closeTutorial = () => {
     window.localStorage.setItem('qb_tutorial_seen', '1');
@@ -472,7 +474,7 @@ export default function App() {
   return (
     <>
       {splash && <Splash onDone={() => setSplash(false)} />}
-      {showAcademyGate && <AcademyEntrance onDone={() => setShowAcademyGate(false)} />}
+      {showAcademyGate && <AcademyEntrance onDone={finishAcademyEntrance} />}
       {onLanding ? (
         <Landing
           onSignUp={() => setAuth('signup')}
