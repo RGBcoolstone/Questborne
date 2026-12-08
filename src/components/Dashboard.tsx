@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { BADGES, level } from '../lib/game';
 import type { Course, Game, HistItem, Progress } from '../types';
 import Avatar from './Avatar';
+import AdventureMap from './AdventureMap';
 import PageHead from './PageHead';
 
 export default function Dashboard({ game, hist, course, prog, player }: {
@@ -56,6 +57,8 @@ export default function Dashboard({ game, hist, course, prog, player }: {
           <span>{150 - rank.into} XP to level {rank.n + 1}</span>
         </div>
       </section>
+
+      <AdventureMap game={game} course={course} prog={prog} />
 
       <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Learning statistics">
         {[
