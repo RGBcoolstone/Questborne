@@ -21,7 +21,7 @@ export default function Sidebar({
         <div className="flex items-center gap-3">
           <Avatar value={player.avatar} size={56} />
           <div className="min-w-0">
-            <b className="block truncate font-display text-xl">{player.name}</b>
+            <b className="block whitespace-normal break-words font-display text-lg leading-tight">{player.name}</b>
             <span className="text-sm text-mute">LV {l.n} · {l.title}</span>
           </div>
         </div>
