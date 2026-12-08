@@ -563,7 +563,7 @@ export default function App() {
                 </nav>
                 <div className="min-w-0">
                 {shown === 'setup' && (<><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>)}
-                {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} />}
+                {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} onNavigate={openTab} />}
                 {shown === 'adventure' && <><div className="pt-5"><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Explore the world</p><h2 className="mt-1 text-3xl sm:text-4xl">Adventure Map</h2><p className="mt-2 text-sm text-mute">Your learning journey, regions, campaign progress and daily missions.</p></div><AdventureMap game={game} course={course} prog={prog} onNavigate={openTab} /></>}
                 {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onAvatar={(avatar) => { const next = { ...player, avatar }; setPlayer(next); save('qb_player', next); toast('3D avatar saved to your profile'); }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
                 {shown === 'training' && <TrainingGrounds course={course} game={game} onReward={claimTrainingReward} />}
