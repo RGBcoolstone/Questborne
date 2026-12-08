@@ -114,23 +114,26 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
   );
   return (
     <div className="landing-page mx-auto max-w-5xl px-5 pb-24 sm:pb-16">
-      <nav className="landing-nav flex items-center justify-between py-4" aria-label="Main">
-        <div className="flex items-center gap-2.5 font-display text-xl font-extrabold sm:text-2xl">
+      <nav className="landing-nav flex items-center justify-between gap-3 py-4" aria-label="Main">
+        <a href="#top" className="flex min-w-0 items-center gap-2.5 font-display text-xl font-extrabold sm:text-2xl">
           <Logo />
-          <span className="leading-none max-[359px]:hidden">Questborne<small className="ml-2 hidden align-middle text-[10px] font-bold tracking-[.35em] text-gold sm:inline">ACADEMY</small></span>
+          <span className="truncate leading-none">Questborne<small className="ml-2 hidden align-middle text-[10px] font-bold tracking-[.35em] text-gold sm:inline">ACADEMY</small></span>
+        </a>
+        <div className="landing-nav-links hidden items-center gap-6 text-sm font-semibold text-mute lg:flex">
+          <a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a>
         </div>
-        <div className="landing-nav-actions flex items-center gap-2">
+        <div className="landing-nav-actions flex shrink-0 items-center gap-2">
           <MusicToggle on={music.on} onToggle={music.toggle} />
-          <button className="btn-alt hidden px-4 py-2 text-sm sm:inline-flex" onClick={onSignIn}>Sign in</button>
-          <button className="btn whitespace-nowrap px-4 py-2 text-sm" onClick={onSignUp}>Sign up</button>
+          <button className="btn-alt px-3 py-2 text-sm" onClick={onSignIn}>Sign in</button>
+          <button className="btn whitespace-nowrap px-3 py-2 text-sm" onClick={onSignUp}>Get started</button>
         </div>
       </nav>
 
-      <section className="landing-hero grid items-center gap-9 py-8 md:grid-cols-[1.15fr_.85fr]">
+      <section id="top" className="landing-hero grid items-center gap-9 py-8 md:grid-cols-[1.08fr_.92fr]">
         <div>
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3 py-1.5 text-[10px] font-extrabold tracking-[.22em] text-gold"><span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_10px_#65e6b7]" /> THE STUDY QUEST STARTS HERE</p>
-          <h1 className="max-w-[12ch] text-4xl sm:text-6xl">Turn your notes into your <span className="bg-gradient-to-r from-violet via-cyan to-gold bg-clip-text text-transparent">next level.</span></h1>
-          <p className="my-5 max-w-[48ch] text-lg leading-relaxed text-mute">Learn from the material you already have. Questborne turns your notes into guided lessons, practice quizzes and boss exams — while XP, streaks and quests keep your progress moving.</p>
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3 py-1.5 text-[10px] font-extrabold tracking-[.22em] text-gold"><span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_10px_#65e6b7]" /> YOUR PERSONAL AI-POWERED LEARNING QUEST</p>
+          <h1 className="max-w-[12ch] text-4xl sm:text-6xl">Your notes. Your quest. <span className="bg-gradient-to-r from-violet via-cyan to-gold bg-clip-text text-transparent">Your next level.</span></h1>
+          <p className="my-5 max-w-[48ch] text-lg leading-relaxed text-mute">Stop staring at pages and start mastering ideas. Turn your study materials into clear AI-guided lessons, practical quizzes and boss exams — then build momentum with XP, streaks and daily quests.</p>
           <Buttons />
         </div>
         <div className="card" aria-hidden="true">
@@ -204,7 +207,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
       </section>
 
 
-      <section className="landing-faq landing-reveal my-10 py-5">
+      <section id="faq" className="landing-faq landing-reveal my-10 py-5">
         <h2 className="text-3xl">Questions before your first quest?</h2>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <details className="card m-0"><summary className="cursor-pointer font-bold">Is Questborne actually for studying?</summary><p className="mt-3 text-sm text-mute">Yes. You learn from your own study material through structured lessons, practice questions, explanations and exams. Game mechanics make progress more motivating.</p></details>
