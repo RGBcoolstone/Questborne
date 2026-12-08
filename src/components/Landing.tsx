@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { diceUrl } from '../lib/avatars';
 import Avatar from './Avatar';
 import Logo from './Logo';
@@ -43,7 +43,7 @@ function StudyDemo() {
   };
   const restart = () => { setIndex(0); setChoice(null); setChecked(false); setScore(0); setComplete(false); };
   return (
-    <section className="landing-demo my-10 grid items-center gap-5 md:grid-cols-[.8fr_1.2fr]">
+    <section className="landing-demo landing-reveal my-10 grid items-center gap-5 md:grid-cols-[.8fr_1.2fr]">
       <div>
         <p className="mb-2 text-xs font-bold tracking-[3px] text-gold">TRY A MINI LESSON</p>
         <h2 className="text-4xl">Your first XP starts here.</h2>
@@ -89,6 +89,23 @@ type Props = { onSignUp: () => void; onSignIn: () => void; music: { on: boolean;
 
 /** Public landing page shown before sign up or sign in. */
 export default function Landing({ onSignUp, onSignIn, music }: Props) {
+  useEffect(() => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>('.landing-page .landing-reveal'));
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      elements.forEach((element) => element.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
   const Buttons = ({ light = false }: { light?: boolean }) => (
     <div className="flex flex-wrap gap-3">
       <button className={light ? 'rounded-xl bg-white px-6 py-3 font-bold text-night' : 'btn'} onClick={onSignUp}>Sign up</button>
@@ -130,13 +147,13 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         </div>
       </section>
 
-      <section className="landing-proof my-3 grid grid-cols-1 gap-2 rounded-2xl border border-white/10 bg-white/[.035] p-3 text-center sm:grid-cols-3 sm:p-4">
+      <section className="landing-proof landing-reveal my-3 grid grid-cols-1 gap-2 rounded-2xl border border-white/10 bg-white/[.035] p-3 text-center sm:grid-cols-3 sm:p-4">
         <div className="rounded-xl px-3 py-2"><p className="text-sm font-extrabold text-white">Your material</p><p className="text-xs text-mute">Start with your own notes</p></div>
         <div className="rounded-xl border-y border-white/10 px-3 py-2 sm:border-x sm:border-y-0"><p className="text-sm font-extrabold text-white">Your learning path</p><p className="text-xs text-mute">Lessons, quizzes and review</p></div>
         <div className="rounded-xl px-3 py-2"><p className="text-sm font-extrabold text-white">Your progress</p><p className="text-xs text-mute">XP, ranks and study streaks</p></div>
       </section>
 
-      <section className="landing-section py-8">
+      <section className="landing-section landing-reveal py-8">
         <h2 className="text-4xl">How it works</h2>
         <p className="text-mute">Three steps from a pile of notes to a boss fight.</p>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -152,7 +169,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
 
       <StudyDemo />
 
-      <section className="py-8">
+      <section className="landing-reveal py-8">
         <h2 className="text-4xl">Built like a game</h2>
         <p className="text-mute">Studying gets a next step, so you come back tomorrow.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
@@ -165,7 +182,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         </div>
       </section>
 
-      <section className="landing-section grid gap-4 py-4 md:grid-cols-2">
+      <section className="landing-section landing-reveal grid gap-4 py-4 md:grid-cols-2">
         <div className="card m-0">
           <h3 className="text-xl">Climb the ranks</h3>
           <p className="text-sm text-mute">A new level every 150 XP.</p>
@@ -187,7 +204,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
       </section>
 
 
-      <section className="landing-faq my-10 py-5">
+      <section className="landing-faq landing-reveal my-10 py-5">
         <h2 className="text-3xl">Questions before your first quest?</h2>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <details className="card m-0"><summary className="cursor-pointer font-bold">Is Questborne actually for studying?</summary><p className="mt-3 text-sm text-mute">Yes. You learn from your own study material through structured lessons, practice questions, explanations and exams. Game mechanics make progress more motivating.</p></details>
@@ -197,7 +214,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         </div>
       </section>
 
-      <section className="landing-cta my-10 rounded-3xl border border-gold bg-gradient-to-b from-[#5b3fd4] to-[#3f2a94] px-6 py-9 text-center text-white outline outline-1 -outline-offset-8 outline-gold/35">
+      <section className="landing-cta landing-reveal my-10 rounded-3xl border border-gold bg-gradient-to-b from-[#5b3fd4] to-[#3f2a94] px-6 py-9 text-center text-white outline outline-1 -outline-offset-8 outline-gold/35">
         <h2 className="text-4xl">Begin your quest</h2>
         <p className="mb-5 mt-1 text-white/80">Pick an avatar, choose a name and start your first course.</p>
         <div className="flex justify-center"><Buttons light /></div>
