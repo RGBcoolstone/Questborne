@@ -54,7 +54,7 @@ Return a JSON object with exactly this structure:
   "lessons": [
     {
       "title": "Lesson title",
-      "explain": "Clear explanation",
+      "explain": "A thorough 180-250 word explanation in clear paragraphs, with definitions and step-by-step reasoning",
       "example": "Practical example",
       "analogy": "A Nigerian everyday analogy",
       "source": "Page or section of the notes",
@@ -85,6 +85,14 @@ STRICT REQUIREMENTS:
 - Exactly 6 exam questions covering all lessons.
 - Every question must have exactly 4 options.
 - Answers must be integer indices from 0 to 3.
+- Each lesson explanation must target 180-250 words in 3-5 clear paragraphs.
+- Begin with a plain-language definition, then explain how and why the concept works in a logical sequence.
+- Break complex processes into numbered steps when useful and define unfamiliar terms before using them.
+- Cover important details, conditions, formulas and distinctions in the notes; do not skip key reasoning.
+- Make each worked example 100-150 words and show the method step by step.
+- Make each everyday analogy 50-80 words and state where the comparison has limits.
+- Quiz explanations should justify the correct answer and address a tempting wrong choice when useful.
+- Avoid padding, repetition, unexplained jargon and one-sentence explanations. Teach for understanding and exam preparation.
 - Never contradict the supplied notes.
 - Do not invent source page numbers.
 - If a detail is not covered by the notes, do not present it as a fact.
