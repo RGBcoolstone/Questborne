@@ -58,7 +58,7 @@ function StudyRoom({ uid, player, roomCode, onLeave }: { uid: string; player: Pl
   return <div className="card">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-xs font-bold tracking-widest text-gold">LIVE STUDY ROOM</p><h3 className="text-2xl">Room {roomCode}</h3></div>
-      <button className="btn-alt" onClick={onLeave}>Leave room</button>
+      <div className="flex gap-2"><button className="btn-alt" onClick={() => { const link = window.location.origin + window.location.pathname + "#study-room=" + roomCode; void navigator.clipboard.writeText(link).then(() => setError("Invite link copied. Send it to your study partners.")).catch(() => setError("Copy failed. Share this room code instead: " + roomCode)); }}>Copy invite link</button><button className="btn-alt" onClick={onLeave}>Leave room</button></div>
     </div>
     {room && <>
       <p className="mt-3 text-sm text-mute">Studying: <b className="text-ink">{room.courseTitle}</b></p>
