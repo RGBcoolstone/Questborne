@@ -121,6 +121,33 @@ export default function Saved({ items, onOpen, onUpdate, onDuplicate, onDelete }
             </label>
           </div>
         )}
+        {folders.length > 0 && (
+          <div className="mb-4 rounded-lg border border-white/10 bg-night p-3">
+            <p className="mb-2 text-sm font-semibold">Manage folders</p>
+            <div className="flex flex-wrap gap-2">
+              {folders.map((folder) => (
+                <div key={folder} className="flex items-center gap-2 rounded-full border border-white/10 bg-deep px-3 py-1.5 text-xs">
+                  <span>{folder}</span>
+                  <button type="button" className="text-gold hover:underline" onClick={() => {
+                    const nextName = window.prompt('Rename folder', folder)?.trim().slice(0, 40);
+                    if (!nextName || nextName === folder) return;
+                    if (folders.some((name) => name.toLowerCase() === nextName.toLowerCase())) {
+                      window.alert('A folder with that name already exists.');
+                      return;
+                    }
+                    items.filter((item) => item.folder === folder).forEach((item) => onUpdate({ ...item, folder: nextName }));
+                    if (folderFilter === folder) setFolderFilter(nextName);
+                  }}>Rename</button>
+                  <button type="button" className="text-red-300 hover:underline" onClick={() => {
+                    if (!window.confirm('Remove folder "' + folder + '"? Courses will remain in your library as unfiled.')) return;
+                    items.filter((item) => item.folder === folder).forEach((item) => onUpdate({ ...item, folder: undefined }));
+                    if (folderFilter === folder) setFolderFilter('all');
+                  }}>Remove</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {items.length > 0 && <p className="mb-3 text-sm text-mute">Showing {filtered.length} of {items.length} saved {items.length === 1 ? 'course' : 'courses'}</p>}
         {filtered.length ? filtered.map((x) => {
           const total = x.course.lessons.length;
