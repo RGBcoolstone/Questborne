@@ -20,6 +20,16 @@ export default function TrainingGrounds({ course, game, onReward }: { course: Co
   const claimed = game.training?.d === today() ? game.training.claimed : [];
   const [runKey, setRunKey] = useState(0);
 
+  function finish(submitted: (number | null)[]) {
+    if (!mode || result) return;
+    const score = items.reduce((sum, question, index) => sum + (submitted[index] === question.answer ? 1 : 0), 0);
+    const passed = score / Math.max(1, items.length) >= 0.7;
+    const alreadyClaimed = claimed.includes(mode.id);
+    const rewarded = passed && !alreadyClaimed;
+    setResult({ score, total: items.length, passed, rewarded });
+    if (rewarded) onReward(mode.id, mode.reward);
+  }
+
   useEffect(() => {
     if (!mode || result) return;
     const id = window.setInterval(() => setRemaining((value) => Math.max(0, value - 1)), 1000);
@@ -28,7 +38,7 @@ export default function TrainingGrounds({ course, game, onReward }: { course: Co
 
   useEffect(() => {
     if (mode && remaining === 0 && !result) finish(answers);
-  }, [remaining]);
+  }, [remaining, mode, result, answers]);
 
   const start = (selected: typeof MODES[number]) => {
     const shuffled = [...pool].sort(() => Math.random() - 0.5);
@@ -39,16 +49,6 @@ export default function TrainingGrounds({ course, game, onReward }: { course: Co
     setRemaining(selected.seconds);
     setResult(null);
     setRunKey((key) => key + 1);
-  };
-
-  const finish = (submitted: (number | null)[]) => {
-    if (!mode || result) return;
-    const score = items.reduce((sum, question, index) => sum + (submitted[index] === question.answer ? 1 : 0), 0);
-    const passed = score / Math.max(1, items.length) >= 0.7;
-    const alreadyClaimed = claimed.includes(mode.id);
-    const rewarded = passed && !alreadyClaimed;
-    setResult({ score, total: items.length, passed, rewarded });
-    if (rewarded) onReward(mode.id, mode.reward);
   };
 
   const reset = () => { setMode(null); setItems([]); setAnswers([]); setResult(null); setRemaining(0); };
