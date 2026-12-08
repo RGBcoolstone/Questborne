@@ -80,6 +80,7 @@ export default function App() {
 
   useEffect(() => {
     if (!signedIn || !cloudReady) return;
+    if (window.location.hash.startsWith('#study-room=')) setView('squad');
     if (window.localStorage.getItem('qb_tutorial_seen') !== '1') setShowTutorial(true);
   }, [signedIn, cloudReady]);
 
