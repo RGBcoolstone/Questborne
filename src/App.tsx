@@ -245,6 +245,21 @@ export default function App() {
     save('qb_saved', next);
     toast('Course duplicated. Your original is unchanged.');
   };
+  const importSavedCourse = (imported: SavedCourse) => {
+    const base = imported.course.title.trim() || 'Imported course';
+    const titles = new Set(savedList.map((item) => item.course.title.toLowerCase()));
+    let title = base;
+    let suffix = 2;
+    while (titles.has(title.toLowerCase())) {
+      title = `${base} (Imported ${suffix})`;
+      suffix += 1;
+    }
+    const courseCopy = { ...imported.course, title };
+    const next = [...savedList, { ...imported, course: courseCopy, kb: Math.max(1, Math.round(JSON.stringify(courseCopy).length / 1024)) }];
+    setSavedList(next);
+    save('qb_saved', next);
+    toast('Course imported into your library');
+  };
   const updateSavedCourse = (updated: SavedCourse) => {
     const kb = Math.max(1, Math.round(JSON.stringify(updated.course).length / 1024));
     const next = { ...updated, kb };
@@ -446,7 +461,7 @@ export default function App() {
                 {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
-                {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onUpdate={updateSavedCourse} onDuplicate={duplicateSavedCourse} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
+                {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onUpdate={updateSavedCourse} onDuplicate={duplicateSavedCourse} onImport={importSavedCourse} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
                 {shown === 'squad' && <Squad game={game} player={player} onNudge={(n) => toast(`Nudge sent to ${n}`)} />}
                 {shown === 'portfolio' && <Portfolio game={game} hist={hist} course={course} />}
                 {shown === 'busy' && <Busy message={busy.msg} error={busy.err} onBack={() => setView('setup')} />}
