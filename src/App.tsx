@@ -9,6 +9,7 @@ import Gate from './components/Gate';
 import GuideTip from './components/GuideTip';
 import Header from './components/Header';
 import Landing from './components/Landing';
+import AcademyEntrance from './components/AcademyEntrance';
 import Lesson from './components/Lesson';
 import LevelUp from './components/LevelUp';
 import Portfolio from './components/Portfolio';
@@ -45,6 +46,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function App() {
   const [splash, setSplash] = useState(true);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [showAcademyGate, setShowAcademyGate] = useState(false);
+  const entrancePending = useRef(false);
   const [session, setSession] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
@@ -77,6 +80,13 @@ export default function App() {
 
   // ---------- auth / derived ----------
   const signedIn = session && !!userId && EMAIL_RE.test(email) && player.name !== '';
+
+  useEffect(() => {
+    if (signedIn && cloudReady && entrancePending.current) {
+      entrancePending.current = false;
+      setShowAcademyGate(true);
+    }
+  }, [signedIn, cloudReady]);
 
   useEffect(() => {
     if (!signedIn || !cloudReady) return;
@@ -420,6 +430,7 @@ export default function App() {
   const startSession = () => { setView('setup'); };
   const signOut = () => { void firebaseSignOut().then(() => setAuth('landing')).catch((e: unknown) => toast(e instanceof Error ? e.message : 'Could not sign out.')); };
   const onSocial = (p: Profile) => {
+    entrancePending.current = true;
     if (p.name) window.localStorage.setItem('qb_pending_player_name', p.name);
     const keep = email === p.email && player.avatar.startsWith('data:') ? player.avatar : p.picture || player.avatar || diceUrl('adventurer', randomSeeds(1)[0]);
     const next: Player = { name: p.name || p.email.split('@')[0], avatar: keep };
@@ -456,7 +467,8 @@ export default function App() {
 
   return (
     <>
-      {splash && <Splash onDone={() => setSplash(false)} />}
+      {splash && <Splash onDone={() => setSplash(false)} />
+      {showAcademyGate && <AcademyEntrance onDone={() => setShowAcademyGate(false)} />}}
       {onLanding ? (
         <Landing
           onSignUp={() => setAuth('signup')}
