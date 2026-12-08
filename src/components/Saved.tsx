@@ -5,7 +5,7 @@ import PageHead from './PageHead';
 
 type Filter = 'all' | 'in-progress' | 'completed' | 'not-started';
 
-export default function Saved({ items, onOpen, onUpdate, onDelete }: {
+export default function Saved({ items, onOpen, onUpdate, onDuplicate, onDelete }: {
   items: SavedCourse[];
   onOpen: (c: SavedCourse) => void;
   onUpdate: (c: SavedCourse) => void;
@@ -14,8 +14,11 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
 }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [folderFilter, setFolderFilter] = useState('all');
   const [editing, setEditing] = useState<SavedCourse | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
+
+  const folders = useMemo(() => [...new Set(items.map((item) => item.folder?.trim()).filter((folder): folder is string => !!folder))].sort((a, b) => a.localeCompare(b)), [items]);
 
   const filtered = useMemo(() => items.filter((item) => {
     const titleMatches = item.course.title.toLowerCase().includes(query.trim().toLowerCase());
@@ -26,8 +29,9 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
       (filter === 'completed' && total > 0 && completed >= total) ||
       (filter === 'in-progress' && completed > 0 && completed < total) ||
       (filter === 'not-started' && completed === 0);
-    return titleMatches && statusMatches;
-  }), [items, query, filter]);
+    const folderMatches = folderFilter === 'all' || (folderFilter === 'unfiled' ? !item.folder : item.folder === folderFilter);
+    return titleMatches && statusMatches && folderMatches;
+  }), [items, query, filter, folderFilter]);
 
   const startEdit = (item: SavedCourse) => {
     setEditing({ ...item, course: { ...item.course, lessons: item.course.lessons.map((lesson) => ({ ...lesson, quiz: [...lesson.quiz] })) } });
@@ -50,7 +54,7 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
   return (
     <>
       <PageHead title="Course library" sub="Your saved courses, ready to pick up right where you left off." />
-      <GuideTip>Search, filter, rename a course, or edit its lesson notes. Changes are saved to your account.</GuideTip>
+      <GuideTip>Search, filter by progress or folder, organise courses, rename them, and edit lesson notes. Changes are saved to your account.</GuideTip>
       {editing && (
         <form className="card mb-5 space-y-4" onSubmit={saveEdit}>
           <div className="flex items-center justify-between gap-3">
@@ -93,7 +97,7 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
       )}
       <div className="card">
         {items.length > 0 && (
-          <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+          <div className="mb-5 grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1 block text-sm font-semibold">Search courses</span>
               <input className="w-full rounded-lg border border-white/15 bg-night px-4 py-3 text-white outline-none focus:border-gold" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type a course title..." aria-label="Search saved courses" />
@@ -105,6 +109,14 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
                 <option value="not-started">Not started</option>
                 <option value="in-progress">In progress</option>
                 <option value="completed">Completed</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-semibold">Folder</span>
+              <select className="w-full rounded-lg border border-white/15 bg-night px-4 py-3 text-white outline-none focus:border-gold" value={folderFilter} onChange={(event) => setFolderFilter(event.target.value)} aria-label="Filter courses by folder">
+                <option value="all">All folders</option>
+                <option value="unfiled">Unfiled</option>
+                {folders.map((folder) => <option key={folder} value={folder}>{folder}</option>)}
               </select>
             </label>
           </div>
@@ -119,6 +131,15 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
             <div key={x.id} className="my-3 rounded-lg border-l-4 border-gold bg-night p-4">
               <b>{x.course.title}</b>
               <p className="text-sm text-mute">{total} lessons · ≈{x.kb} KB · saved {x.date}</p>
+              <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-mute">
+                <span>Folder</span>
+                <select className="rounded-md border border-white/15 bg-deep px-2 py-1 text-white" value={x.folder ?? ''} onChange={(event) => { const value = event.target.value; if (value === '__new__') { const name = window.prompt('Name your folder'); if (name?.trim()) onUpdate({ ...x, folder: name.trim().slice(0, 40) }); } else onUpdate({ ...x, folder: value || undefined }); }} aria-label={`Folder for ${x.course.title}`}>
+                  <option value="">Unfiled</option>
+                  {folders.map((folder) => <option key={folder} value={folder}>{folder}</option>)}
+                  <option value="__new__">＋ Create new folder…</option>
+                </select>
+                {x.folder && <span>{x.folder}</span>}
+              </label>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={`${x.course.title} progress`} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
                 <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${percent}%` }} />
               </div>
@@ -135,7 +156,7 @@ export default function Saved({ items, onOpen, onUpdate, onDelete }: {
           <div className="rounded-lg border border-white/10 bg-night p-6 text-center">
             <p className="font-semibold">No matching courses</p>
             <p className="mt-1 text-sm text-mute">Try another search or change the progress filter.</p>
-            <button className="btn-alt mt-3" onClick={() => { setQuery(''); setFilter('all'); }}>Clear filters</button>
+            <button className="btn-alt mt-3" onClick={() => { setQuery(''); setFilter('all'); setFolderFilter('all'); }}>Clear filters</button>
           </div>
         ) : <p className="text-mute">Your library is empty. Save a course from any lesson to keep it here.</p>}
         <p className="mt-4 text-sm text-mute">Saved courses are stored with your Questborne account and can be resumed on your next visit.</p>
