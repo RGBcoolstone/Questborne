@@ -11,6 +11,7 @@ import Header from './components/Header';
 import Landing from './components/Landing';
 import AcademyEntrance from './components/AcademyEntrance';
 import Armory from './components/Armory';
+import ClassHall from './components/ClassHall';
 import Lesson from './components/Lesson';
 import LevelUp from './components/LevelUp';
 import Portfolio from './components/Portfolio';
@@ -172,7 +173,10 @@ export default function App() {
     save('qb_game', g);
   };
   const addXP = (n: number, why: string) => {
+    const previousLevel = level(ref.current.xp).n;
     const r = applyXP(ref.current, n);
+    const levelsGained = Math.max(0, level(r.game.xp).n - previousLevel);
+    if (levelsGained) r.game.skillPoints = (r.game.skillPoints ?? 0) + levelsGained;
     commit(r.game);
     setEarned((e) => e + r.gained);
     toast(`+${r.gained} XP Â· ${why}${r.bonus ? ' + streak bonus' : ''}`, ...r.earned.map((id) => `Badge unlocked: ${BADGES[id]}`));
@@ -200,6 +204,27 @@ export default function App() {
     if (!(ref.current.inventory ?? []).includes(id)) return;
     commit({ ...ref.current, equipped: id });
     toast('Cosmetic equipped.');
+  };
+  const chooseClass = (id: string) => {
+    if (ref.current.classId) return toast('Your class choice is already locked in.');
+    if (!['scholar','warrior','strategist','inventor'].includes(id)) return;
+    commit({ ...ref.current, classId: id, skillPoints: (ref.current.skillPoints ?? 0) + 1 });
+    toast('Class chosen. Your first skill point is ready.');
+  };
+  const unlockSkill = (id: string) => {
+    const current = ref.current;
+    const trees: Record<string, string[]> = {
+      scholar: ['deep-focus','memory-keeper','sage-wisdom'],
+      warrior: ['iron-will','boss-breaker','arena-veteran'],
+      strategist: ['clear-sight','pattern-reader','grand-tactician'],
+      inventor: ['curiosity-core','prototype-mind','arcane-engineer'],
+    };
+    const tree = trees[current.classId ?? ''];
+    if (!tree || !tree.includes(id) || (current.skills ?? []).includes(id) || (current.skillPoints ?? 0) < 1) return;
+    const index = tree.indexOf(id);
+    if (index > 0 && !(current.skills ?? []).includes(tree[index - 1])) return toast('Unlock the previous skill first.');
+    commit({ ...current, skillPoints: (current.skillPoints ?? 0) - 1, skills: [...(current.skills ?? []), id] });
+    toast('Skill unlocked. Your class grows stronger.');
   };
   const badge = (id: string) => {
     if (ref.current.badges.includes(id)) return;
@@ -541,6 +566,7 @@ export default function App() {
                 {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
                 {shown === 'training' && <TrainingGrounds course={course} game={game} onReward={claimTrainingReward} />}
                 {shown === 'armory' && <Armory game={game} onBuy={buyCosmetic} onEquip={equipCosmetic} />}
+                {shown === 'classes' && <ClassHall game={game} onChoose={chooseClass} onUnlock={unlockSkill} />}
                 {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
