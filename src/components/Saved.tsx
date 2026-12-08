@@ -5,7 +5,7 @@ import PageHead from './PageHead';
 
 type Filter = 'all' | 'in-progress' | 'completed' | 'not-started';
 
-export default function Saved({ items, onOpen, onUpdate, onDuplicate, onDelete }: {
+export default function Saved({ items, onOpen, onUpdate, onDuplicate, onImport, onDelete }: {
   items: SavedCourse[];
   onOpen: (c: SavedCourse) => void;
   onUpdate: (c: SavedCourse) => void;
@@ -42,6 +42,44 @@ export default function Saved({ items, onOpen, onUpdate, onDuplicate, onDelete }
     if (!editing) return;
     const lessons = editing.course.lessons.map((lesson, index) => index === lessonIndex ? { ...lesson, [field]: value } : lesson);
     setEditing({ ...editing, course: { ...editing.course, lessons } });
+  };
+
+  const exportCourse = (item: SavedCourse) => {
+    const payload = { format: 'questborne-course', version: 1, exportedAt: new Date().toISOString(), savedCourse: item };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = item.course.title.replace(/[^a-z0-9-_]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() + '.questborne.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importCourse = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('File is larger than 5 MB.');
+      const parsed = JSON.parse(await file.text());
+      const saved = parsed?.savedCourse ?? parsed;
+      const course = saved?.course ?? saved;
+      if (parsed?.format && parsed.format !== 'questborne-course') throw new Error('This is not a Questborne course export.');
+      if (!course || typeof course.title !== 'string' || !Array.isArray(course.lessons) || !Array.isArray(course.exam)) throw new Error('The file does not contain a valid course.');
+      if (!course.lessons.every((lesson: any) => lesson && typeof lesson.title === 'string' && Array.isArray(lesson.quiz))) throw new Error('Course lessons are invalid.');
+      if (!course.exam.every((question: any) => question && typeof question.q === 'string' && Array.isArray(question.options) && Number.isInteger(question.answer))) throw new Error('Boss exam questions are invalid.');
+      const imported: SavedCourse = {
+        id: `import-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        course,
+        date: new Date().toLocaleDateString('en-GB'),
+        kb: Math.max(1, Math.round(JSON.stringify(course).length / 1024)),
+        lastLesson: 0,
+        folder: typeof saved.folder === 'string' ? saved.folder : undefined,
+      };
+      onImport(imported);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Could not import this course file.');
+    }
   };
 
   const saveEdit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -174,7 +212,7 @@ export default function Saved({ items, onOpen, onUpdate, onDuplicate, onDelete }
               <div className="mt-3 flex flex-wrap gap-3">
                 <button className="btn" onClick={() => onOpen(x)}>{resumeLabel}</button>
                 <button className="btn-alt" onClick={() => startEdit(x)}>Edit</button>
-                <button className="btn-alt" onClick={() => onDuplicate(x)}>Duplicate</button>
+                <button className="btn-alt" onClick={() => onDuplicate(x)}>Duplicate</button>\n                <button className="btn-alt" onClick={() => exportCourse(x)}>Export</button>
                 <button className="btn-alt" onClick={() => onDelete(x.id)}>Delete</button>
               </div>
             </div>
