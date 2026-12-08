@@ -208,7 +208,7 @@ export default function App() {
   const chooseClass = (id: string) => {
     if (ref.current.classId) return toast('Your class choice is already locked in.');
     if (!['scholar','warrior','strategist','inventor'].includes(id)) return;
-    commit({ ...ref.current, classId: id, skillPoints: (ref.current.skillPoints ?? 0) + 1 });
+    commit({ ...ref.current, classId: id, skillPoints: Math.max(ref.current.skillPoints ?? 0, level(ref.current.xp).n) });
     toast('Class chosen. Your first skill point is ready.');
   };
   const unlockSkill = (id: string) => {
