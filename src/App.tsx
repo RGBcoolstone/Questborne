@@ -34,7 +34,7 @@ import { readPlayerData, writePlayerData } from './lib/cloud';
 import { diceUrl, randomSeeds } from './lib/avatars';
 import { BADGES, QUESTS, applyXP, level, tickQuest, type QKey } from './lib/game';
 import { resizeToAvatar } from './lib/image';
-import { playSfx, setMusicVolume, setSfxVolume, startMusic, stopMusic } from './lib/music';
+import { playSfx, setMusicVolume, setSfxVolume, startMusic, stopMusic, type AudioCueId } from './lib/music';
 import { load, save } from './lib/storage';
 import { TAB_LABEL, TAB_ORDER, UNLOCK_HINT, unlockedTabs, type Tab } from './lib/unlock';
 import type { Course, CourseContext, ExamResult, Game, HistItem, Player, Progress, Q, SavedCourse } from './types';
@@ -166,7 +166,7 @@ export default function App() {
       const button = target.closest('button');
       if (!button || button.disabled || button.getAttribute('aria-label') === 'Close') return;
       const kind = button.dataset.sfx;
-      if (kind === 'success' || kind === 'error' || kind === 'unlock' || kind === 'whoosh' || kind === 'equip') playSfx(kind);
+      if (kind) playSfx(kind as AudioCueId);
       else playSfx('click');
     };
     document.addEventListener('click', onButtonClick, true);
