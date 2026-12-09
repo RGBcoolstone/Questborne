@@ -639,12 +639,27 @@ export default function App() {
                   <Lesson key={`${course.title}-${li}`} lesson={course.lessons[li]} index={li} total={course.lessons.length} title={course.title} onAnswer={onAnswer} onNext={onNext} onSave={saveOffline} />
                 )}
                 {shown === 'exam' && course && (
-                  <div className="card mt-8">
-                    <h2 className="text-3xl">{mock ? 'Timed mock boss â±' : 'Boss exam âš”ï¸'}</h2>
-                    {mock && <Countdown endsAt={mock.end} onEnd={() => finish(answers.current)} />}
-                    <GuideTip>You can change an answer until you submit. Score 70% or more to defeat the boss.</GuideTip>
-                    <Quiz key={mock ? 'mock' : 'boss'} items={examItems} instant={false} onChange={(a) => { answers.current = a; }} onDone={finish} doneLabel="Submit exam" />
-                  </div>
+                  <section className="boss-arena mt-8" aria-label={mock ? 'Timed boss challenge' : 'Boss exam'}>
+                    <div className="boss-arena-banner">
+                      <div className="boss-arena-sigil" aria-hidden="true">⚔</div>
+                      <p className="boss-arena-eyebrow">{mock ? 'TRAINING SIMULATION' : 'THE ACADEMY TRIAL'}</p>
+                      <h2>{mock ? 'Timed Boss Challenge' : 'The Final Guardian'}</h2>
+                      <p className="boss-arena-course">{course.title}</p>
+                      <div className="boss-arena-divider"><span>✧</span></div>
+                      <p className="boss-arena-lore">{mock ? 'A timed rehearsal. Test your preparation under pressure.' : 'Your lessons have led to this chamber. Prove your mastery and claim your victory.'}</p>
+                      <div className="boss-arena-stats">
+                        <span><b>{examItems.length}</b> trials</span>
+                        <span><b>70%</b> to defeat</span>
+                        <span><b>{mock ? 'Timed' : 'No timer'}</b> mode</span>
+                      </div>
+                    </div>
+                    <div className="boss-arena-combat">
+                      {mock && <Countdown endsAt={mock.end} onEnd={() => finish(answers.current)} />}
+                      <div className="boss-arena-combat-heading"><span>GUARDIAN'S CHALLENGE</span><span>✦ {examItems.length} QUESTIONS</span></div>
+                      <GuideTip>You can change an answer until you submit. Score 70% or more to defeat the boss.</GuideTip>
+                      <Quiz key={mock ? 'mock' : 'boss'} items={examItems} instant={false} onChange={(a) => { answers.current = a; }} onDone={finish} doneLabel="⚔ Submit final answers" />
+                    </div>
+                  </section>
                 )}
                 {shown === 'quick' && quick && (
                   <div className="card mt-8">
