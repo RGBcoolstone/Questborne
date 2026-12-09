@@ -61,28 +61,28 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
     <>
       <PageHead title="Start a quest" sub="Turn your own notes into a course, a quiz and a boss exam." />
       <Stepper steps={STEPS} current={step} />
-      <div data-tour="course-builder" className="card fantasy-panel">
+      <div data-tour="course-builder" className="card fantasy-panel qb-course-builder">
         {step === 0 && (
           <>
             <GuideTip>Paste your notes, or upload a PDF, Word document, PowerPoint or text file. The AI uses the material you provide.</GuideTip>
-            <label className="label" htmlFor="notes">Your notes</label>
-            <textarea id="notes" rows={7} className="input" placeholder="Paste notes here, or upload a PDF below" value={text} onChange={(e) => setText(e.target.value)} />
-            <label className="label" htmlFor="file">Or upload a PDF, Word, PowerPoint or text file</label>
-            <input id="file" type="file" accept=".pdf,.txt,.md,.docx,.pptx" className="input" onChange={(e) => onFile(e.target.files?.[0])} />
+            <label className="label qb-builder-label" htmlFor="notes">Your notes</label>
+            <textarea id="notes" rows={7} className="input qb-notes-input" placeholder="Paste notes here, or upload a PDF below" value={text} onChange={(e) => setText(e.target.value)} />
+            <label className="label qb-builder-label" htmlFor="file">Or upload a PDF, Word, PowerPoint or text file</label>
+            <input id="file" type="file" accept=".pdf,.txt,.md,.docx,.pptx" className="input qb-file-input" onChange={(e) => onFile(e.target.files?.[0])} />
             <p className="mt-2 text-right text-xs text-mute">{text.length.toLocaleString()} / {MAX.toLocaleString()} characters</p>
           </>
         )}
         {step === 1 && (
           <>
             <GuideTip>The more specific, the better. “I don’t get normalisation in chapter 3” beats “databases”.</GuideTip>
-            <label className="label" htmlFor="stuck">Where are you stuck?</label>
-            <textarea id="stuck" rows={3} className="input" placeholder="e.g. I don’t understand normalisation in chapter 3" value={stuck} onChange={(e) => setStuck(e.target.value)} />
+            <label className="label qb-builder-label" htmlFor="stuck">Where are you stuck?</label>
+            <textarea id="stuck" rows={3} className="input qb-stuck-input" placeholder="e.g. I don’t understand normalisation in chapter 3" value={stuck} onChange={(e) => setStuck(e.target.value)} />
           </>
         )}
         {step === 2 && (
           <>
             <GuideTip>Ready. Gemini will turn your notes into a guided learning path. You will learn each concept, work through examples, practise, then test your understanding.</GuideTip>
-            <div className="fantasy-course-preview mb-3 border border-violet/50 bg-night/80 p-4">
+            <div className="fantasy-course-preview qb-builder-preview mb-3 border border-violet/50 bg-night/80 p-4">
               <p className="mb-3 text-xs font-bold tracking-widest text-gold">YOUR LEARNING PATH</p>
               <div className="grid gap-2 sm:grid-cols-3">
                 <div className="rounded-lg border border-line bg-white/5 p-3"><span className="text-lg">📖</span><p className="mt-1 font-bold">3 guided lessons</p><p className="text-xs text-mute">Understand the concepts step by step</p></div>
@@ -109,7 +109,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
           </>
         )}
         {info && <p role="status" className="mb-3 text-sm text-mute">{info}</p>}
-        <div className="flex flex-wrap gap-3">
+        <div className="qb-builder-actions flex flex-wrap gap-3">
           {step > 0 && <button className="btn-alt" disabled={busy} onClick={() => { setInfo(''); setStep(step - 1); }}>Back</button>}
           {step < 2 ? <button className="btn" onClick={next}>Next</button> : <button className="btn" disabled={busy} onClick={build}>{busy ? 'Gemini is building your learning path…' : 'Build my course'}</button>}
         </div>
