@@ -1195,6 +1195,13 @@ html[data-performance="lite"] .qb-dashboard-panel .bg-gradient-to-t {filter:none
 html[data-performance="lite"] .atlas-landmark-stone,
 html[data-performance="lite"] .atlas-selected-panel,
 html[data-performance="lite"] .atlas-campaign-panel {box-shadow:none!important}
+/* Preserve the atlas silhouette while skipping costly paper textures and SVG filters. */
+html[data-performance="lite"] .questborne-atlas-art .atlas-paper-texture,
+html[data-performance="lite"] .questborne-atlas-art .atlas-paper-contours {display:none}
+html[data-performance="lite"] .questborne-atlas-art [filter] {filter:none!important}
+html[data-performance="lite"] .questborne-atlas-art .atlas-water,
+html[data-performance="lite"] .questborne-atlas-art .atlas-travel-road {animation:none!important}
+html[data-performance="lite"] .questborne-atlas-art {shape-rendering:optimizeSpeed}
 html[data-performance="lite"] * {scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce) {
   .landing-arcane-layer {display:none!important}
