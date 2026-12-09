@@ -1,7 +1,8 @@
 export type Q = { q: string; options: string[]; answer: number; why: string; topic?: string };
 export type Lesson = { title: string; explain: string; example: string; analogy: string; source?: string; quiz: Q[] };
 export type Course = { title: string; lessons: Lesson[]; exam: Q[] };
-export type Quests = { d: string; l: number; c: number; e: number; done: string[] };\nexport type WeeklyQuests = { w: string; l: number; c: number; e: number; done: string[]; bonusClaimed?: boolean };
+export type Quests = { d: string; l: number; c: number; e: number; done: string[] };
+export type WeeklyQuests = { w: string; l: number; c: number; e: number; done: string[]; bonusClaimed?: boolean };
 export type Review = { topic: string; title: string; due: number; step: number; text: string };
 export type Game = { xp: number; streak: number; last: string; badges: string[]; q?: Quests; weekly?: WeeklyQuests; rev?: Review[]; training?: { d: string; claimed: string[] }; coins?: number; inventory?: string[]; equipped?: string; classId?: string; skillPoints?: number; skills?: string[] };
 export type Player = { name: string; avatar: string };
