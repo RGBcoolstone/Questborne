@@ -463,3 +463,30 @@ body::before, body::after { content: none; display: none; }
   .landing-wizard-speech p { font-size:11px; }
 }
 @media(prefers-reduced-motion:reduce) { .landing-wizard-greeting,.landing-wizard-spark { animation:none; } }
+
+
+/* Gandalf's guided spotlight tour */
+.gandalf-tour{position:fixed;inset:0;z-index:1100;pointer-events:none}
+.gandalf-tour-shade{position:fixed;z-index:1100;background:rgba(3,5,16,.78);pointer-events:none}
+.gandalf-tour-full{inset:0}
+.gandalf-tour-spotlight{position:fixed;z-index:1101;border:2px solid rgba(255,218,126,.98);border-radius:16px;box-shadow:0 0 0 2px rgba(139,111,255,.55),0 0 22px 5px rgba(255,207,100,.38),inset 0 0 20px rgba(255,219,135,.12);pointer-events:none;transition:top .28s ease,left .28s ease,width .28s ease,height .28s ease}
+.gandalf-tour-card{position:fixed;z-index:1103;left:50%;bottom:max(12px,env(safe-area-inset-bottom));width:min(590px,calc(100vw - 24px));overflow-y:auto;transform:translateX(-50%);border:1px solid rgba(224,184,74,.55);border-radius:20px;background:linear-gradient(145deg,rgba(24,22,55,.99),rgba(8,12,31,.99));padding:15px 17px;box-shadow:0 18px 65px rgba(0,0,0,.62),0 0 34px rgba(120,91,255,.18);pointer-events:auto;overscroll-behavior:contain}
+.gandalf-tour-head{display:flex;align-items:center;gap:11px}
+.gandalf-tour-face{width:48px;height:48px;flex:none;overflow:hidden;border:1px solid rgba(255,218,126,.65);border-radius:14px;background:#17152e}
+.gandalf-tour-face img{width:100%;height:100%;object-fit:cover}
+.gandalf-tour-close{width:34px;height:34px;flex:none;border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#fff;font-size:22px}
+.gandalf-tour-progress{display:flex;gap:5px;margin-top:13px}
+.gandalf-tour-progress span{height:4px;flex:1;border-radius:99px;background:rgba(255,255,255,.13)}
+.gandalf-tour-progress span.is-done{background:linear-gradient(90deg,#8d79ff,#f2cb73);box-shadow:0 0 9px rgba(224,184,74,.35)}
+.gandalf-tour-back,.gandalf-tour-next{min-height:40px;padding:0 14px;border-radius:11px;font-size:12px;font-weight:800}
+.gandalf-tour-back{border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.78)}
+.gandalf-tour-back:disabled{opacity:.28;cursor:not-allowed}
+.gandalf-tour-next{border:1px solid rgba(255,224,148,.72);background:linear-gradient(115deg,#6d50db,#a27bdf 55%,#d6a94e);color:#fff;box-shadow:0 5px 18px rgba(109,80,219,.25)}
+@media(max-width:600px){
+ .gandalf-tour-card{width:calc(100vw - 16px);bottom:max(8px,env(safe-area-inset-bottom));padding:13px 14px;border-radius:17px}
+ .gandalf-tour-face{width:42px;height:42px}
+ .gandalf-tour-card h2{font-size:1.2rem}
+ .gandalf-tour-card>p{line-height:1.45}
+ .gandalf-tour-spotlight{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){.gandalf-tour-spotlight{transition:none}}
