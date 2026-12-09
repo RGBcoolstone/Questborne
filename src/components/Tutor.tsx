@@ -50,7 +50,7 @@ export default function Tutor({ course, notes, lang }: { course: Course | null; 
     <>
       <PageHead title="AI study tutor" sub="Ask questions about your active course. The tutor uses your course material as its starting point." />
       <GuideTip>Ask one question at a time. If something is unclear, ask the tutor to explain it more simply or show another example.</GuideTip>
-      <section className="card" aria-label="Study tutor conversation">
+      <section data-tour="study-tutor" className="card" aria-label="Study tutor conversation">
         <div className="mb-4 flex items-center justify-between gap-3 border-b border-line pb-3">
           <div>
             <p className="font-bold">Questborne Tutor</p>
