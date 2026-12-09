@@ -1257,3 +1257,22 @@ html[data-performance="lite"] * {scroll-behavior:auto!important}
 .qb-admin-stat strong { display: block; margin-top: .35rem; color: #fff; font-size: clamp(1.8rem, 4vw, 2.5rem); font-variant-numeric: tabular-nums; }
 .qb-admin-stat small { display: block; margin-top: .35rem; color: #9691b3; font-size: .68rem; line-height: 1.5; }
 .qb-admin table th, .qb-admin table td { white-space: nowrap; }
+
+
+/* Small, accessible cookie-preferences notice. */
+.qb-cookie-notice {
+  position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
+  max-width: 920px; margin-inline: auto; padding: 1rem 1.1rem;
+  border: 1px solid rgba(224,184,74,.48); border-radius: 1rem;
+  background: linear-gradient(145deg, rgba(29,27,59,.98), rgba(8,13,31,.98));
+  box-shadow: 0 18px 48px rgba(0,0,0,.55);
+}
+.qb-cookie-copy { min-width: 0; }
+.qb-cookie-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: .6rem; }
+.qb-cookie-actions button { min-height: 42px; padding: .6rem .85rem; font-size: .78rem; }
+@media(max-width:640px) {
+  .qb-cookie-notice { left: .65rem; right: .65rem; bottom: .65rem; display: block; padding: .9rem; }
+  .qb-cookie-actions { margin-top: .8rem; display: grid; grid-template-columns: 1fr 1fr; }
+  .qb-cookie-actions button { padding-inline: .45rem; }
+}
