@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Tab } from '../lib/unlock';
+import { GANDALF_PORTRAIT } from './Gandalf';
 
 type Step = {
   id: string;
@@ -26,12 +27,14 @@ type Rect = { top: number; left: number; width: number; height: number };
 
 export default function Tutorial({ onClose, onNavigate }: { onClose: () => void; onNavigate: (tab: Tab) => void }) {
   const [index, setIndex] = useState(0);
+  const navigateRef = useRef(onNavigate);
+  useEffect(() => { navigateRef.current = onNavigate; }, [onNavigate]);
   const [rect, setRect] = useState<Rect | null>(null);
   const [missing, setMissing] = useState(false);
   const step = STEPS[index];
 
   useEffect(() => {
-    onNavigate(step.tab);
+    navigateRef.current(step.tab);
     setRect(null);
     setMissing(false);
     let frame = 0;
@@ -65,7 +68,7 @@ export default function Tutorial({ onClose, onNavigate }: { onClose: () => void;
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [index, onNavigate, step.selector, step.tab]);
+  }, [index, step.selector, step.tab]);
 
   const move = (next: number) => {
     if (next < 0 || next >= STEPS.length) return;
