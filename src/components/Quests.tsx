@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { BADGES, QUESTS, level, questsFor } from '../lib/game';
+import { BADGES, QUESTS, WEEKLY_QUESTS, level, questsFor, weeklyFor } from '../lib/game';
 import type { Game, Player } from '../types';
 import Avatar from './Avatar';
 import AvatarForge from './AvatarForge';
 
 export default function Quests({ game, player, onPhoto, onName, onAvatar }: { game: Game; player: Player; onPhoto: (f: File) => void; onName:(name:string)=>void; onAvatar:(avatar:string)=>void }) {
-  const q = questsFor(game);
+  const q = questsFor(game);\n  const weekly = weeklyFor(game);
   const l = level(game.xp);
   const [name,setName]=useState(player.name);
   const [nameError,setNameError]=useState('');
@@ -32,6 +32,25 @@ export default function Quests({ game, player, onPhoto, onName, onAvatar }: { ga
           );
         })}
         <p className="text-sm text-mute">Tip: correct answers in a row build a combo for bonus XP.</p>
+      </div>
+      <div className="card mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><p className="text-xs font-black uppercase tracking-[.2em] text-gold">Weekly campaign</p><h3 className="mt-1 text-2xl">The long game</h3></div>
+          <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-bold text-gold">{weekly.done.length}/{WEEKLY_QUESTS.length} objectives</span>
+        </div>
+        <p className="mt-2 text-sm text-mute">Fresh objectives every Monday. Complete all three for an extra 80 XP and 100 Academy coins.</p>
+        {WEEKLY_QUESTS.map((item) => {
+          const value = Math.min(weekly[item.k], item.n);
+          const complete = weekly.done.includes(item.k);
+          return (
+            <div key={item.k} className="mt-4 rounded-xl border border-line bg-night p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2"><b>{complete ? '✓ ' : '◇ '}{item.title}</b><span className="text-xs font-bold text-gold">+{item.xp} XP</span></div>
+              <div className="mt-2 flex items-center justify-between text-xs text-mute"><span>{value} / {item.n}</span><span>{complete ? 'Completed' : 'In progress'}</span></div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-line"><i className="block h-full rounded-full bg-gradient-to-r from-violet to-gold" style={{ width: `${(value / item.n) * 100}%` }} /></div>
+            </div>
+          );
+        })}
+        {weekly.bonusClaimed && <p className="mt-3 text-sm font-bold text-gold">🏆 Weekly completion bonus claimed.</p>}
       </div>
       <div className="card">
         <div className="flex flex-wrap items-center gap-3">
