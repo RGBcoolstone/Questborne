@@ -64,7 +64,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
       <div data-tour="course-builder" className="card">
         {step === 0 && (
           <>
-            <GuideTip>Paste a few paragraphs from your lecture notes, or upload a PDF. The AI only uses what you give it.</GuideTip>
+            <GuideTip>Paste your notes, or upload a PDF, Word document, PowerPoint or text file. The AI uses the material you provide.</GuideTip>
             <label className="label" htmlFor="notes">Your notes</label>
             <textarea id="notes" rows={7} className="input" placeholder="Paste notes here, or upload a PDF below" value={text} onChange={(e) => setText(e.target.value)} />
             <label className="label" htmlFor="file">Or upload a PDF, Word, PowerPoint or text file</label>
