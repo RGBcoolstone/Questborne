@@ -4,6 +4,7 @@ import Avatar from './Avatar';
 import Logo from './Logo';
 import MusicToggle from './MusicToggle';
 import ArcaneShader from './ArcaneShader';
+import { GANDALF_PORTRAIT } from './Gandalf';
 
 const STEPS = [
   ['1', 'Upload your notes', 'A PDF, Word, PowerPoint, text file or pasted notes.'],
@@ -138,6 +139,14 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
           <h1 className="max-w-[12ch] text-4xl sm:text-6xl">Your notes. Your quest. <span className="bg-gradient-to-r from-violet via-cyan to-gold bg-clip-text text-transparent">Your next level.</span></h1>
           <p className="my-5 max-w-[48ch] text-lg leading-relaxed text-mute">Stop staring at pages and start mastering ideas. Turn your study materials into clear AI-guided lessons, practical quizzes and boss exams — then build momentum with XP, streaks and daily quests.</p>
           <Buttons />
+          <div className="landing-wizard-greeting" aria-label="A welcome message from Gandalf, your Questborne guide">
+            <div className="landing-wizard-portrait"><img src={GANDALF_PORTRAIT} alt="Gandalf, the Academy's wizard guide" /></div>
+            <div className="landing-wizard-speech">
+              <span className="landing-wizard-name">GANDALF · ACADEMY GUIDE</span>
+              <p>“Welcome, traveller. Bring your notes, and I shall help turn them into a quest worthy of your next level.”</p>
+            </div>
+            <span className="landing-wizard-spark" aria-hidden="true">✦</span>
+          </div>
         </div>
         <div className="card" aria-hidden="true">
           <div className="flex items-center justify-between">
