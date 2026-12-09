@@ -273,7 +273,7 @@ export default function App() {
     weekly.finished.forEach((item) => addXP(item.xp, `Weekly quest: ${item.title}`));
     if (weekly.bonus) {
       commit({ ...ref.current, coins: (ref.current.coins ?? 0) + 100 });
-      addXP(80, 'Weekly Quest Master bonus');
+      addXP(150, 'Weekly Quest Master bonus');
       toast('+100 Academy coins · Weekly Quest Master bonus');
     }
   };
