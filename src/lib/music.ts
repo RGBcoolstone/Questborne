@@ -184,7 +184,7 @@ const TARGET = () => musicVolume;
 
 export function setMusicVolume(value: number) {
   musicVolume = Math.max(0, Math.min(1, value));
-  if (live) live.master.gain.setTargetAtTime(live ? musicVolume : 0, live.ctx.currentTime, 0.18);
+  if (live && !stopTimer) live.master.gain.setTargetAtTime(musicVolume, live.ctx.currentTime, 0.18);
 }
 
 export function setSfxVolume(value: number) {
