@@ -34,7 +34,7 @@ import { readPlayerData, writePlayerData } from './lib/cloud';
 import { diceUrl, randomSeeds } from './lib/avatars';
 import { BADGES, QUESTS, applyXP, level, tickQuest, type QKey } from './lib/game';
 import { resizeToAvatar } from './lib/image';
-import { startMusic, stopMusic } from './lib/music';
+import { playSfx, setMusicVolume, setSfxVolume, startMusic, stopMusic } from './lib/music';
 import { load, save } from './lib/storage';
 import { TAB_LABEL, TAB_ORDER, UNLOCK_HINT, unlockedTabs, type Tab } from './lib/unlock';
 import type { Course, CourseContext, ExamResult, Game, HistItem, Player, Progress, Q, SavedCourse } from './types';
@@ -77,6 +77,8 @@ export default function App() {
   const [levelUp, setLevelUp] = useState<{ n: number; title: string } | null>(null);
   const [musicPref, setMusicPref] = useState<boolean>(() => load('qb_music', true));
   const [appMusic, setAppMusic] = useState(false);
+  const [musicVolume, setMusicVolumeState] = useState<number>(() => load('qb_music_volume', 65));
+  const [sfxVolume, setSfxVolumeState] = useState<number>(() => load('qb_sfx_volume', 80));
   const ref = useRef(game);
   const combo = useRef(0);
   const answers = useRef<(number | null)[]>([]);
@@ -150,10 +152,29 @@ export default function App() {
 
   const wantMusic = signedIn ? appMusic : musicPref;
   useEffect(() => {
-    if (wantMusic) startMusic();
+    setMusicVolume(musicVolume / 100);
+    setSfxVolume(sfxVolume / 100);
+  }, [musicVolume, sfxVolume]);
+  useEffect(() => {
+    if (wantMusic && musicVolume > 0) startMusic();
     else stopMusic();
-  }, [wantMusic]);
+  }, [wantMusic, musicVolume]);
+  useEffect(() => {
+    const onButtonClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const button = target.closest('button');
+      if (!button || button.disabled || button.getAttribute('aria-label') === 'Close') return;
+      const kind = button.dataset.sfx;
+      if (kind === 'success' || kind === 'error' || kind === 'unlock' || kind === 'whoosh' || kind === 'equip') playSfx(kind);
+      else playSfx('click');
+    };
+    document.addEventListener('click', onButtonClick, true);
+    return () => document.removeEventListener('click', onButtonClick, true);
+  }, []);
   useEffect(() => () => stopMusic(), []);
+  const changeMusicVolume = (value: number) => { setMusicVolumeState(value); save('qb_music_volume', value); };
+  const changeSfxVolume = (value: number) => { setSfxVolumeState(value); save('qb_sfx_volume', value); };
   const toggleMusic = () => {
     if (signedIn) return setAppMusic(!appMusic);
     save('qb_music', !musicPref);
@@ -531,7 +552,7 @@ export default function App() {
         />
       ) : (
         <>
-          <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} music={{ on: wantMusic, toggle: toggleMusic }} />
+          <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} />
           <main className={`mx-auto px-4 pb-28 sm:px-5 md:pb-16 ${
   signedIn
     ? 'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-8'
