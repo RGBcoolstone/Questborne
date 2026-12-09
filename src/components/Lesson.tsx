@@ -30,7 +30,8 @@ export default function Lesson({ lesson, index, total, title, onAnswer, onNext, 
           </li>
         ))}
       </ol>
-      <div className="card fantasy-lesson-book qb-lesson-book">\n        <div className="fantasy-lesson-kicker"><span>✧</span> ACADEMY ARCHIVES <span>✧</span></div>
+      <div className="card fantasy-lesson-book qb-lesson-book">
+        <div className="fantasy-lesson-kicker"><span>✧</span> ACADEMY ARCHIVES <span>✧</span></div>
         <h2 className="fantasy-lesson-title">{lesson.title}</h2>
         {stage === 0 && (
           <>
