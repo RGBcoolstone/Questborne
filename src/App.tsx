@@ -86,6 +86,15 @@ export default function App() {
   const finishing = useRef(false);
 
   // ---------- auth / derived ----------
+  useEffect(() => {
+    const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const lowPower = device.connection?.saveData === true
+      || (typeof device.deviceMemory === 'number' && device.deviceMemory <= 4)
+      || (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4);
+    document.documentElement.dataset.performance = lowPower ? 'lite' : 'full';
+    return () => { delete document.documentElement.dataset.performance; };
+  }, []);
+
   const signedIn = session && !!userId && EMAIL_RE.test(email) && player.name !== '';
 
   useEffect(() => {
