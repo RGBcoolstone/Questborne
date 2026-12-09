@@ -55,7 +55,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
     <>
       <PageHead title="Start a quest" sub="Turn your own notes into a course, a quiz and a boss exam." />
       <Stepper steps={STEPS} current={step} />
-      <div className="card">
+      <div data-tour="course-builder" className="card">
         {step === 0 && (
           <>
             <GuideTip>Paste a few paragraphs from your lecture notes, or upload a PDF. The AI only uses what you give it.</GuideTip>
