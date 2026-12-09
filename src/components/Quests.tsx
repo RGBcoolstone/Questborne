@@ -39,7 +39,7 @@ export default function Quests({ game, player, onPhoto, onName, onAvatar }: { ga
           <div><p className="text-xs font-black uppercase tracking-[.2em] text-gold">Weekly campaign</p><h3 className="mt-1 text-2xl">The long game</h3></div>
           <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-bold text-gold">{weekly.done.length}/{WEEKLY_QUESTS.length} objectives</span>
         </div>
-        <p className="mt-2 text-sm text-mute">Fresh objectives every Monday. Complete all three for an extra 80 XP and 100 Academy coins.</p>
+        <p className="mt-2 text-sm text-mute">Fresh objectives every Monday. Complete all three for an extra 150 XP and 100 Academy coins.</p>
         {WEEKLY_QUESTS.map((item) => {
           const value = Math.min(weekly[item.k], item.n);
           const complete = weekly.done.includes(item.k);
