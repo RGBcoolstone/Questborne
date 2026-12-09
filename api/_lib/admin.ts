@@ -16,12 +16,19 @@ export function adminServices() {
   return { auth: getAuth(app), db: getFirestore(app) };
 }
 
+function readCookie(req: { headers?: Record<string, string | string[] | undefined> }, name: string) {
+  const header = req.headers?.cookie;
+  if (typeof header !== 'string') return '';
+  const item = header.split(';').map(part => part.trim()).find(part => part.startsWith(name + '='));
+  return item ? item.slice(name.length + 1) : '';
+}
+
 export async function requireAdmin(req: { headers?: Record<string, string | string[] | undefined> }) {
-  const header = req.headers?.authorization;
-  const token = typeof header === 'string' ? header.replace(/^Bearer\s+/i, '') : '';
-  if (!token) throw new Error('UNAUTHENTICATED');
+  const cookieName = process.env.NODE_ENV === 'production' ? '__Host-qb_session' : 'qb_session';
+  const sessionCookie = readCookie(req, cookieName);
+  if (!sessionCookie) throw new Error('UNAUTHENTICATED');
   const { auth } = adminServices();
-  const decoded = await auth.verifyIdToken(token);
+  const decoded = await auth.verifySessionCookie(sessionCookie, true);
   const allowlist = (process.env.QUESTBORNE_ADMIN_EMAILS || '').split(',').map(v => v.trim().toLowerCase()).filter(Boolean);
   if (!decoded.email || !allowlist.includes(decoded.email.toLowerCase())) throw new Error('FORBIDDEN');
   return decoded;
