@@ -35,10 +35,10 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
   const earnedBadges = game.badges.filter((id) => BADGES[id]);
 
   return (
-    <>
+    <div className="qb-dashboard">
       <PageHead title="Progress dashboard" sub="Your learning stats, milestones and the areas worth strengthening next." />
 
-      <section data-tour="dashboard-progress" className="card mt-5 overflow-hidden">
+      <section data-tour="dashboard-progress" className="card qb-dashboard-hero mt-5 overflow-hidden">
         <div className="flex flex-wrap items-center gap-4">
           <Avatar value={player.avatar} size={60} />
           <div className="min-w-0 flex-1">
@@ -62,14 +62,14 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
 
       <AdventureMap game={game} course={course} prog={prog} onNavigate={onNavigate} />
 
-      <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Learning statistics">
+      <section className="qb-dashboard-stats mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Learning statistics">
         {[
           { label: 'Exam attempts', value: hist.length.toString(), note: `${mockAttempts} timed mock` },
           { label: 'Average score', value: hist.length ? `${average}%` : '—', note: 'Average per attempt' },
           { label: 'Best score', value: hist.length ? `${best}%` : '—', note: 'Personal best' },
           { label: 'Day streak', value: `🔥 ${game.streak}`, note: 'Consecutive active days' },
         ].map((stat) => (
-          <div key={stat.label} className="card !mt-0 transition-transform duration-300 hover:-translate-y-1">
+          <div key={stat.label} className="card qb-dashboard-stat !mt-0">
             <p className="text-xs text-mute">{stat.label}</p>
             <p className="mt-1 font-display text-3xl font-extrabold">{stat.value}</p>
             <p className="mt-1 text-[11px] text-mute">{stat.note}</p>
@@ -77,7 +77,7 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
         ))}
       </section>
 
-      <section className="card">
+      <section className="card qb-dashboard-panel">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="text-2xl">Performance overview</h3>
@@ -197,6 +197,6 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
           </div>
         ) : <p className="mt-3 text-sm text-mute">Your exam attempts will appear here after your first exam.</p>}
       </section>
-    </>
+    </div>
   );
 }
