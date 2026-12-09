@@ -1,34 +1,34 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
-import Sidebar from './components/Sidebar';
-import Busy from './components/Busy';
-import Countdown from './components/Countdown';
-import Dashboard from './components/Dashboard';
-import AdventureMap from './components/AdventureMap';
-import Explain from './components/Explain';
-import FirstQuest from './components/FirstQuest';
-import Gate from './components/Gate';
-import Gandalf from './components/Gandalf';
-import GuideTip from './components/GuideTip';
-import Header from './components/Header';
-import Landing from './components/Landing';
-import AcademyEntrance from './components/AcademyEntrance';
-import Armory from './components/Armory';
-import ClassHall from './components/ClassHall';
-import Lesson from './components/Lesson';
-import LevelUp from './components/LevelUp';
-import Portfolio from './components/Portfolio';
-import Quests from './components/Quests';
-import Quiz from './components/Quiz';
-import Result from './components/Result';
-import Review from './components/Review';
-import Saved from './components/Saved';
-import Setup from './components/Setup';
-import SignIn from './components/SignIn';
-import Splash from './components/Splash';
-import Squad from './components/Squad';
-import Tutor from './components/Tutor';
-import TrainingGrounds from './components/TrainingGrounds';
-import Tutorial from './components/Tutorial';
+﻿import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const Sidebar = lazy(() => import('./components/Sidebar'));
+const Busy = lazy(() => import('./components/Busy'));
+const Countdown = lazy(() => import('./components/Countdown'));
+const Dashboard = lazy(() => import('./components/Dashboard'));
+const AdventureMap = lazy(() => import('./components/AdventureMap'));
+const Explain = lazy(() => import('./components/Explain'));
+const FirstQuest = lazy(() => import('./components/FirstQuest'));
+const Gate = lazy(() => import('./components/Gate'));
+const Gandalf = lazy(() => import('./components/Gandalf'));
+const GuideTip = lazy(() => import('./components/GuideTip'));
+const Header = lazy(() => import('./components/Header'));
+const Landing = lazy(() => import('./components/Landing'));
+const AcademyEntrance = lazy(() => import('./components/AcademyEntrance'));
+const Armory = lazy(() => import('./components/Armory'));
+const ClassHall = lazy(() => import('./components/ClassHall'));
+const Lesson = lazy(() => import('./components/Lesson'));
+const LevelUp = lazy(() => import('./components/LevelUp'));
+const Portfolio = lazy(() => import('./components/Portfolio'));
+const Quests = lazy(() => import('./components/Quests'));
+const Quiz = lazy(() => import('./components/Quiz'));
+const Result = lazy(() => import('./components/Result'));
+const Review = lazy(() => import('./components/Review'));
+const Saved = lazy(() => import('./components/Saved'));
+const Setup = lazy(() => import('./components/Setup'));
+const SignIn = lazy(() => import('./components/SignIn'));
+const Splash = lazy(() => import('./components/Splash'));
+const Squad = lazy(() => import('./components/Squad'));
+const Tutor = lazy(() => import('./components/Tutor'));
+const TrainingGrounds = lazy(() => import('./components/TrainingGrounds'));
+const Tutorial = lazy(() => import('./components/Tutorial'));
 import { mockExam, reviewQuiz } from './lib/api';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
 import { readPlayerData, writePlayerData } from './lib/cloud';
@@ -588,6 +588,7 @@ export default function App() {
   const examItems = mock ? mock.items : course?.exam ?? [];
 
   return (
+    <Suspense fallback={<div className="min-h-screen grid place-items-center bg-night px-6 text-center text-gold" role="status"><div><div className="text-3xl">✦</div><p className="mt-3 font-semibold">Preparing the Academy…</p><p className="mt-1 text-xs text-mute">Loading this chamber</p></div></div>}>
     <>
       {splash && <Splash onDone={() => setSplash(false)} />}
       {showAcademyGate && <AcademyEntrance onDone={finishAcademyEntrance} />}
@@ -697,6 +698,7 @@ export default function App() {
       {signedIn && showTutorial && <Tutorial onClose={closeTutorial} onNavigate={openTab} />}
       {levelUp && <LevelUp n={levelUp.n} title={levelUp.title} avatar={player.avatar} onClose={() => setLevelUp(null)} />}
     </>
+    </Suspense>
   );
 }
 
