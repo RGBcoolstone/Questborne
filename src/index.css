@@ -1078,3 +1078,9 @@ button, [role="button"] { -webkit-tap-highlight-color:transparent; }
   .atlas-landmark>span:nth-child(2)>span:first-child {font-size:9px}
   .atlas-selected-panel,.atlas-campaign-panel {padding:1rem}
 }
+
+.atlas-zoom-control {min-width:44px;min-height:44px;display:grid;place-items:center;font-size:1.15rem}
+.atlas-zoom-reset {min-height:44px;padding-inline:.85rem}
+@media(max-width:520px) {
+  .atlas-shell [aria-label="Zoom in"],.atlas-shell [aria-label="Zoom out"] {min-width:40px;min-height:40px}
+}
