@@ -118,7 +118,7 @@ export default function Gandalf({ course, notes, lang, view, playerName, onNavig
         </section>
       )}
       {!open && <div className="gandalf-nudge" aria-hidden="true">Need a hand, scholar?</div>}
-      <button className={`gandalf-orb ${open ? 'is-open' : ''}`} onClick={() => setOpen(value => !value)} aria-label={open ? 'Close Gandalf guide' : 'Open Gandalf guide'} aria-expanded={open}>
+      <button data-tour="gandalf-companion" className={`gandalf-orb ${open ? 'is-open' : ''}`} onClick={() => setOpen(value => !value)} aria-label={open ? 'Close Gandalf guide' : 'Open Gandalf guide'} aria-expanded={open}>
         <img className="gandalf-orb-portrait" src={GANDALF_PORTRAIT} alt="" /><span className="gandalf-orb-stars">✦</span><span className="gandalf-orb-glow" />
       </button>
     </div>
