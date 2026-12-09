@@ -24,7 +24,9 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
     if (!f) return;
     setInfo('Reading file…');
     try {
-      const office = /\.(docx|pptx)$/i.test(f.name);\n      const extracted = office ? await extractOfficeText(f) : null;\n      const t = /\.pdf$/i.test(f.name) ? await pdfText(f) : office ? extracted!.text : await f.text();
+      const office = /\.(docx|pptx)$/i.test(f.name);
+      const extracted = office ? await extractOfficeText(f) : null;
+      const t = /\.pdf$/i.test(f.name) ? await pdfText(f) : office ? extracted!.text : await f.text();
       if (t.replace(/\s/g, '').length < 50) return setInfo('No text found. Scanned PDFs aren’t supported yet, so paste the text instead.');
       setText(t.slice(0, MAX));
       setInfo(extracted?.truncated || t.length > MAX ? 'Loaded. Only the first part is used to keep it fast.' : 'Loaded.');
