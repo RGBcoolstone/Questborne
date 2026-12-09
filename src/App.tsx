@@ -155,10 +155,16 @@ export default function App() {
     setMusicVolume(musicVolume / 100);
     setSfxVolume(sfxVolume / 100);
   }, [musicVolume, sfxVolume]);
+  const musicTheme = view === 'adventure' ? 'wilderness'
+    : view === 'review' || view === 'saved' || view === 'tutor' || view === 'explain' ? 'archives'
+    : view === 'training' || view === 'quick' ? 'training'
+    : view === 'exam' || view === 'result' ? 'boss'
+    : view === 'armory' || view === 'classes' || view === 'portfolio' ? 'sanctuary'
+    : 'academy';
   useEffect(() => {
-    if (wantMusic && musicVolume > 0) startMusic();
+    if (wantMusic && musicVolume > 0) startMusic(musicTheme);
     else stopMusic();
-  }, [wantMusic, musicVolume]);
+  }, [wantMusic, musicVolume, musicTheme]);
   useEffect(() => {
     const onButtonClick = (event: MouseEvent) => {
       const target = event.target;
