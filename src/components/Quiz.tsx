@@ -4,7 +4,7 @@ import type { Q } from '../types';
 type Props = {
   items: Q[];
   instant: boolean;
-  onAnswer?: (correct: boolean) => void;
+  onAnswer?: (correct: boolean, questionIndex: number) => void;
   onChange?: (answers: (number | null)[]) => void;
   onDone: (answers: (number | null)[]) => void;
   doneLabel: string;
@@ -18,7 +18,7 @@ export default function Quiz({ items, instant, onAnswer, onChange, onDone, doneL
     const next = a.map((x, i) => (i === qi ? oi : x));
     setA(next);
     onChange?.(next);
-    if (instant) onAnswer?.(oi === items[qi].answer);
+    if (instant) onAnswer?.(oi === items[qi].answer, qi);
   };
 
   return (
