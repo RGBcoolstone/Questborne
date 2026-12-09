@@ -111,7 +111,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
             </svg>
             {regions.map((region) => (
               <button key={region.id} type="button" aria-pressed={selectedId === region.id} aria-label={`Select ${region.name}`} onClick={() => setSelectedId(region.id)} className="atlas-landmark absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80 rounded-xl" style={{ left: `${region.x}%`, top: `${region.y}%` }}>
-                <span className={`relative mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border-2 text-2xl shadow-xl transition-all duration-200 sm:h-16 sm:w-16 sm:text-3xl ${selectedId === region.id ? 'scale-110 ring-4 ring-amber-300/40' : 'hover:scale-105'} ${region.done ? 'border-amber-300 bg-[#49391f] shadow-amber-400/20' : region.open ? 'border-violet-300 bg-[#30294a] shadow-violet-400/20' : 'border-slate-500/70 bg-slate-900/90'}`}>
+                <span className={`atlas-landmark-stone relative mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border-2 text-2xl shadow-xl transition-all duration-200 sm:h-16 sm:w-16 sm:text-3xl ${selectedId === region.id ? 'scale-110 ring-4 ring-amber-300/40' : 'hover:scale-105'} ${region.done ? 'border-amber-300 bg-[#49391f] shadow-amber-400/20' : region.open ? 'border-violet-300 bg-[#30294a] shadow-violet-400/20' : 'border-slate-500/70 bg-slate-900/90'}`}>
                   {region.open ? region.icon : '🔒'}
                   {region.done && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-amber-200 bg-amber-400 text-[10px] text-black">✓</span>}
                 </span>
