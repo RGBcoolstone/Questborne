@@ -20,3 +20,12 @@ The directory shows the latest 100 synced profiles. The activity, course and exa
 ## Data protection
 
 The service-account key is used only by server-side Vercel functions. The public endpoint returns only the aggregate registration count. Student emails and learning summaries are returned only after successful administrator verification.
+
+
+## Secure server sessions and cookie preferences
+
+The browser exchanges its Firebase ID token for a server-managed Firebase session cookie at `POST /api/session`. The cookie is HttpOnly, SameSite=Lax, scoped to the host and valid for five days. In production it uses the `__Host-qb_session` name and the Secure flag. The exchange verifies the ID token (including revocation status); admin endpoints verify the session cookie and check revocation and the administrator allowlist. Signing out clears the server cookie.
+
+This server session is used for protected server-side features such as the admin dashboard. Firebase client authentication remains in place for the client-side learning experience and Firestore SDK access; the session cookie does not replace Firebase's client auth persistence.
+
+The cookie notice stores the user's choice in a first-party preference cookie. Essential authentication cookies are always used when required for a requested secure feature. Optional analytics cookies are not currently enabled by this application. The session exchange rejects cross-origin requests and uses SameSite=Lax as an additional CSRF defence.
