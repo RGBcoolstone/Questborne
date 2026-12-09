@@ -5,7 +5,8 @@ import Avatar from './Avatar';
 import AvatarForge from './AvatarForge';
 
 export default function Quests({ game, player, onPhoto, onName, onAvatar }: { game: Game; player: Player; onPhoto: (f: File) => void; onName:(name:string)=>void; onAvatar:(avatar:string)=>void }) {
-  const q = questsFor(game);\n  const weekly = weeklyFor(game);
+  const q = questsFor(game);
+  const weekly = weeklyFor(game);
   const l = level(game.xp);
   const [name,setName]=useState(player.name);
   const [nameError,setNameError]=useState('');
