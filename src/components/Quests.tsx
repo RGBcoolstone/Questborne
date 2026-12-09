@@ -18,12 +18,12 @@ export default function Quests({ game, player, onPhoto, onName, onAvatar }: { ga
         <h2 className="text-4xl">Daily quests</h2>
         <p className="mt-2 text-mute">Complete all three today for the Quest Master badge. They reset every day.</p>
       </div>
-      <div className="card">
+      <div className="card fantasy-panel">
         {QUESTS.map((x) => {
           const v = Math.min(q[x.k], x.n);
           const ok = q.done.includes(x.k);
           return (
-            <div key={x.k} className="my-3 rounded-lg border-l-4 border-gold bg-night p-4">
+            <div key={x.k} className="fantasy-quest-row my-3 border-l-4 border-gold bg-night p-4">
               <b>{ok ? '✅ ' : '🎯 '}{x.title}</b>
               <p className="text-sm text-mute">{v} / {x.n} · reward +{x.xp} XP</p>
               <div className="mt-2 h-2.5 overflow-hidden rounded bg-line">
@@ -44,7 +44,7 @@ export default function Quests({ game, player, onPhoto, onName, onAvatar }: { ga
           const value = Math.min(weekly[item.k], item.n);
           const complete = weekly.done.includes(item.k);
           return (
-            <div key={item.k} className="mt-4 rounded-xl border border-line bg-night p-4">
+            <div key={item.k} className="fantasy-quest-row mt-4 border border-line bg-night p-4">
               <div className="flex flex-wrap items-center justify-between gap-2"><b>{complete ? '✓ ' : '◇ '}{item.title}</b><span className="text-xs font-bold text-gold">+{item.xp} XP</span></div>
               <div className="mt-2 flex items-center justify-between text-xs text-mute"><span>{value} / {item.n}</span><span>{complete ? 'Completed' : 'In progress'}</span></div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-line"><i className="block h-full rounded-full bg-gradient-to-r from-violet to-gold" style={{ width: `${(value / item.n) * 100}%` }} /></div>
