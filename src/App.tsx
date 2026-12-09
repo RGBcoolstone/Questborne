@@ -7,6 +7,7 @@ import AdventureMap from './components/AdventureMap';
 import Explain from './components/Explain';
 import FirstQuest from './components/FirstQuest';
 import Gate from './components/Gate';
+import Gandalf from './components/Gandalf';
 import GuideTip from './components/GuideTip';
 import Header from './components/Header';
 import Landing from './components/Landing';
@@ -649,6 +650,7 @@ export default function App() {
           {toasts[0]}
         </div>
       )}
+      {signedIn && <Gandalf course={course} notes={ctx.text} lang={ctx.lang} view={view} playerName={player.name} onNavigate={openTab} onStartTour={() => setShowTutorial(true)} />}
       {signedIn && showTutorial && <Tutorial onClose={closeTutorial} />}
       {levelUp && <LevelUp n={levelUp.n} title={levelUp.title} avatar={player.avatar} onClose={() => setLevelUp(null)} />}
     </>
