@@ -65,11 +65,11 @@ function AvatarScene({ look }: { look: AvatarLook }) {
     ellipsoid([0, .22, 0], [.37, .2, .27], clothLight);
     ellipsoid([0, -.47, .02], [.34, .11, .27], gold);
     // Decorative chest panel and trim
-    const chestShape = new THREE.Shape(); chestShape.moveTo(-.19,.12); chestShape.lineTo(.19,.12); chestShape.lineTo(.12,-.36); chestShape.lineTo(0,-.45); chestShape.lineTo(-.12,-.36); chestShape.close();
+    const chestShape = new THREE.Shape(); chestShape.moveTo(-.19,.12); chestShape.lineTo(.19,.12); chestShape.lineTo(.12,-.36); chestShape.lineTo(0,-.45); chestShape.lineTo(-.12,-.36); chestShape.closePath();
     add(new THREE.ShapeGeometry(chestShape), gold, [0,0,.255]);
     ellipsoid([0, .06, .29], [.055, .16, .025], glow);
     // Cape flowing behind shoulders
-    const capeShape = new THREE.Shape(); capeShape.moveTo(-.27,.42); capeShape.quadraticCurveTo(-.58,.05,-.42,-.85); capeShape.quadraticCurveTo(0,-.62,.42,-.85); capeShape.quadraticCurveTo(.58,.05,.27,.42); capeShape.close();
+    const capeShape = new THREE.Shape(); capeShape.moveTo(-.27,.42); capeShape.quadraticCurveTo(-.58,.05,-.42,-.85); capeShape.quadraticCurveTo(0,-.62,.42,-.85); capeShape.quadraticCurveTo(.58,.05,.27,.42); capeShape.closePath();
     const capeGeo = new THREE.ShapeGeometry(capeShape, 16);
     add(capeGeo, cloth, [0,.05,-.23], [1,1,.2], [0,0,0]);
     // Arms and gloves
