@@ -6,7 +6,7 @@ import Logo from './Logo';
 import MusicToggle from './MusicToggle';
 
 const STEPS = [
-  ['1', 'Upload your notes', 'A PDF, a text file or pasted notes.'],
+  ['1', 'Upload your notes', 'A PDF, Word, PowerPoint, text file or pasted notes.'],
   ['2', 'Say where you’re stuck', 'Pick a language too: English, Pidgin, Yoruba, Igbo or Hausa.'],
   ['3', 'Learn, quiz, fight the boss', '3 lessons built from your notes, a quiz after each, then a boss exam.'],
 ];
