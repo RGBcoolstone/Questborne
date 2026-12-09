@@ -528,3 +528,88 @@ body::before, body::after { content: none; display: none; }
 @media (prefers-reduced-motion: reduce) {
   .landing-hero-copy { animation: none !important; }
 }
+
+/* Fantasy button system: engraved gold edges, arcane enamel and tactile depth. */
+.btn,
+.btn-alt,
+.landing-mobile-dock button,
+.gandalf-action,
+.gandalf-tour-back,
+.gandalf-tour-next,
+.gandalf-tour-close,
+.gandalf-send,
+.gandalf-close {
+  position: relative;
+  isolation: isolate;
+  border-radius: 12px;
+  font-weight: 800;
+  letter-spacing: .015em;
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.btn,
+.landing-mobile-dock .landing-dock-signup,
+.gandalf-tour-next {
+  border: 1px solid rgba(255,224,155,.9);
+  color: #fff9e9;
+  background: linear-gradient(155deg,#8065f2 0%,#5237ad 54%,#34236f 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(17,10,49,.35), 0 3px 0 #211747, 0 8px 20px rgba(67,43,143,.25);
+  text-shadow: 0 1px 2px rgba(12,8,31,.55);
+}
+.btn-alt,
+.landing-mobile-dock .landing-dock-signin,
+.gandalf-tour-back {
+  border: 1px solid rgba(224,184,74,.58);
+  color: #f8eac7;
+  background: linear-gradient(155deg,rgba(63,51,94,.96),rgba(23,25,48,.98));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.11), inset 0 -2px 0 rgba(0,0,0,.24), 0 3px 0 #111326;
+}
+.gandalf-action {
+  border-color: rgba(224,184,74,.48);
+  background: linear-gradient(115deg,rgba(88,65,143,.48),rgba(23,28,54,.94));
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 3px 0 rgba(4,7,19,.55);
+}
+.gandalf-tour-close,.gandalf-send,.gandalf-close {
+  border: 1px solid rgba(224,184,74,.48);
+  color: #fff0c7;
+  background: linear-gradient(145deg,rgba(96,74,151,.62),rgba(24,26,49,.96));
+  box-shadow: inset 0 1px rgba(255,255,255,.12), 0 2px 0 rgba(0,0,0,.3);
+}
+.btn:hover:not(:disabled),
+.btn-alt:hover:not(:disabled),
+.landing-mobile-dock button:hover:not(:disabled),
+.gandalf-action:hover:not(:disabled),
+.gandalf-tour-back:hover:not(:disabled),
+.gandalf-tour-next:hover:not(:disabled),
+.gandalf-tour-close:hover:not(:disabled),
+.gandalf-send:hover:not(:disabled),
+.gandalf-close:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.13);
+  border-color: rgba(255,229,164,.95);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 5px 0 rgba(18,13,44,.85), 0 10px 24px rgba(104,78,190,.28);
+}
+.btn:active:not(:disabled),
+.btn-alt:active:not(:disabled),
+.landing-mobile-dock button:active:not(:disabled),
+.gandalf-action:active:not(:disabled),
+.gandalf-tour-back:active:not(:disabled),
+.gandalf-tour-next:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.3), 0 1px 0 rgba(18,13,44,.85);
+}
+.btn:focus-visible,
+.btn-alt:focus-visible,
+.landing-mobile-dock button:focus-visible,
+.gandalf-action:focus-visible,
+.gandalf-tour-back:focus-visible,
+.gandalf-tour-next:focus-visible,
+.gandalf-tour-close:focus-visible,
+.gandalf-send:focus-visible,
+.gandalf-close:focus-visible {
+  outline: 2px solid #ffe39b;
+  outline-offset: 3px;
+}
+button:disabled { filter: saturate(.55); }
+@media (prefers-reduced-motion: reduce) {
+  .btn,.btn-alt,.landing-mobile-dock button,.gandalf-action,.gandalf-tour-back,.gandalf-tour-next,.gandalf-tour-close,.gandalf-send,.gandalf-close { transition:none; }
+}
