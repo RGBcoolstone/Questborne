@@ -490,3 +490,20 @@ body::before, body::after { content: none; display: none; }
  .gandalf-tour-spotlight{border-radius:12px}
 }
 @media(prefers-reduced-motion:reduce){.gandalf-tour-spotlight{transition:none}}
+
+
+/* Questborne atlas — lightweight CSS motion layered over the SVG cartography */
+.questborne-atlas { isolation:isolate; background:#355d5d; }
+.questborne-atlas::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(25,28,22,.16) 100%),linear-gradient(115deg,rgba(255,248,220,.08),transparent 35%,rgba(54,42,24,.12)); mix-blend-mode:multiply; }
+.questborne-atlas-art { filter:drop-shadow(0 10px 24px rgba(0,0,0,.2)); }
+.questborne-atlas .atlas-water { stroke-dasharray:18 12; animation:atlas-current 22s linear infinite; }
+.questborne-atlas .atlas-travel-road { stroke-dasharray:3 12; animation:atlas-route 36s linear infinite; }
+.questborne-atlas .atlas-settlements { transform-box:fill-box; transform-origin:center; }
+@keyframes atlas-current { to { stroke-dashoffset:-300; } }
+@keyframes atlas-route { to { stroke-dashoffset:-240; } }
+@media(max-width:767px) {
+  .questborne-atlas .atlas-water,.questborne-atlas .atlas-travel-road { animation-duration:48s; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .questborne-atlas .atlas-water,.questborne-atlas .atlas-travel-road { animation:none; }
+}
