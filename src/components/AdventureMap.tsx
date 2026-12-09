@@ -40,25 +40,61 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
           <div className="absolute inset-0 origin-center transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
             <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
               <defs>
-                <linearGradient id="atlas-ground" x2="0" y2="1"><stop stopColor="#29443b"/><stop offset="1" stopColor="#172d2c"/></linearGradient>
-                <linearGradient id="atlas-water" x2="1" y2="1"><stop stopColor="#235b69"/><stop offset="1" stopColor="#163c51"/></linearGradient>
-                <pattern id="atlas-grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#d6c69a" strokeOpacity=".055" strokeWidth="1"/></pattern>
-                <filter id="atlas-glow"><feGaussianBlur stdDeviation="9"/></filter>
+                <linearGradient id="atlas-paper" x2="0.15" y2="1"><stop stopColor="#e9d9ad"/><stop offset=".52" stopColor="#d5c08e"/><stop offset="1" stopColor="#b99d6c"/></linearGradient>
+                <linearGradient id="atlas-sea" x2="1" y2="1"><stop stopColor="#648b89"/><stop offset="1" stopColor="#315d61"/></linearGradient>
+                <linearGradient id="atlas-hill" x2="0" y2="1"><stop stopColor="#a6a879"/><stop offset="1" stopColor="#697957"/></linearGradient>
+                <pattern id="atlas-fibres" width="37" height="31" patternUnits="userSpaceOnUse"><path d="M2 7l7-1M21 22l9-2M11 29l3-1" stroke="#735c39" strokeOpacity=".13" strokeWidth="1"/><circle cx="31" cy="6" r=".8" fill="#725b37" fillOpacity=".2"/></pattern>
+                <pattern id="atlas-contours" width="170" height="130" patternUnits="userSpaceOnUse"><path d="M-25 65Q20 5 85 30T195 42M-20 88Q28 25 91 52T190 66M-10 110Q40 50 100 76T185 92" fill="none" stroke="#81764e" strokeOpacity=".22" strokeWidth="1.5"/></pattern>
+                <filter id="atlas-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#302719" floodOpacity=".35"/></filter>
+                <g id="atlas-tree"><path d="M0 13v9" stroke="#594c32" strokeWidth="3"/><path d="M0-12L-10 3h6L-12 12h24L4 3h6Z" fill="#536b48" stroke="#40553d" strokeWidth="1.5"/><path d="M0-8L-5 1h10Z" fill="#82906a" opacity=".7"/></g>
+                <g id="atlas-peak"><path d="M-29 22L-3-25 8-7 18-18 36 22Z" fill="#8c886d" stroke="#665d48" strokeWidth="2"/><path d="M-3-25L-9-8 0-12 8-7 18-18 12-2 4-6 0 2Z" fill="#eee0bd" stroke="#b4a37f" strokeWidth="1"/><path d="M-29 22L-3-25 8-7 18-18 36 22" fill="none" stroke="#554d3d" strokeOpacity=".5" strokeWidth="2"/></g>
+                <g id="atlas-tower"><path d="M-13 15V-5L-8-11H8L13-5V15Z" fill="#9b7950" stroke="#5c4932" strokeWidth="2"/><path d="M-16-5L0-18 16-5Z" fill="#78533b" stroke="#5c4932" strokeWidth="2"/><path d="M-3 15V4a3 3 0 016 0v11M-8-2h4v5h-4zM4-2h4v5H4z" fill="#e7d2a4" stroke="#5c4932" strokeWidth="1"/></g>
               </defs>
-              <rect width="1000" height="600" fill="url(#atlas-ground)"/><rect width="1000" height="600" fill="url(#atlas-grid)"/>
-              <path d="M0 0H280L230 95 300 155 205 220 255 315 160 390 210 485 125 600H0Z" fill="#344d3b"/>
-              <path d="M690 0H1000V600H835L785 510 860 420 790 330 875 235 805 145Z" fill="#344c3b"/>
-              <path d="M0 450Q140 390 245 455T455 490Q570 510 660 440T1000 455V600H0Z" fill="#203c32"/>
-              <path d="M350 0Q430 90 390 170T450 300Q510 390 450 600H620Q680 500 615 390T620 190Q650 90 590 0Z" fill="url(#atlas-water)" opacity=".9"/>
-              <path d="M0 120Q115 65 205 130T365 150M650 80Q765 20 880 105T1000 95M0 540Q130 485 240 540M730 560Q840 495 1000 545" fill="none" stroke="#8aa58a" strokeOpacity=".28" strokeWidth="3"/>
-              <g fill="#56734d" stroke="#9caf78" strokeOpacity=".3" strokeWidth="2"><path d="M45 55l30-40 30 40-30 55zM130 80l25-36 28 36-28 48zM790 55l34-46 35 46-35 60zM900 150l27-40 30 40-30 55zM80 360l32-44 34 44-34 60zM850 390l30-42 32 42-32 56z"/><path d="M330 420l20-32 22 32-22 38zM675 495l24-35 26 35-26 44z"/></g>
-              <g fill="#a7b77b" opacity=".55"><circle cx="80" cy="180" r="4"/><circle cx="160" cy="260" r="3"/><circle cx="760" cy="220" r="4"/><circle cx="910" cy="300" r="3"/><circle cx="300" cy="520" r="3"/><circle cx="720" cy="100" r="3"/></g>
-              <path d="M120 432C170 390 205 360 310 365S420 445 505 395 600 275 700 285 795 385 885 400" fill="none" stroke="#382c20" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round" opacity=".7"/>
-              <path d="M120 432C170 390 205 360 310 365S420 445 505 395 600 275 700 285 795 385 885 400" fill="none" stroke="#c5a875" strokeWidth="23" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M120 432C170 390 205 360 310 365S420 445 505 395 600 275 700 285 795 385 885 400" fill="none" stroke="#e4d1a5" strokeWidth="2" strokeDasharray="3 15" strokeLinecap="round"/>
-              <g fill="#d6c18d" opacity=".8" fontSize="13" fontFamily="serif" letterSpacing="4"><text x="40" y="30">THE WESTERN MARCHES</text><text x="700" y="575">EASTERN HIGHLANDS</text></g>
-              <g fill="#d9c99b" opacity=".5"><path d="M520 45l-12 32 12-8 12 8z"/><text x="520" y="96" textAnchor="middle" fontSize="12">N</text></g>
-              <circle cx="505" cy="395" r="52" fill="#d8a84e" opacity=".12" filter="url(#atlas-glow)"/>
+              <rect width="1000" height="600" fill="url(#atlas-sea)"/>
+              <path d="M0 0H1000V600H0Z" fill="#456c6c" opacity=".25"/>
+              <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-paper)" stroke="#806b48" strokeWidth="7"/>
+              <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-fibres)"/>
+              <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-contours)" opacity=".7"/>
+              <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="none" stroke="#f0dfb5" strokeWidth="2" strokeDasharray="4 8"/>
+              <path d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#6e9994" strokeWidth="34" opacity=".82"/>
+              <path d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#b8d0bd" strokeWidth="2" strokeDasharray="8 10" opacity=".8"/>
+              <path d="M420 0Q398 75 440 132T455 250Q475 312 435 382T455 486" fill="none" stroke="#5e9290" strokeWidth="20" opacity=".78"/>
+              <path d="M420 0Q398 75 440 132T455 250Q475 312 435 382T455 486" fill="none" stroke="#d4e0bd" strokeWidth="2" strokeDasharray="5 9"/>
+              <path d="M75 140Q170 95 255 132T405 145M575 170Q690 112 795 155T925 160M75 315Q180 275 270 320T420 315M600 360Q730 300 850 350T950 350" fill="none" stroke="#a18b5e" strokeWidth="2" strokeDasharray="3 7" opacity=".65"/>
+              <g opacity=".92">
+                <use href="#atlas-peak" x="500" y="92"/><use href="#atlas-peak" x="548" y="111"/><use href="#atlas-peak" x="590" y="84"/><use href="#atlas-peak" x="632" y="119"/>
+                <use href="#atlas-peak" x="760" y="85"/><use href="#atlas-peak" x="808" y="110"/><use href="#atlas-peak" x="855" y="83"/>
+                <use href="#atlas-peak" x="690" y="470"/><use href="#atlas-peak" x="735" y="490"/>
+              </g>
+              <g opacity=".96">
+                <use href="#atlas-tree" x="95" y="165"/><use href="#atlas-tree" x="125" y="188"/><use href="#atlas-tree" x="155" y="155"/><use href="#atlas-tree" x="185" y="190"/><use href="#atlas-tree" x="215" y="160"/>
+                <use href="#atlas-tree" x="240" y="198"/><use href="#atlas-tree" x="270" y="168"/><use href="#atlas-tree" x="300" y="194"/><use href="#atlas-tree" x="335" y="166"/>
+                <use href="#atlas-tree" x="165" y="285"/><use href="#atlas-tree" x="195" y="310"/><use href="#atlas-tree" x="225" y="285"/><use href="#atlas-tree" x="255" y="315"/><use href="#atlas-tree" x="285" y="285"/>
+                <use href="#atlas-tree" x="820" y="270"/><use href="#atlas-tree" x="850" y="295"/><use href="#atlas-tree" x="880" y="270"/><use href="#atlas-tree" x="910" y="300"/>
+                <use href="#atlas-tree" x="760" y="385"/><use href="#atlas-tree" x="790" y="410"/><use href="#atlas-tree" x="820" y="385"/>
+              </g>
+              <g fill="none" stroke="#8b744c" strokeWidth="2" opacity=".45"><path d="M55 220q45-30 90 0t90 0M70 245q45-30 90 0t90 0M625 225q55-35 110 0t110 0M625 250q55-35 110 0t110 0M250 535q55-30 110 0t110 0"/></g>
+              <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#59452f" strokeWidth="27" strokeLinecap="round" strokeLinejoin="round" opacity=".5"/>
+              <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#b78b53" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#f0d8a2" strokeWidth="2" strokeDasharray="4 13" strokeLinecap="round"/>
+              <g fill="#67583c" fontFamily="Georgia,serif" fontStyle="italic" opacity=".82">
+                <text x="75" y="105" fontSize="20" letterSpacing="3">WHISPERING WOOD</text>
+                <text x="480" y="42" fontSize="17" letterSpacing="3">THE HIGH SPINES</text>
+                <text x="730" y="330" fontSize="17" letterSpacing="2">EASTERN WILDS</text>
+                <text x="350" y="555" fontSize="17" letterSpacing="3">THE SILVERWATER</text>
+                <text x="60" y="390" fontSize="13">Old King's Road</text>
+              </g>
+              <g transform="translate(915 95)" filter="url(#atlas-shadow)">
+                <circle r="49" fill="#e7d6aa" fillOpacity=".75" stroke="#806a46" strokeWidth="2"/>
+                <circle r="39" fill="none" stroke="#8c754d" strokeWidth="1.5"/>
+                <path d="M0-39L8-7 0 0-8-7Z" fill="#785b37"/><path d="M0 39L8 7 0 0-8 7Z" fill="#c4a46c"/>
+                <path d="M-39 0L-7-8 0 0-7 8Z" fill="#9c8358"/><path d="M39 0L7-8 0 0 7 8Z" fill="#6f5940"/>
+                <circle r="5" fill="#5c4932"/><text x="0" y="-55" textAnchor="middle" fill="#5c4932" fontSize="13" fontWeight="bold">N</text>
+              </g>
+              <g transform="translate(72 545)" fill="#695638" stroke="#695638"><path d="M0 0h115M0-5v10M57-4v8M115-5v10" strokeWidth="2"/><text x="0" y="20" stroke="none" fontSize="11">0</text><text x="53" y="20" stroke="none" fontSize="11">5</text><text x="108" y="20" stroke="none" fontSize="11">10 mi</text></g>
+              <g transform="translate(510 160)" opacity=".55"><circle r="3" fill="#6d5737"/><path d="M-15 0H15M0-15V15" stroke="#6d5737" strokeWidth="1"/></g>
+              <rect x="8" y="8" width="984" height="584" rx="8" fill="none" stroke="#6f5839" strokeWidth="5" opacity=".8"/>
+              <rect x="17" y="17" width="966" height="566" rx="5" fill="none" stroke="#f3e3bd" strokeWidth="2" strokeDasharray="3 7" opacity=".9"/>
             </svg>
             {regions.map((region) => (
               <button key={region.id} type="button" aria-pressed={selectedId === region.id} aria-label={`Select ${region.name}`} onClick={() => setSelectedId(region.id)} className="absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80 rounded-xl" style={{ left: `${region.x}%`, top: `${region.y}%` }}>
