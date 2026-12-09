@@ -22,7 +22,7 @@ export default function Quiz({ items, instant, onAnswer, onChange, onDone, doneL
   };
 
   return (
-    <div>
+    <div className="qb-quiz">
       {items.map((it, qi) => {
         const sel = a[qi];
         const shown = instant && sel !== null;
