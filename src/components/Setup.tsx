@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buildCourse } from '../lib/api';
+import { buildCourse, extractOfficeText } from '../lib/api';
 import { pdfText } from '../lib/pdf';
 import type { Course, CourseContext } from '../types';
 import GuideTip from './GuideTip';
@@ -24,10 +24,10 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
     if (!f) return;
     setInfo('Reading file…');
     try {
-      const t = /\.pdf$/i.test(f.name) ? await pdfText(f) : await f.text();
+      const office = /\.(docx|pptx)$/i.test(f.name);\n      const extracted = office ? await extractOfficeText(f) : null;\n      const t = /\.pdf$/i.test(f.name) ? await pdfText(f) : office ? extracted!.text : await f.text();
       if (t.replace(/\s/g, '').length < 50) return setInfo('No text found. Scanned PDFs aren’t supported yet, so paste the text instead.');
       setText(t.slice(0, MAX));
-      setInfo(t.length > MAX ? 'Loaded. Only the first part is used to keep it fast.' : 'Loaded.');
+      setInfo(extracted?.truncated || t.length > MAX ? 'Loaded. Only the first part is used to keep it fast.' : 'Loaded.');
     } catch {
       setInfo('Couldn’t read that file. Paste the text instead.');
     }
@@ -61,8 +61,8 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
             <GuideTip>Paste a few paragraphs from your lecture notes, or upload a PDF. The AI only uses what you give it.</GuideTip>
             <label className="label" htmlFor="notes">Your notes</label>
             <textarea id="notes" rows={7} className="input" placeholder="Paste notes here, or upload a PDF below" value={text} onChange={(e) => setText(e.target.value)} />
-            <label className="label" htmlFor="file">Or upload a PDF or text file</label>
-            <input id="file" type="file" accept=".pdf,.txt,.md" className="input" onChange={(e) => onFile(e.target.files?.[0])} />
+            <label className="label" htmlFor="file">Or upload a PDF, Word, PowerPoint or text file</label>
+            <input id="file" type="file" accept=".pdf,.txt,.md,.docx,.pptx" className="input" onChange={(e) => onFile(e.target.files?.[0])} />
             <p className="mt-2 text-right text-xs text-mute">{text.length.toLocaleString()} / {MAX.toLocaleString()} characters</p>
           </>
         )}
