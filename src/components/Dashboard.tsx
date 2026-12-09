@@ -38,7 +38,7 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
     <>
       <PageHead title="Progress dashboard" sub="Your learning stats, milestones and the areas worth strengthening next." />
 
-      <section className="card mt-5 overflow-hidden">
+      <section data-tour="dashboard-progress" className="card mt-5 overflow-hidden">
         <div className="flex flex-wrap items-center gap-4">
           <Avatar value={player.avatar} size={60} />
           <div className="min-w-0 flex-1">
