@@ -4,18 +4,16 @@
  * and no third-party music, so there is nothing to license.
  * Key: D Dorian. Tempo: 68 BPM. Chords: Dm9, Bbmaj7, Gm9, Cmaj9 (8 beats each).
  */
-const BPM = 68;
-const BEAT = 60 / BPM;
 const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
-
-const CHORDS = [
-  { bass: 38, tones: [50, 53, 57, 60, 64] }, // Dm9
-  { bass: 34, tones: [46, 50, 53, 57, 62] }, // Bbmaj7
-  { bass: 43, tones: [46, 50, 55, 58, 62] }, // Gm9
-  { bass: 36, tones: [48, 52, 55, 59, 62] }, // Cmaj9
-];
-const SCALE = [62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84]; // D Dorian, D4 to C6
-const ARP = [0, 2, 1, 3, 4, 3, 1, 2];
+type ThemeId = 'academy' | 'archives' | 'wilderness' | 'training' | 'boss' | 'sanctuary';
+const THEMES = {
+  academy: { bpm: 68, chords: [{ bass: 38, tones: [50,53,57,60,64] },{ bass: 34, tones: [46,50,53,57,62] },{ bass: 43, tones: [46,50,55,58,62] },{ bass: 36, tones: [48,52,55,59,62] }], scale: [62,64,65,67,69,71,72,74,76,77,79,81,83,84], arp: [0,2,1,3,4,3,1,2] },
+  archives: { bpm: 54, chords: [{ bass: 33, tones: [45,48,52,55,59] },{ bass: 38, tones: [45,50,53,57,60] },{ bass: 41, tones: [41,45,48,52,55] },{ bass: 36, tones: [43,48,52,55,59] }], scale: [57,59,60,62,64,65,67,69,71,72,74,76], arp: [0,2,4,3,1,3,2,1] },
+  wilderness: { bpm: 82, chords: [{ bass: 45, tones: [52,57,60,64,67] },{ bass: 40, tones: [52,55,59,62,67] },{ bass: 43, tones: [50,55,59,62,65] },{ bass: 38, tones: [50,53,57,60,65] }], scale: [60,62,64,67,69,72,74,76,79,81,84], arp: [0,1,3,2,4,2,3,1] },
+  training: { bpm: 112, chords: [{ bass: 36, tones: [48,52,55,60] },{ bass: 41, tones: [48,53,57,60] },{ bass: 43, tones: [50,55,59,62] },{ bass: 38, tones: [50,53,57,62] }], scale: [60,62,64,67,69,72,74,76,79,81], arp: [0,2,1,3,2,1,3,2] },
+  boss: { bpm: 96, chords: [{ bass: 38, tones: [38,45,50,53] },{ bass: 41, tones: [41,48,53,57] },{ bass: 36, tones: [36,43,48,52] },{ bass: 34, tones: [34,41,46,50] }], scale: [50,53,55,58,62,65,67,70,74,77], arp: [0,2,1,3,2,0,3,1] },
+  sanctuary: { bpm: 60, chords: [{ bass: 41, tones: [48,53,57,60,64] },{ bass: 36, tones: [48,52,55,60,64] },{ bass: 43, tones: [50,55,59,62,67] },{ bass: 38, tones: [50,53,57,62,65] }], scale: [60,62,64,67,69,72,74,76,79,81,84], arp: [0,1,2,3,2,1,3,2] },
+} satisfies Record<ThemeId, { bpm:number; chords:{bass:number;tones:number[]}[]; scale:number[]; arp:number[] }>;
 
 function mulberry32(a: number) {
   return () => {
@@ -173,7 +171,7 @@ export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1) {
 }
 
 // ---------- live playback ----------
-type Live = { ctx: AudioContext; master: GainNode; timer: number; t0: number; engine: ReturnType<typeof createEngine> };
+type Live = { ctx: AudioContext; master: GainNode; timer: number; t0: number; theme: ThemeId; engine: ReturnType<typeof createEngine> };
 let live: Live | null = null;
 let stopTimer: number | undefined;
 let unlock: (() => void) | undefined;
@@ -280,10 +278,10 @@ export function startMusic() {
   master.gain.value = 0;
   const comp = ctx.createDynamicsCompressor();
   master.connect(comp).connect(ctx.destination);
-  const engine = createEngine(ctx, master, (Date.now() % 1000) + 1);
+  const engine = createEngine(ctx, master, (Date.now() % 1000) + 1, theme);
   const t0 = ctx.currentTime + 0.15;
   const tick = () => live && live.engine.schedule(live.ctx.currentTime + 1.5, live.t0);
-  live = { ctx, master, timer: window.setInterval(tick, 250), t0, engine };
+  live = { ctx, master, timer: window.setInterval(tick, 250), t0, engine, theme };
   tick();
   master.gain.setTargetAtTime(TARGET(), ctx.currentTime, 1.6);
   const resume = () => { void ctx.resume(); };
