@@ -38,7 +38,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
 
         <div data-tour="adventure-map" className="relative isolate min-h-[430px] overflow-hidden bg-[#182b2b] sm:min-h-[540px]" aria-label="Interactive illustrated fantasy world map">
           <div className="absolute inset-0 origin-center transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
-            <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
+            <svg className="questborne-atlas-art absolute inset-0 h-full w-full" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
               <defs>
                 <linearGradient id="atlas-paper" x2="0.15" y2="1"><stop stopColor="#e9d9ad"/><stop offset=".52" stopColor="#d5c08e"/><stop offset="1" stopColor="#b99d6c"/></linearGradient>
                 <linearGradient id="atlas-sea" x2="1" y2="1"><stop stopColor="#648b89"/><stop offset="1" stopColor="#315d61"/></linearGradient>
@@ -56,9 +56,9 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-fibres)"/>
               <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-contours)" opacity=".7"/>
               <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="none" stroke="#f0dfb5" strokeWidth="2" strokeDasharray="4 8"/>
-              <path d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#6e9994" strokeWidth="34" opacity=".82"/>
+              <path className="atlas-water" d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#6e9994" strokeWidth="34" opacity=".82"/>
               <path d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#b8d0bd" strokeWidth="2" strokeDasharray="8 10" opacity=".8"/>
-              <path d="M420 0Q398 75 440 132T455 250Q475 312 435 382T455 486" fill="none" stroke="#5e9290" strokeWidth="20" opacity=".78"/>
+              <path className="atlas-water" d="M420 0Q398 75 440 132T455 250Q475 312 435 382T455 486" fill="none" stroke="#5e9290" strokeWidth="20" opacity=".78"/>
               <path d="M420 0Q398 75 440 132T455 250Q475 312 435 382T455 486" fill="none" stroke="#d4e0bd" strokeWidth="2" strokeDasharray="5 9"/>
               <path d="M75 140Q170 95 255 132T405 145M575 170Q690 112 795 155T925 160M75 315Q180 275 270 320T420 315M600 360Q730 300 850 350T950 350" fill="none" stroke="#a18b5e" strokeWidth="2" strokeDasharray="3 7" opacity=".65"/>
               <g opacity=".92">
@@ -74,8 +74,21 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
                 <use href="#atlas-tree" x="760" y="385"/><use href="#atlas-tree" x="790" y="410"/><use href="#atlas-tree" x="820" y="385"/>
               </g>
               <g fill="none" stroke="#8b744c" strokeWidth="2" opacity=".45"><path d="M55 220q45-30 90 0t90 0M70 245q45-30 90 0t90 0M625 225q55-35 110 0t110 0M625 250q55-35 110 0t110 0M250 535q55-30 110 0t110 0"/></g>
+              <g className="atlas-settlements" filter="url(#atlas-shadow)">
+                <g transform="translate(360 170)"><circle r="28" fill="#d8c18d" fillOpacity=".42" stroke="#8c7147" strokeDasharray="3 4"/><use href="#atlas-tower" x="0" y="-3"/><path d="M-25 19l-8 8m18-5l-2 10m31-14l9 9" stroke="#806443" strokeWidth="2"/><text x="0" y="43" textAnchor="middle" fill="#655337" fontSize="13" fontFamily="Georgia,serif">Oldwatch</text></g>
+                <g transform="translate(600 300)"><circle r="24" fill="#d8c18d" fillOpacity=".38" stroke="#8c7147" strokeDasharray="3 4"/><path d="M-17 8V-5L-8-13H8L17-5V8Z" fill="#9b7950" stroke="#5c4932" strokeWidth="2"/><path d="M-20-5L0-19 20-5Z" fill="#78533b" stroke="#5c4932" strokeWidth="2"/><path d="M-3 8V-1a3 3 0 016 0v9" fill="#e7d2a4"/><text x="0" y="39" textAnchor="middle" fill="#655337" fontSize="13" fontFamily="Georgia,serif">Mossford</text></g>
+                <g transform="translate(830 190)"><circle r="21" fill="#d8c18d" fillOpacity=".38" stroke="#8c7147" strokeDasharray="3 4"/><path d="M-13 9V-4L0-15 13-4V9Z" fill="#a77c53" stroke="#5c4932" strokeWidth="2"/><path d="M-3 9V1a3 3 0 016 0v8" fill="#e7d2a4"/><text x="0" y="34" textAnchor="middle" fill="#655337" fontSize="12" fontFamily="Georgia,serif">Ashenford</text></g>
+              </g>
+              <g className="atlas-bridge" transform="translate(448 493) rotate(8)">
+                <path d="M-32-8H32M-32 8H32" stroke="#77583a" strokeWidth="7" strokeLinecap="round"/>
+                <path d="M-26-11V11M-13-11V11M0-11V11M13-11V11M26-11V11" stroke="#e2c18a" strokeWidth="2"/>
+              </g>
+              <g fill="none" stroke="#8b744c" strokeWidth="1.5" opacity=".55">
+                <path d="M40 75q40-25 80 0t80 0M50 92q40-25 80 0t80 0M650 420q42-28 84 0t84 0M665 440q42-28 84 0t84 0"/>
+                <path d="M350 440q38-22 76 0t76 0M355 457q38-22 76 0t76 0"/>
+              </g>
               <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#59452f" strokeWidth="27" strokeLinecap="round" strokeLinejoin="round" opacity=".5"/>
-              <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#b78b53" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round"/>
+              <path className="atlas-travel-road" d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#b78b53" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#f0d8a2" strokeWidth="2" strokeDasharray="4 13" strokeLinecap="round"/>
               <g fill="#67583c" fontFamily="Georgia,serif" fontStyle="italic" opacity=".82">
                 <text x="75" y="105" fontSize="20" letterSpacing="3">WHISPERING WOOD</text>
