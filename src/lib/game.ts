@@ -1,4 +1,4 @@
-import type { Game, Quests } from '../types';
+import type { Game, Quests, WeeklyQuests } from '../types';
 
 export const RANKS = ['Rookie', 'Apprentice', 'Scholar', 'Strategist', 'Master', 'Legend'];
 export const AVATARS = ['🦁', '🦅', '🐆', '🦊', '🐢', '🦉'];
@@ -61,4 +61,33 @@ export function tickQuest(g: Game, k: QKey) {
   const finished = QUESTS.filter((x) => x.k === k && q[k] >= x.n && !q.done.includes(x.k));
   finished.forEach((x) => q.done.push(x.k));
   return { game: { ...g, q }, finished };
+}
+
+
+export const WEEKLY_QUESTS: { k: QKey; title: string; n: number; xp: number }[] = [
+  { k: 'l', title: 'Complete 5 lessons', n: 5, xp: 60 },
+  { k: 'c', title: 'Answer 25 questions correctly', n: 25, xp: 75 },
+  { k: 'e', title: 'Defeat 2 boss exams', n: 2, xp: 100 },
+];
+
+export const weekKey = (date = new Date()) => {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const weekday = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - weekday);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const week = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+};
+
+export const weeklyFor = (g: Game): WeeklyQuests =>
+  g.weekly?.w === weekKey() ? g.weekly : { w: weekKey(), l: 0, c: 0, e: 0, done: [], bonusClaimed: false };
+
+export function tickWeekly(g: Game, k: QKey) {
+  const weekly = weeklyFor(g);
+  const next: WeeklyQuests = { ...weekly, done: [...weekly.done], [k]: weekly[k] + 1 };
+  const finished = WEEKLY_QUESTS.filter((item) => item.k === k && next[item.k] >= item.n && !next.done.includes(item.k));
+  finished.forEach((item) => next.done.push(item.k));
+  const bonus = next.done.length === WEEKLY_QUESTS.length && !next.bonusClaimed;
+  if (bonus) next.bonusClaimed = true;
+  return { game: { ...g, weekly: next }, finished, bonus };
 }
