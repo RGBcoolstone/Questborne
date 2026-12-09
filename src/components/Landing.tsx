@@ -130,6 +130,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
       </nav>
 
       <section id="top" className="landing-hero grid items-center gap-9 py-8 md:grid-cols-[1.08fr_.92fr]">
+        <div className="landing-ambient" aria-hidden="true"><i /><i /><i /><i /><i /><span /></div>
         <div>
           <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3 py-1.5 text-[10px] font-extrabold tracking-[.22em] text-gold"><span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_10px_#65e6b7]" /> YOUR PERSONAL AI-POWERED LEARNING QUEST</p>
           <h1 className="max-w-[12ch] text-4xl sm:text-6xl">Your notes. Your quest. <span className="bg-gradient-to-r from-violet via-cyan to-gold bg-clip-text text-transparent">Your next level.</span></h1>
