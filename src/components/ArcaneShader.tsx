@@ -60,7 +60,12 @@ export default function ArcaneShader() {
     const layer = layerRef.current;
     const canvas = canvasRef.current;
     if (!layer || !canvas) return;
-    if (document.documentElement.dataset.performance === 'lite') {
+    const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const lowPower = document.documentElement.dataset.performance === 'lite'
+      || device.connection?.saveData === true
+      || (typeof device.deviceMemory === 'number' && device.deviceMemory <= 4)
+      || (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4);
+    if (lowPower) {
       layer.dataset.webgl = 'skipped-low-power';
       return;
     }
