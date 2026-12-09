@@ -22,6 +22,10 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
 
   const onFile = async (f?: File) => {
     if (!f) return;
+    if (f.size > 10 * 1024 * 1024) {
+      setInfo('Files must be 10 MB or smaller. Split a large document and upload the relevant section.');
+      return;
+    }
     setInfo('Reading file…');
     try {
       const office = /\.(docx|pptx)$/i.test(f.name);
@@ -30,8 +34,8 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
       if (t.replace(/\s/g, '').length < 50) return setInfo('No text found. Scanned PDFs aren’t supported yet, so paste the text instead.');
       setText(t.slice(0, MAX));
       setInfo(extracted?.truncated || t.length > MAX ? 'Loaded. Only the first part is used to keep it fast.' : 'Loaded.');
-    } catch {
-      setInfo('Couldn’t read that file. Paste the text instead.');
+    } catch (error) {
+      setInfo(error instanceof Error ? error.message : 'Couldn’t read that file. Paste the text instead.');
     }
   };
 
