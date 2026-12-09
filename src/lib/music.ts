@@ -38,6 +38,9 @@ function impulse(ctx: BaseAudioContext, seconds: number) {
 
 /** Builds the instruments on any AudioContext (live or offline) and schedules beats on demand. */
 export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1, theme: ThemeId = 'academy') {
+  const device = typeof navigator !== 'undefined' ? navigator as Navigator & { deviceMemory?: number } : null;
+  const lite = typeof document !== 'undefined' && document.documentElement.dataset.performance === 'lite'
+    || (typeof device?.deviceMemory === 'number' && device.deviceMemory <= 4);
   const config = THEMES[theme];
   const BEAT = 60 / config.bpm;
   const CHORDS = config.chords;
@@ -45,9 +48,9 @@ export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1, th
   const ARP = config.arp;
   const rand = mulberry32(seed);
   const reverb = ctx.createConvolver();
-  reverb.buffer = impulse(ctx, 3.4);
+  reverb.buffer = impulse(ctx, lite ? 1.6 : 3.4);
   const wet = ctx.createGain();
-  wet.gain.value = 0.42;
+  wet.gain.value = lite ? 0.2 : 0.42;
   reverb.connect(wet).connect(out);
   const bus = ctx.createGain();
   bus.gain.value = 0.9;
@@ -88,7 +91,7 @@ export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1, th
     const g = ctx.createGain();
     env(g, t, 0.045, 2.2, dur - 2.2, 2.6);
     notes.forEach((n, i) => {
-      [-6, 6].forEach((det) => {
+      (lite ? [0] : [-6, 6]).forEach((det) => {
         const o = ctx.createOscillator();
         o.type = 'sawtooth';
         o.frequency.value = mtof(n);
@@ -149,9 +152,9 @@ export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1, th
     const chord = CHORDS[Math.floor(beat / 8) % CHORDS.length];
     const inChord = beat % 8;
     if (inChord === 0) {
-      pad(t, chord.tones.slice(0, 4), 8 * BEAT);
+      pad(t, chord.tones.slice(0, lite ? 3 : 4), 8 * BEAT);
       bass(t, chord.bass, 8 * BEAT);
-      if (rand() < 0.8) bell(t + 0.02, chord.tones[chord.tones.length - 1] + 24);
+      if (rand() < (lite ? 0.35 : 0.8)) bell(t + 0.02, chord.tones[chord.tones.length - 1] + 24);
     }
     // harp arpeggio, one note every half beat, with small gaps to breathe
     if (rand() > 0.12) {
