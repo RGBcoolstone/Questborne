@@ -38,7 +38,7 @@ export default function Header({ game, player, onSignOut, music }: Props) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-gold bg-deep shadow-[0_3px_0_-1px_#070920,0_4px_0_-1px_rgba(224,184,74,.25)]">
+    <header className="sticky top-0 z-[70] border-b-2 border-gold bg-deep shadow-[0_3px_0_-1px_#070920,0_4px_0_-1px_rgba(224,184,74,.25)]">
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2 sm:px-5 lg:max-w-5xl">
         <div className="flex flex-none items-center gap-2 font-display text-xl font-extrabold tracking-wider text-white sm:text-2xl">
           <Logo size={40} />
