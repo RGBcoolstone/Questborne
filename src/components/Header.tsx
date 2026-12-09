@@ -5,7 +5,7 @@ import Avatar from './Avatar';
 import Logo from './Logo';
 import MusicToggle from './MusicToggle';
 
-type Props = { game: Game; player: Player; onSignOut?: () => void; music?: { on: boolean; toggle: () => void } };
+type Props = { game: Game; player: Player; onSignOut?: () => void; music?: { on: boolean; toggle: () => void; musicVolume?: number; sfxVolume?: number; onMusicVolume?: (value: number) => void; onSfxVolume?: (value: number) => void } };
 
 const ITEM = 'flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-ink hover:bg-white/10';
 
@@ -86,6 +86,16 @@ export default function Header({ game, player, onSignOut, music }: Props) {
                     <span aria-hidden="true">{music.on ? '🔊' : '🔇'}</span>
                     {music.on ? 'Mute music' : 'Play music'}
                   </button>
+                )}
+                {music && (
+                  <div className="mx-3 my-2 space-y-3 rounded-lg border border-white/10 bg-black/15 p-3" aria-label="Audio settings">
+                    <label className="block text-xs font-semibold text-ink">Background music <span className="float-right text-mute">{music.musicVolume ?? 65}%</span>
+                      <input aria-label="Background music volume" className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.musicVolume ?? 65} onChange={e=>music.onMusicVolume?.(Number(e.target.value))} />
+                    </label>
+                    <label className="block text-xs font-semibold text-ink">Sound effects <span className="float-right text-mute">{music.sfxVolume ?? 80}%</span>
+                      <input aria-label="Sound effects volume" className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.sfxVolume ?? 80} onChange={e=>music.onSfxVolume?.(Number(e.target.value))} />
+                    </label>
+                  </div>
                 )}
                 <button role="menuitem" className={ITEM} onClick={() => { setOpen(false); onSignOut?.(); }}>
                   <span aria-hidden="true">↩</span> Sign out
