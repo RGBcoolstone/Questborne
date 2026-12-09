@@ -37,7 +37,12 @@ function impulse(ctx: BaseAudioContext, seconds: number) {
 }
 
 /** Builds the instruments on any AudioContext (live or offline) and schedules beats on demand. */
-export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1) {
+export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1, theme: ThemeId = 'academy') {
+  const config = THEMES[theme];
+  const BEAT = 60 / config.bpm;
+  const CHORDS = config.chords;
+  const SCALE = config.scale;
+  const ARP = config.arp;
   const rand = mulberry32(seed);
   const reverb = ctx.createConvolver();
   reverb.buffer = impulse(ctx, 3.4);
@@ -167,7 +172,7 @@ export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1) {
       nextHalfBeat += 1;
     }
   }
-  return { schedule };
+  return { schedule, setVolume: (value: number, at = ctx.currentTime) => bus.gain.setTargetAtTime(value, at, 0.8) };
 }
 
 // ---------- live playback ----------
@@ -268,10 +273,24 @@ export function playSfx(kind: AudioCueId = 'click') {
 export const musicSupported = () => typeof window !== 'undefined' && !!(window.AudioContext || (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext);
 
 /** Starts the theme. Browsers only allow sound after a tap or key press, so this waits for one if needed. */
-export function startMusic() {
+export function startMusic(theme: ThemeId = 'academy') {
   if (!musicSupported()) return;
   if (stopTimer) { clearTimeout(stopTimer); stopTimer = undefined; }
-  if (live) { live.master.gain.cancelScheduledValues(live.ctx.currentTime); live.master.gain.setTargetAtTime(TARGET(), live.ctx.currentTime, 1.2); return; }
+  if (live) {
+    if (live.theme !== theme) {
+      const now = live.ctx.currentTime;
+      live.engine.setVolume(0, now);
+      const engine = createEngine(live.ctx, live.master, (Date.now() % 1000) + 1, theme);
+      engine.setVolume(0, now);
+      live.engine = engine;
+      live.theme = theme;
+      engine.setVolume(0.9, now + 0.05);
+      engine.schedule(live.ctx.currentTime + 1.5, live.t0);
+    }
+    live.master.gain.cancelScheduledValues(live.ctx.currentTime);
+    live.master.gain.setTargetAtTime(TARGET(), live.ctx.currentTime, 1.2);
+    return;
+  }
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new AC();
   const master = ctx.createGain();
