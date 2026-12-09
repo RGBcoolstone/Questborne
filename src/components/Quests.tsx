@@ -32,7 +32,7 @@ export default function Quests({ game, player, onPhoto, onName, onAvatar }: { ga
             </div>
           );
         })}
-        <p className="text-sm text-mute">Tip: correct answers in a row build a combo for bonus XP.</p>
+        <p className="text-sm text-mute">Only first-time correct answers count toward your answer quests. Revisit old questions to practise, not farm XP.</p>
       </div>
       <div className="card mt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
