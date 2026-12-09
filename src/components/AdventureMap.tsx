@@ -125,10 +125,10 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
           </div>
           <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/45 px-3 py-2 text-[9px] font-bold uppercase tracking-widest text-amber-100/80 backdrop-blur sm:bottom-5 sm:left-5 sm:text-[10px]">✦ Questborne · Explorer's chart</div>
           <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full border border-white/10 bg-black/55 p-1 backdrop-blur">
-            <button type="button" onClick={() => setZoom((z) => Math.max(.9, +(z - .1).toFixed(1)))} className="h-7 w-7 rounded-full text-white hover:bg-white/15" aria-label="Zoom out">−</button>
+            <button type="button" onClick={() => setZoom((z) => Math.max(.9, +(z - .1).toFixed(1)))} className="atlas-zoom-control h-7 w-7 rounded-full text-white hover:bg-white/15" aria-label="Zoom out">−</button>
             <span className="min-w-10 text-center text-[9px] font-bold text-white">{Math.round(zoom * 100)}%</span>
             <button type="button" onClick={() => setZoom((z) => Math.min(1.3, +(z + .1).toFixed(1)))} className="h-7 w-7 rounded-full text-white hover:bg-white/15" aria-label="Zoom in">+</button>
-            <button type="button" onClick={() => { setZoom(1); setSelectedId('gate'); }} className="rounded-full px-2 py-1 text-[9px] font-bold text-amber-200 hover:bg-white/15">Reset</button>
+            <button type="button" onClick={() => { setZoom(1); setSelectedId('gate'); }} className="atlas-zoom-reset rounded-full px-2 py-1 text-[9px] font-bold text-amber-200 hover:bg-white/15">Reset</button>
           </div>
           <div className="absolute left-3 top-3 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 text-[9px] font-bold tracking-wider text-white/80 backdrop-blur sm:left-5 sm:top-5">MAP 01 / 05</div>
         </div>
