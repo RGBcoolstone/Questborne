@@ -13,7 +13,7 @@ export async function checkAdminAccess(): Promise<boolean> {
   const user = auth.currentUser;
   if (!user) return false;
   try {
-    const response = await fetch('/api/admin', { headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
+    const response = await fetch('/api/admin?check=1', { headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
     return response.ok;
   } catch { return false; }
 }
