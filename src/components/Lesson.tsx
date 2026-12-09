@@ -52,7 +52,7 @@ export default function Lesson({ lesson, index, total, title, onAnswer, onNext, 
         )}
         {stage === 2 && (
           <>
-            <GuideTip>Answer all {lesson.quiz.length} questions. Right answers in a row build a combo for bonus XP.</GuideTip>
+            <GuideTip>Answer the questions carefully. First-time correct answers earn mastery XP; repeat attempts help you practise without farming rewards.</GuideTip>
             <Quiz key={index} items={lesson.quiz} instant onAnswer={onAnswer} onDone={onNext} doneLabel={last ? 'Fight the boss ⚔️' : 'Next lesson'} />
           </>
         )}
