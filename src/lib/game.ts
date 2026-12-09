@@ -13,9 +13,9 @@ export const BADGES: Record<string, string> = {
 };
 export type QKey = 'l' | 'c' | 'e';
 export const QUESTS: { k: QKey; title: string; n: number; xp: number }[] = [
-  { k: 'l', title: 'Finish 1 lesson', n: 1, xp: 25 },
-  { k: 'c', title: 'Get 5 answers right', n: 5, xp: 30 },
-  { k: 'e', title: 'Beat a boss exam', n: 1, xp: 40 },
+  { k: 'l', title: 'Finish 1 lesson', n: 1, xp: 45 },
+  { k: 'c', title: 'Get 5 first-time answers right', n: 5, xp: 50 },
+  { k: 'e', title: 'Defeat a boss exam', n: 1, xp: 75 },
 ];
 
 export const level = (xp: number) => {
@@ -65,9 +65,9 @@ export function tickQuest(g: Game, k: QKey) {
 
 
 export const WEEKLY_QUESTS: { k: QKey; title: string; n: number; xp: number }[] = [
-  { k: 'l', title: 'Complete 5 lessons', n: 5, xp: 60 },
-  { k: 'c', title: 'Answer 25 questions correctly', n: 25, xp: 75 },
-  { k: 'e', title: 'Defeat 2 boss exams', n: 2, xp: 100 },
+  { k: 'l', title: 'Complete 5 lessons', n: 5, xp: 125 },
+  { k: 'c', title: 'Answer 25 new questions correctly', n: 25, xp: 175 },
+  { k: 'e', title: 'Defeat 2 different boss exams', n: 2, xp: 200 },
 ];
 
 export const weekKey = (date = new Date()) => {
