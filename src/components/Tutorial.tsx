@@ -39,6 +39,8 @@ export default function Tutorial({ onClose, onNavigate }: { onClose: () => void;
     setMissing(false);
     let frame = 0;
     let timer = 0;
+    let attempts = 0;
+    let cancelled = false;
     let element: HTMLElement | null = null;
 
     const measure = () => {
@@ -53,16 +55,27 @@ export default function Tutorial({ onClose, onNavigate }: { onClose: () => void;
       setMissing(false);
     };
 
-    frame = window.requestAnimationFrame(() => {
+    const locate = () => {
+      if (cancelled) return;
       element = document.querySelector<HTMLElement>(step.selector);
-      element?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      timer = window.setTimeout(measure, 260);
-    });
+      if (!element && attempts++ < 24) {
+        frame = window.requestAnimationFrame(locate);
+        return;
+      }
+      if (!element) {
+        setMissing(true);
+        return;
+      }
+      element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      timer = window.setTimeout(measure, 320);
+    };
 
+    frame = window.requestAnimationFrame(locate);
     const update = () => measure();
     window.addEventListener('resize', update);
     window.addEventListener('scroll', update, true);
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       window.removeEventListener('resize', update);
