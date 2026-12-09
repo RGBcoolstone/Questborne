@@ -556,7 +556,8 @@ export default function App() {
   };
   const nextLocked = TAB_ORDER.find((t) => !un[t]);
   const isTab = (TAB_ORDER as string[]).includes(view);
-  const shown: View = isTab && !un[view as Tab] ? 'setup' : view;
+  // Guided tour may visit locked destinations so every spotlight can show its real page.
+  const shown: View = isTab && !un[view as Tab] && !showTutorial ? 'setup' : view;
   const examItems = mock ? mock.items : course?.exam ?? [];
 
   return (
