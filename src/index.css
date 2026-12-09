@@ -1209,12 +1209,12 @@ html[data-performance="lite"] * {scroll-behavior:auto!important}
 
 
 /* Questborne landing world: original clean floating-island Academy scene. */
-.landing-page { isolation: isolate; }
+.landing-page { isolation: isolate; position: relative; }
 .landing-page::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   background:
     linear-gradient(180deg, rgba(7,9,27,.46) 0%, rgba(7,9,27,.28) 34%, rgba(7,9,27,.76) 100%),
@@ -1222,6 +1222,7 @@ html[data-performance="lite"] * {scroll-behavior:auto!important}
     url("/questborne-academy-background.webp") center 42% / cover no-repeat;
   background-color: #080b20;
 }
+.landing-page > * { position: relative; z-index: 1; }
 .landing-page .landing-nav { background: linear-gradient(180deg, rgba(8,10,29,.82), rgba(8,10,29,.42)); }
 .landing-page .landing-hero { position: relative; }
 .landing-page .landing-hero > .card,
