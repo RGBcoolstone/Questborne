@@ -1206,3 +1206,43 @@ html[data-performance="lite"] * {scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce) {
   .landing-arcane-layer {display:none!important}
 }
+
+
+/* Questborne landing world: original clean floating-island Academy scene. */
+.landing-page { isolation: isolate; }
+.landing-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7,9,27,.46) 0%, rgba(7,9,27,.28) 34%, rgba(7,9,27,.76) 100%),
+    linear-gradient(90deg, rgba(7,9,27,.58) 0%, rgba(7,9,27,.18) 54%, rgba(7,9,27,.42) 100%),
+    url("/questborne-academy-background.webp") center 42% / cover no-repeat;
+  background-color: #080b20;
+}
+.landing-page .landing-nav { background: linear-gradient(180deg, rgba(8,10,29,.82), rgba(8,10,29,.42)); }
+.landing-page .landing-hero { position: relative; }
+.landing-page .landing-hero > .card,
+.landing-page .landing-proof,
+.landing-page .landing-section .card,
+.landing-page .landing-demo .card,
+.landing-page .landing-faq .card {
+  background-color: rgba(10,13,35,.78);
+}
+@media (max-width: 767px) {
+  .landing-page::before {
+    background-position: 56% center;
+    background-image:
+      linear-gradient(180deg, rgba(7,9,27,.58), rgba(7,9,27,.42) 38%, rgba(7,9,27,.88)),
+      url("/questborne-academy-background.webp");
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page::before { background-attachment: scroll; }
+}
+:root[data-performance="lite"] .landing-page::before {
+  background-attachment: scroll;
+  filter: none;
+}
