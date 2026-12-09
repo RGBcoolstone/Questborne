@@ -12,7 +12,7 @@ export default function Quests({ game, player, onPhoto, onName, onAvatar }: { ga
   const [nameError,setNameError]=useState('');
   const saveName=()=>{const value=name.trim();if(value.length<2){setNameError('Use at least 2 characters.');return;}onName(value);setNameError('');};
   return (
-    <>
+    <div data-tour="quest-board">
       <div className="pt-6">
         <div className="mb-4 h-1 w-16 rounded bg-gradient-to-r from-violet to-gold" />
         <h2 className="text-4xl">Daily quests</h2>
@@ -78,6 +78,6 @@ export default function Quests({ game, player, onPhoto, onName, onAvatar }: { ga
         })}
       </div>
       <AvatarForge value={player.avatar} onSave={onAvatar} />
-    </>
+    </div>
   );
 }
