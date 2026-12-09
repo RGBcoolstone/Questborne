@@ -1,12 +1,13 @@
 import { adminServices, requireAdmin } from './_lib/admin.js';
 
-type Req = { method?: string; headers?: Record<string, string | string[] | undefined> };
+type Req = { method?: string; headers?: Record<string, string | string[] | undefined>; query?: Record<string, string | string[] | undefined> };
 type Res = { status(code: number): Res; json(body: unknown): void };
 
 export default async function handler(req: Req, res: Res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed.' });
   try {
     await requireAdmin(req);
+    if (req.query?.check === '1') return res.status(200).json({ authorized: true });
     const { db } = adminServices();
     const snapshot = await db.collection('users').orderBy('updatedAt', 'desc').limit(100).get();
     const students = snapshot.docs.map(doc => {
