@@ -29,7 +29,9 @@ const Squad = lazy(() => import('./components/Squad'));
 const Tutor = lazy(() => import('./components/Tutor'));
 const TrainingGrounds = lazy(() => import('./components/TrainingGrounds'));
 const Tutorial = lazy(() => import('./components/Tutorial'));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 import { mockExam, reviewQuiz } from './lib/api';
+import { checkAdminAccess } from './lib/admin';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
 import { readPlayerData, writePlayerData } from './lib/cloud';
 import { diceUrl, randomSeeds } from './lib/avatars';
@@ -40,7 +42,7 @@ import { load, save } from './lib/storage';
 import { TAB_LABEL, TAB_ORDER, UNLOCK_HINT, unlockedTabs, type Tab } from './lib/unlock';
 import type { Course, CourseContext, ExamResult, Game, HistItem, Player, Progress, Q, SavedCourse } from './types';
 
-type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick';
+type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick' | 'admin';
 type Stored = { course: Course; ctx: CourseContext };
 
 const EMPTY: Game = { xp: 0, streak: 0, last: '', badges: [] };
@@ -56,6 +58,7 @@ export default function App() {
   const [session, setSession] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [auth, setAuth] = useState<'landing' | 'signin' | 'signup'>('landing');
   const [email, setEmail] = useState<string>(() => load('qb_email', ''));
   const [player, setPlayer] = useState<Player>(() => load('qb_player', NOBODY));
@@ -96,6 +99,13 @@ export default function App() {
   }, []);
 
   const signedIn = session && !!userId && EMAIL_RE.test(email) && player.name !== '';
+
+  useEffect(() => {
+    let active = true;
+    if (!signedIn || !cloudReady) { setIsAdmin(false); return; }
+    checkAdminAccess().then(value => { if (active) setIsAdmin(value); });
+    return () => { active = false; };
+  }, [signedIn, cloudReady, userId]);
 
   useEffect(() => {
     if (!signedIn || !cloudReady) return;
@@ -600,7 +610,7 @@ export default function App() {
         />
       ) : (
         <>
-          <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} />
+          <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} onAdmin={isAdmin ? () => setView('admin') : undefined} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} />
           <main className={`mx-auto px-4 pb-28 sm:px-5 md:pb-16 ${
   signedIn
     ? 'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-8'
@@ -631,6 +641,7 @@ export default function App() {
                   </div>
                 </nav>
                 <div className="min-w-0">
+                {shown === 'admin' && isAdmin && <AdminDashboard />}
                 {shown === 'setup' && <><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} onNavigate={openTab} />}
                 {shown === 'adventure' && <><div className="pt-5"><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Explore the world</p><h2 className="mt-1 text-3xl sm:text-4xl">Adventure Map</h2><p className="mt-2 text-sm text-mute">Your learning journey, regions, campaign progress and daily missions.</p></div><AdventureMap game={game} course={course} prog={prog} onNavigate={openTab} /></>}
