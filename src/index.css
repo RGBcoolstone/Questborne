@@ -796,3 +796,31 @@ button:disabled { filter: saturate(.55); }
 @media(prefers-reduced-motion:reduce){
   .quest-nav-item,.landing-nav-links a,.landing-nav-links a::after{transition:none}
 }
+
+/* Profile menu — a small floating enchanted inventory panel. */
+.fantasy-profile-trigger {
+  position:relative;isolation:isolate;border-radius:0!important;
+  clip-path:polygon(0 9px,9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 8px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 8px));
+  background:linear-gradient(145deg,rgba(94,76,139,.8),rgba(22,24,47,.98));
+  box-shadow:inset 0 0 0 1px rgba(246,215,151,.8),inset 0 0 0 3px rgba(17,15,37,.85),0 3px 0 #0c0d20;
+}
+.fantasy-profile-trigger:hover {filter:brightness(1.15);box-shadow:inset 0 0 0 1px #ffe5a5,inset 0 0 0 3px rgba(17,15,37,.85),0 4px 0 #0c0d20,0 0 16px rgba(151,124,255,.28)}
+.fantasy-dropdown {
+  border-radius:0!important;
+  clip-path:polygon(0 12px,12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px));
+  background:linear-gradient(145deg,rgba(39,35,70,.99),rgba(12,16,38,.99))!important;
+  border:1px solid rgba(239,204,133,.72)!important;
+  box-shadow:inset 0 0 0 3px rgba(12,13,31,.8),inset 0 1px rgba(255,255,255,.1),0 16px 42px rgba(0,0,0,.55),0 0 22px rgba(135,105,231,.13)!important;
+}
+.fantasy-dropdown>div:first-child {border-bottom:1px solid rgba(224,184,74,.24);margin-bottom:6px;padding-bottom:10px}
+.fantasy-menu-item {
+  position:relative;isolation:isolate;border-radius:0!important;
+  border:1px solid transparent;color:#eee7d4!important;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.fantasy-menu-item:hover {
+  background:linear-gradient(90deg,rgba(122,91,198,.28),rgba(224,184,74,.08))!important;
+  border-color:rgba(224,184,74,.35);color:#fff4d7!important;transform:translateX(2px);
+}
+.fantasy-menu-item:focus-visible {outline:2px solid #f4d58a;outline-offset:1px}
+@media(prefers-reduced-motion:reduce){.fantasy-profile-trigger,.fantasy-menu-item{transition:none}}
