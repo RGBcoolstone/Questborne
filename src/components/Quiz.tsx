@@ -27,7 +27,7 @@ export default function Quiz({ items, instant, onAnswer, onChange, onDone, doneL
         const sel = a[qi];
         const shown = instant && sel !== null;
         return (
-          <div key={qi} className="mb-5">
+          <div key={qi} className="qb-quiz-question mb-5">
             <h3 className="text-xl">{qi + 1}. {it.q}</h3>
             {it.options.map((o, oi) => {
               let c = 'border-line bg-night';
@@ -36,7 +36,7 @@ export default function Quiz({ items, instant, onAnswer, onChange, onDone, doneL
                 else if (oi === sel) c = 'border-coral bg-coral/15';
               } else if (sel === oi) c = 'border-gold bg-gold/15';
               return (
-                <button key={oi} disabled={shown} onClick={() => pick(qi, oi)} className={`mt-2 block w-full rounded-xl border-2 px-4 py-3 text-left transition hover:border-gold ${c}`}>
+                <button key={oi} disabled={shown} onClick={() => pick(qi, oi)} className={`qb-quiz-option mt-2 block w-full rounded-xl border-2 px-4 py-3 text-left transition hover:border-gold ${c}`}>
                   {o}
                 </button>
               );
