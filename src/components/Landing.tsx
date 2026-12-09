@@ -6,6 +6,16 @@ import MusicToggle from './MusicToggle';
 import ArcaneShader from './ArcaneShader';
 import { GANDALF_PORTRAIT } from './Gandalf';
 
+function useAcademyStats() {
+  const [registered, setRegistered] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/public-stats').then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (active && Number.isFinite(d.registeredStudents)) setRegistered(d.registeredStudents); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  return registered;
+}
+
 const STEPS = [
   ['1', 'Upload your notes', 'A PDF, Word, PowerPoint, text file or pasted notes.'],
   ['2', 'Say where you’re stuck', 'Pick a language too: English, Pidgin, Yoruba, Igbo or Hausa.'],
@@ -91,6 +101,7 @@ type Props = { onSignUp: () => void; onSignIn: () => void; music: { on: boolean;
 
 /** Public landing page shown before sign up or sign in. */
 export default function Landing({ onSignUp, onSignIn, music }: Props) {
+  const registeredStudents = useAcademyStats();
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll<HTMLElement>('.landing-page .landing-reveal'));
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -166,6 +177,11 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         <div className="rounded-xl px-3 py-2"><p className="text-sm font-extrabold text-white">Your material</p><p className="text-xs text-mute">Start with your own notes</p></div>
         <div className="rounded-xl border-y border-white/10 px-3 py-2 sm:border-x sm:border-y-0"><p className="text-sm font-extrabold text-white">Your learning path</p><p className="text-xs text-mute">Lessons, quizzes and review</p></div>
         <div className="rounded-xl px-3 py-2"><p className="text-sm font-extrabold text-white">Your progress</p><p className="text-xs text-mute">XP, ranks and study streaks</p></div>
+      </section>
+
+      <section className="landing-community landing-reveal my-8 rounded-2xl border border-gold/35 p-5 sm:p-7">
+        <div className="text-center"><p className="text-xs font-black tracking-[.24em] text-gold">OUR ACADEMY COMMUNITY</p><h2 className="mt-2 text-3xl">A growing guild of learners.</h2><p className="mt-2 text-sm text-mute">Real registrations from the Questborne Academy student community.</p></div>
+        <div className="mx-auto mt-5 max-w-sm rounded-xl border border-white/10 bg-black/20 px-5 py-6 text-center"><strong className="block text-4xl font-black text-white sm:text-5xl">{registeredStudents === null ? '—' : registeredStudents.toLocaleString()}</strong><span className="mt-2 block text-xs font-bold uppercase tracking-[.18em] text-gold">Registered students</span><span className="mt-2 block text-xs text-mute">{registeredStudents === null ? 'Live community count loading' : 'Learners registered with Questborne'}</span></div>
       </section>
 
       <section className="landing-section landing-reveal py-8">
