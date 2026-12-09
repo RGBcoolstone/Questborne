@@ -177,7 +177,48 @@ type Live = { ctx: AudioContext; master: GainNode; timer: number; t0: number; en
 let live: Live | null = null;
 let stopTimer: number | undefined;
 let unlock: (() => void) | undefined;
-const TARGET = 0.2;
+let musicVolume = 0.2;
+let sfxVolume = 0.8;
+let sfxContext: AudioContext | null = null;
+const TARGET = () => musicVolume;
+
+export function setMusicVolume(value: number) {
+  musicVolume = Math.max(0, Math.min(1, value));
+  if (live) live.master.gain.setTargetAtTime(live ? musicVolume : 0, live.ctx.currentTime, 0.18);
+}
+
+export function setSfxVolume(value: number) {
+  sfxVolume = Math.max(0, Math.min(1, value));
+}
+
+/** Short, original UI tones synthesized locally; no external sound files or licences required. */
+export function playSfx(kind: 'click' | 'success' | 'error' | 'unlock' | 'whoosh' | 'equip' = 'click') {
+  if (typeof window === 'undefined' || sfxVolume <= 0 || !musicSupported()) return;
+  try {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    sfxContext ??= new AC();
+    const ctx = sfxContext;
+    if (ctx.state === 'suspended') void ctx.resume();
+    const now = ctx.currentTime;
+    const tones: Record<typeof kind, number[]> = {
+      click: [620], success: [660, 880], error: [190, 145], unlock: [523, 659, 784, 1047], whoosh: [420, 240], equip: [440, 660, 880],
+    };
+    const notes = tones[kind];
+    notes.forEach((hz, index) => {
+      const start = now + index * (kind === 'unlock' ? .085 : .045);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = kind === 'error' ? 'triangle' : kind === 'whoosh' ? 'sine' : 'sine';
+      osc.frequency.setValueAtTime(hz, start);
+      if (kind === 'whoosh') osc.frequency.exponentialRampToValueAtTime(110, start + .16);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, sfxVolume * (kind === 'click' ? .035 : .065)), start + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + (kind === 'unlock' ? .34 : .18));
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start); osc.stop(start + (kind === 'unlock' ? .36 : .2));
+    });
+  } catch { /* Audio is an enhancement; never interrupt the learning flow. */ }
+}
 
 export const musicSupported = () => typeof window !== 'undefined' && !!(window.AudioContext || (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext);
 
@@ -185,7 +226,7 @@ export const musicSupported = () => typeof window !== 'undefined' && !!(window.A
 export function startMusic() {
   if (!musicSupported()) return;
   if (stopTimer) { clearTimeout(stopTimer); stopTimer = undefined; }
-  if (live) { live.master.gain.cancelScheduledValues(live.ctx.currentTime); live.master.gain.setTargetAtTime(TARGET, live.ctx.currentTime, 1.2); return; }
+  if (live) { live.master.gain.cancelScheduledValues(live.ctx.currentTime); live.master.gain.setTargetAtTime(TARGET(), live.ctx.currentTime, 1.2); return; }
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new AC();
   const master = ctx.createGain();
@@ -197,7 +238,7 @@ export function startMusic() {
   const tick = () => live && live.engine.schedule(live.ctx.currentTime + 1.5, live.t0);
   live = { ctx, master, timer: window.setInterval(tick, 250), t0, engine };
   tick();
-  master.gain.setTargetAtTime(TARGET, ctx.currentTime, 1.6);
+  master.gain.setTargetAtTime(TARGET(), ctx.currentTime, 1.6);
   const resume = () => { void ctx.resume(); };
   if (ctx.state === 'suspended') {
     resume();
