@@ -1,5 +1,6 @@
 ﻿import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 const Sidebar = lazy(() => import('./components/Sidebar'));
+const CookieNotice = lazy(() => import('./components/CookieNotice'));
 const Busy = lazy(() => import('./components/Busy'));
 const Countdown = lazy(() => import('./components/Countdown'));
 const Dashboard = lazy(() => import('./components/Dashboard'));
@@ -600,6 +601,7 @@ export default function App() {
   return (
     <Suspense fallback={<div className="min-h-screen grid place-items-center bg-night px-6 text-center text-gold" role="status"><div><div className="text-3xl">✦</div><p className="mt-3 font-semibold">Preparing the Academy…</p><p className="mt-1 text-xs text-mute">Loading this chamber</p></div></div>}>
     <>
+      <CookieNotice />
       {splash && <Splash onDone={() => setSplash(false)} />}
       {showAcademyGate && <AcademyEntrance onDone={finishAcademyEntrance} />}
       {onLanding ? (
