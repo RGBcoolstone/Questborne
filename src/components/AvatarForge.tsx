@@ -56,14 +56,16 @@ function RiggedAvatarStage({ file, aura, onPortrait }: { file: File | null; aura
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    const lowPower = document.documentElement.dataset.performance === 'lite';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !lowPower, powerPreference: 'low-power', depth: true, stencil: false });
     } catch {
       el.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#ddd6fe;text-align:center;padding:24px">3D preview is unavailable on this device. You can still keep your character file and try another browser.</div>';
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 0.65 : 1));
     renderer.setSize(el.clientWidth || 480, el.clientHeight || 420);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -76,16 +78,16 @@ function RiggedAvatarStage({ file, aura, onPortrait }: { file: File | null; aura
     const hemi = new THREE.HemisphereLight(0xe8e5ff, 0x201a38, 2.1); scene.add(hemi);
     const key = new THREE.DirectionalLight(0xffe8d5, 3.0); key.position.set(3, 5, 4); scene.add(key);
     const fill = new THREE.DirectionalLight(0x9d9bff, 2.1); fill.position.set(-4, 2, 2); scene.add(fill);
-    const accent = new THREE.PointLight(aura, 16, 9); accent.position.set(-1.5, 1.5, -1.5); scene.add(accent);
+    const accent = new THREE.PointLight(aura, lowPower ? 7 : 16, 9); accent.position.set(-1.5, 1.5, -1.5); scene.add(accent);
     const stage = new THREE.Group(); scene.add(stage);
     const haloMat = new THREE.MeshBasicMaterial({ color: aura, transparent: true, opacity: .78 });
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(.86, .014, 8, 80), haloMat);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(.86, .014, lowPower ? 5 : 8, lowPower ? 32 : 80), haloMat);
     halo.position.set(0, 1.05, -.55); stage.add(halo);
-    const halo2 = new THREE.Mesh(new THREE.TorusGeometry(1.02, .007, 6, 80), new THREE.MeshBasicMaterial({ color: '#e8c879', transparent: true, opacity: .55 }));
+    const halo2 = new THREE.Mesh(new THREE.TorusGeometry(1.02, .007, lowPower ? 4 : 6, lowPower ? 32 : 80), new THREE.MeshBasicMaterial({ color: '#e8c879', transparent: true, opacity: .55 }));
     halo2.position.set(0, 1.05, -.6); halo2.rotation.z = .65; stage.add(halo2);
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(.66, .76, .12, 48), new THREE.MeshStandardMaterial({ color: '#211d3d', metalness: .65, roughness: .28 }));
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(.66, .76, .12, lowPower ? 20 : 48), new THREE.MeshStandardMaterial({ color: '#211d3d', metalness: .65, roughness: .28 }));
     plinth.position.y = -.04; stage.add(plinth);
-    const plinthRing = new THREE.Mesh(new THREE.TorusGeometry(.69, .018, 8, 64), new THREE.MeshBasicMaterial({ color: aura }));
+    const plinthRing = new THREE.Mesh(new THREE.TorusGeometry(.69, .018, lowPower ? 5 : 8, lowPower ? 28 : 64), new THREE.MeshBasicMaterial({ color: aura }));
     plinthRing.rotation.x = Math.PI / 2; plinthRing.position.y = .025; stage.add(plinthRing);
 
     let mixer: THREE.AnimationMixer | null = null;
@@ -104,17 +106,40 @@ function RiggedAvatarStage({ file, aura, onPortrait }: { file: File | null; aura
     renderer.domElement.addEventListener('pointerup', up);
     renderer.domElement.addEventListener('pointercancel', up);
 
-    const render = () => {
-      if (disposed) return;
+    let inView = false;
+    let lastRender = 0;
+    const frameLimit = lowPower ? 1000 / 15 : 1000 / 30;
+    const render = (now = performance.now()) => {
+      if (disposed || !inView || document.visibilityState === 'hidden' || reducedMotion) return;
       frame = requestAnimationFrame(render);
-      const delta = Math.min(clock.getDelta(), .05);
+      if (now - lastRender < frameLimit) return;
+      const delta = Math.min(clock.getDelta(), .08);
+      lastRender = now;
       if (vrm) vrm.update(delta);
       if (mixer) mixer.update(delta);
-      if (!dragging) stage.rotation.y += delta * .12;
-      halo.rotation.z += delta * .12;
+      if (!lowPower && !dragging) stage.rotation.y += delta * .12;
+      if (!lowPower) halo.rotation.z += delta * .12;
       renderer.render(scene, camera);
     };
-    render();
+    const startRender = () => {
+      if (disposed || inView || document.visibilityState === 'hidden') return;
+      inView = true;
+      if (reducedMotion) renderer.render(scene, camera);
+      else frame = requestAnimationFrame(render);
+    };
+    const stopRender = () => {
+      inView = false;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const visibilityObserver = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => entry.isIntersecting ? startRender() : stopRender(), { threshold: 0.01 })
+      : null;
+    visibilityObserver?.observe(el);
+    const onVisibility = () => document.visibilityState === 'hidden' ? stopRender() : startRender();
+    document.addEventListener('visibilitychange', onVisibility);
+    if (!visibilityObserver) startRender();
+    else if (reducedMotion) renderer.render(scene, camera);
 
     const updatePortrait = () => {
       try {
@@ -156,7 +181,7 @@ function RiggedAvatarStage({ file, aura, onPortrait }: { file: File | null; aura
           const idle = gltf.animations.find(clip => /idle|stand|breath/i.test(clip.name)) ?? gltf.animations[0];
           mixer.clipAction(idle).play();
         }
-        renderer.render(scene, camera);
+        if (reducedMotion || !inView) renderer.render(scene, camera);
       } catch (error) {
         console.error('Avatar model could not be loaded', error);
         if (!disposed) el.dataset.loadError = 'true';
@@ -168,11 +193,12 @@ function RiggedAvatarStage({ file, aura, onPortrait }: { file: File | null; aura
       if (!el.clientWidth || !el.clientHeight) return;
       camera.aspect = el.clientWidth / el.clientHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 0.65 : 1));
       renderer.setSize(el.clientWidth, el.clientHeight);
     });
     resize.observe(el);
     return () => {
-      disposed = true; cancelAnimationFrame(frame); resize.disconnect();
+      disposed = true; stopRender(); visibilityObserver?.disconnect(); document.removeEventListener('visibilitychange', onVisibility); resize.disconnect();
       renderer.domElement.removeEventListener('pointerdown', down);
       renderer.domElement.removeEventListener('pointermove', move);
       renderer.domElement.removeEventListener('pointerup', up);
