@@ -8,7 +8,7 @@ import { SFX_CATALOG } from '../lib/music';
 
 type Props = { game: Game; player: Player; onSignOut?: () => void; music?: { on: boolean; toggle: () => void; musicVolume?: number; sfxVolume?: number; onMusicVolume?: (value: number) => void; onSfxVolume?: (value: number) => void } };
 
-const ITEM = 'flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-ink hover:bg-white/10';
+const ITEM = 'fantasy-menu-item flex min-h-[40px] w-full items-center gap-2 px-3 text-left text-sm font-semibold text-ink hover:bg-white/10';
 
 /**
  * One compact row on every screen size: brand, level and XP, then a profile button.
@@ -67,14 +67,14 @@ export default function Header({ game, player, onSignOut, music }: Props) {
               aria-expanded={open}
               aria-haspopup="menu"
               onClick={() => setOpen(!open)}
-              className="flex min-h-[40px] items-center gap-2 rounded-full border border-gold/55 bg-white/5 py-1 pl-1 pr-3 text-sm font-semibold text-white hover:border-gold"
+              className="fantasy-profile-trigger flex min-h-[40px] items-center gap-2 border border-gold/55 bg-white/5 py-1 pl-1 pr-3 text-sm font-semibold text-white hover:border-gold"
             >
               <Avatar value={player.avatar} size={30} />
               <span className="hidden max-w-[8rem] truncate sm:inline">{player.name}</span>
               <span aria-hidden="true" className="text-xs">▾</span>
             </button>
             {open && (
-              <div role="menu" aria-label="Player menu" className="absolute right-0 top-full z-40 mt-2 w-60 rounded-xl border border-gold/55 bg-panel p-2 shadow-xl">
+              <div role="menu" aria-label="Player menu" className="fantasy-dropdown absolute right-0 top-full z-40 mt-2 w-60 border border-gold/55 bg-panel p-2 shadow-xl">
                 <div className="px-3 py-2">
                   <b className="block">{player.name}</b>
                   <span className="text-xs text-mute">LV {l.n} · {l.title}</span>
