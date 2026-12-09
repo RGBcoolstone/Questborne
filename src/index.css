@@ -1158,3 +1158,9 @@ button, [role="button"] { -webkit-tap-highlight-color:transparent; }
 @media(prefers-reduced-motion:reduce) {
   .qb-course-builder .input {transition:none}
 }
+
+.qb-stepper {position:relative;padding:.65rem .8rem;border:1px solid rgba(224,184,74,.18);background:linear-gradient(90deg,rgba(35,29,62,.65),rgba(7,13,29,.7));}
+.qb-stepper li>span:first-child {width:30px;height:30px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.qb-stepper li[aria-current="step"]>span:first-child {background:linear-gradient(145deg,#66518f,#272044);box-shadow:0 0 0 3px rgba(224,184,74,.12),0 0 14px rgba(116,87,245,.22)}
+.qb-stepper li[aria-current="step"]>span:nth-child(2) {color:#f4d997}
+@media(max-width:520px){.qb-stepper{padding:.55rem}.qb-stepper li{gap:.35rem}.qb-stepper li>span:nth-child(2){font-size:10px}}
