@@ -1,6 +1,13 @@
 import { auth } from './firebase';
 
-export type AdminOverview = { totalStudents: number };
+export type AdminOverview = {
+  totalStudents: number;
+  activeStudentsLast7Days: number;
+  coursesCreatedInLatest100: number;
+  examsInLatest100: number;
+  listLimit: number;
+  students: { id: string; name: string; email: string; xp: number; streak: number; courseCount: number; examCount: number; lastActive: string | null }[];
+};
 
 export async function checkAdminAccess(): Promise<boolean> {
   const user = auth.currentUser;
