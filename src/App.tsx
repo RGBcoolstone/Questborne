@@ -602,14 +602,14 @@ export default function App() {
                   </div>
                 </nav>
                 <div className="min-w-0">
-                {shown === 'setup' && <><FirstQuest prog={prog} /><div data-tour="course-builder"><Setup onCourse={onCourse} /></div></>}
+                {shown === 'setup' && <><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} onNavigate={openTab} />}
                 {shown === 'adventure' && <><div className="pt-5"><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Explore the world</p><h2 className="mt-1 text-3xl sm:text-4xl">Adventure Map</h2><p className="mt-2 text-sm text-mute">Your learning journey, regions, campaign progress and daily missions.</p></div><div data-tour="adventure-map"><AdventureMap game={game} course={course} prog={prog} onNavigate={openTab} /></div></>}
-                {shown === 'quests' && <div data-tour="quest-board"><Quests game={game} player={player} onPhoto={changePhoto} onAvatar={(avatar) => { const next = { ...player, avatar }; setPlayer(next); save('qb_player', next); toast('3D avatar saved to your profile'); }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} /></div>}
+                {shown === 'quests' && <Quests game={game} player={player} onPhoto={changePhoto} onAvatar={(avatar) => { const next = { ...player, avatar }; setPlayer(next); save('qb_player', next); toast('3D avatar saved to your profile'); }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); toast('Player name updated'); }} />}
                 {shown === 'training' && <TrainingGrounds course={course} game={game} onReward={claimTrainingReward} />}
                 {shown === 'armory' && <Armory game={game} onBuy={buyCosmetic} onEquip={equipCosmetic} />}
                 {shown === 'classes' && <ClassHall game={game} onChoose={chooseClass} onUnlock={unlockSkill} />}
-                {shown === 'tutor' && <div data-tour="study-tutor"><Tutor course={course} notes={ctx.text} lang={ctx.lang} /></div>}
+                {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
                 {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
                 {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onUpdate={updateSavedCourse} onDuplicate={duplicateSavedCourse} onImport={importSavedCourse} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
