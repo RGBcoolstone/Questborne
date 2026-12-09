@@ -191,31 +191,78 @@ export function setSfxVolume(value: number) {
   sfxVolume = Math.max(0, Math.min(1, value));
 }
 
-/** Short, original UI tones synthesized locally; no external sound files or licences required. */
-export function playSfx(kind: 'click' | 'success' | 'error' | 'unlock' | 'whoosh' | 'equip' = 'click') {
+/** Original UI and RPG cues synthesized locally with Web Audio; no third-party files or licences required. */
+export const SFX_CATALOG = [
+  { id: 'click', name: 'Button Press', group: 'Interface', description: 'A soft crystal tap.' },
+  { id: 'hover', name: 'Focus', group: 'Interface', description: 'A tiny airy focus tone.' },
+  { id: 'navigation', name: 'Navigation', group: 'Interface', description: 'A short transition shimmer.' },
+  { id: 'menuOpen', name: 'Menu Open', group: 'Interface', description: 'A rising magical chime.' },
+  { id: 'menuClose', name: 'Menu Close', group: 'Interface', description: 'A descending shimmer.' },
+  { id: 'success', name: 'Success', group: 'Learning', description: 'A warm two-note confirmation.' },
+  { id: 'correct', name: 'Correct Answer', group: 'Learning', description: 'A bright crystal ping.' },
+  { id: 'wrong', name: 'Wrong Answer', group: 'Learning', description: 'A muted low response.' },
+  { id: 'lesson', name: 'Lesson Complete', group: 'Learning', description: 'A gentle academic flourish.' },
+  { id: 'quest', name: 'Quest Complete', group: 'Progression', description: 'A celebratory ascending fanfare.' },
+  { id: 'unlock', name: 'Level / Unlock', group: 'Progression', description: 'A bright multi-note magical burst.' },
+  { id: 'coin', name: 'Coin Reward', group: 'Progression', description: 'A quick metallic coin-like chime.' },
+  { id: 'equip', name: 'Equip Relic', group: 'Progression', description: 'A three-note equipment shimmer.' },
+  { id: 'error', name: 'Insufficient / Error', group: 'Interface', description: 'A restrained low double tone.' },
+  { id: 'whoosh', name: 'Page Transition', group: 'Interface', description: 'A short descending air sweep.' },
+  { id: 'boss', name: 'Boss Encounter', group: 'Combat', description: 'A deep dramatic impact.' },
+  { id: 'victory', name: 'Boss Victory', group: 'Combat', description: 'A triumphant rising sting.' },
+  { id: 'defeat', name: 'Boss Defeat', group: 'Combat', description: 'A brief descending dramatic sting.' },
+  { id: 'gate', name: 'Academy Gate', group: 'World', description: 'A low resonant ancient-gate rumble.' },
+  { id: 'notification', name: 'Notification', group: 'World', description: 'A subtle distant bell.' },
+] as const;
+
+export type AudioCueId = typeof SFX_CATALOG[number]['id'];
+
+const CUES: Record<AudioCueId, { notes: number[]; wave: OscillatorType; gap: number; duration: number; peak: number; sweep?: number }> = {
+  click: { notes: [620], wave: 'sine', gap: .04, duration: .12, peak: .035 },
+  hover: { notes: [880], wave: 'sine', gap: .03, duration: .08, peak: .018 },
+  navigation: { notes: [540, 760], wave: 'sine', gap: .045, duration: .17, peak: .035 },
+  menuOpen: { notes: [440, 660, 880], wave: 'sine', gap: .055, duration: .22, peak: .045 },
+  menuClose: { notes: [880, 660, 440], wave: 'sine', gap: .045, duration: .18, peak: .035 },
+  success: { notes: [660, 880], wave: 'sine', gap: .045, duration: .18, peak: .065 },
+  correct: { notes: [784, 1175], wave: 'sine', gap: .035, duration: .15, peak: .05 },
+  wrong: { notes: [220, 165], wave: 'triangle', gap: .055, duration: .2, peak: .045 },
+  lesson: { notes: [523, 659, 784], wave: 'sine', gap: .07, duration: .25, peak: .05 },
+  quest: { notes: [523, 659, 784, 1047], wave: 'triangle', gap: .075, duration: .34, peak: .06 },
+  unlock: { notes: [523, 659, 784, 1047], wave: 'sine', gap: .085, duration: .34, peak: .065 },
+  coin: { notes: [990, 1320], wave: 'sine', gap: .035, duration: .14, peak: .045 },
+  equip: { notes: [440, 660, 880], wave: 'triangle', gap: .045, duration: .2, peak: .05 },
+  error: { notes: [190, 145], wave: 'triangle', gap: .045, duration: .18, peak: .055 },
+  whoosh: { notes: [420], wave: 'sine', gap: .03, duration: .2, peak: .04, sweep: 110 },
+  boss: { notes: [110, 82], wave: 'sawtooth', gap: .025, duration: .32, peak: .045 },
+  victory: { notes: [392, 523, 659, 784], wave: 'triangle', gap: .07, duration: .3, peak: .055 },
+  defeat: { notes: [392, 294, 196], wave: 'triangle', gap: .09, duration: .3, peak: .045 },
+  gate: { notes: [82, 110], wave: 'sawtooth', gap: .08, duration: .5, peak: .035 },
+  notification: { notes: [880, 1175], wave: 'sine', gap: .06, duration: .22, peak: .025 },
+};
+
+/** Plays a named catalogue cue. Audio is an enhancement and never blocks learning. */
+export function playSfx(kind: AudioCueId = 'click') {
   if (typeof window === 'undefined' || sfxVolume <= 0 || !musicSupported()) return;
   try {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     sfxContext ??= new AC();
     const ctx = sfxContext;
     if (ctx.state === 'suspended') void ctx.resume();
+    const cue = CUES[kind];
     const now = ctx.currentTime;
-    const tones: Record<typeof kind, number[]> = {
-      click: [620], success: [660, 880], error: [190, 145], unlock: [523, 659, 784, 1047], whoosh: [420, 240], equip: [440, 660, 880],
-    };
-    const notes = tones[kind];
-    notes.forEach((hz, index) => {
-      const start = now + index * (kind === 'unlock' ? .085 : .045);
+    cue.notes.forEach((hz, index) => {
+      const start = now + index * cue.gap;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = kind === 'error' ? 'triangle' : kind === 'whoosh' ? 'sine' : 'sine';
+      osc.type = cue.wave;
       osc.frequency.setValueAtTime(hz, start);
-      if (kind === 'whoosh') osc.frequency.exponentialRampToValueAtTime(110, start + .16);
+      if (cue.sweep) osc.frequency.exponentialRampToValueAtTime(cue.sweep, start + cue.duration * .8);
       gain.gain.setValueAtTime(.0001, start);
-      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, sfxVolume * (kind === 'click' ? .035 : .065)), start + .012);
-      gain.gain.exponentialRampToValueAtTime(.0001, start + (kind === 'unlock' ? .34 : .18));
+      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, sfxVolume * cue.peak), start + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + cue.duration);
       osc.connect(gain).connect(ctx.destination);
-      osc.start(start); osc.stop(start + (kind === 'unlock' ? .36 : .2));
+      osc.start(start);
+      osc.stop(start + cue.duration + .02);
     });
   } catch { /* Audio is an enhancement; never interrupt the learning flow. */ }
 }
