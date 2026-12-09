@@ -107,7 +107,7 @@ export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1, th
     o.frequency.value = mtof(midi);
     const g = ctx.createGain();
     env(g, t, 0.11, 0.6, dur - 0.6, 1.8);
-    o.connect(g).connect(out);
+    o.connect(g).connect(bus);
     o.start(t);
     o.stop(t + dur + 2.2);
   }
