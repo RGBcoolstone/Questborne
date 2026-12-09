@@ -137,19 +137,22 @@ function RiggedAvatarStage({ file, aura, onPortrait }: { file: File | null; aura
         const gltf = await loader.parseAsync(data, '');
         if (disposed) return;
         vrm = gltf.userData.vrm ?? null;
-        model = vrm?.scene ?? gltf.scene;
+        const loadedModel: THREE.Object3D | null = vrm?.scene ?? gltf.scene ?? null;
+        if (!loadedModel) throw new Error('No character scene was found in this file.');
+        model = loadedModel;
         if (vrm) VRMUtils.rotateVRM0(vrm);
-        const bounds = new THREE.Box3().setFromObject(model);
+        const bounds = new THREE.Box3().setFromObject(loadedModel);
+        if (bounds.isEmpty()) throw new Error('No visible character geometry was found.');
         const size = bounds.getSize(new THREE.Vector3());
         const center = bounds.getCenter(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
         const scale = 2.55 / maxDim;
-        model.scale.setScalar(scale);
-        model.position.set(-center.x * scale, -bounds.min.y * scale + .08, -center.z * scale);
-        model.traverse(object => { object.frustumCulled = false; });
-        stage.add(model);
+        loadedModel.scale.setScalar(scale);
+        loadedModel.position.set(-center.x * scale, -bounds.min.y * scale + .08, -center.z * scale);
+        loadedModel.traverse(object => { object.frustumCulled = false; });
+        stage.add(loadedModel);
         if (gltf.animations?.length) {
-          mixer = new THREE.AnimationMixer(model);
+          mixer = new THREE.AnimationMixer(loadedModel);
           const idle = gltf.animations.find(clip => /idle|stand|breath/i.test(clip.name)) ?? gltf.animations[0];
           mixer.clipAction(idle).play();
         }
@@ -224,10 +227,10 @@ export default function AvatarForge({ value, onSave }: { value: string; onSave: 
       const loader = new GLTFLoader();
       loader.register(parser => new VRMLoaderPlugin(parser));
       const gltf = await loader.parseAsync(await picked.arrayBuffer(), '');
-      const model = gltf.userData.vrm?.scene ?? gltf.scene;
-      if (!model || !new THREE.Box3().setFromObject(model).isEmpty()) {
-        if (!model) throw new Error('No character mesh was found.');
-      }
+      const model: THREE.Object3D | null = gltf.userData.vrm?.scene ?? gltf.scene ?? null;
+      if (!model) throw new Error('No character scene was found in this file.');
+      const bounds = new THREE.Box3().setFromObject(model);
+      if (bounds.isEmpty()) throw new Error('No visible character geometry was found.');
       setFile(picked);
       setModelName(picked.name.replace(/\.(vrm|glb)$/i, ''));
       setPortrait('');
