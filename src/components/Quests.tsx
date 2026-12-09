@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { BADGES, QUESTS, WEEKLY_QUESTS, level, questsFor, weeklyFor } from '../lib/game';
 import type { Game, Player } from '../types';
 import Avatar from './Avatar';
-import AvatarForge from './AvatarForge';
+const AvatarForge = lazy(() => import('./AvatarForge'));
 
 export default function Quests({ game, player, onPhoto, onName, onAvatar }: { game: Game; player: Player; onPhoto: (f: File) => void; onName:(name:string)=>void; onAvatar:(avatar:string)=>void }) {
   const q = questsFor(game);
@@ -77,7 +77,9 @@ export default function Quests({ game, player, onPhoto, onName, onAvatar }: { ga
           return <span key={id} className={`mr-2 mt-1 inline-block rounded-xl px-3.5 py-1.5 text-sm font-bold ${has ? 'bg-gradient-to-br from-gold to-amber-200 text-deep' : 'bg-line text-mute'}`}>{has ? '🏅 ' : '🔒 '}{name}</span>;
         })}
       </div>
-      <AvatarForge value={player.avatar} onSave={onAvatar} />
+      <Suspense fallback={<div className="card text-sm text-mute" role="status">Preparing the 3D character atelier…</div>}>
+        <AvatarForge value={player.avatar} onSave={onAvatar} />
+      </Suspense>
     </div>
   );
 }
