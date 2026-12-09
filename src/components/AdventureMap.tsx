@@ -53,8 +53,8 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               <rect width="1000" height="600" fill="url(#atlas-sea)"/>
               <path d="M0 0H1000V600H0Z" fill="#456c6c" opacity=".25"/>
               <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-paper)" stroke="#806b48" strokeWidth="7"/>
-              <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-fibres)"/>
-              <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-contours)" opacity=".7"/>
+              <path className="atlas-paper-texture" d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-fibres)"/>
+              <path className="atlas-paper-contours" d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-contours)" opacity=".7"/>
               <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="none" stroke="#f0dfb5" strokeWidth="2" strokeDasharray="4 8"/>
               <path className="atlas-water" d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#6e9994" strokeWidth="34" opacity=".82"/>
               <path d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#b8d0bd" strokeWidth="2" strokeDasharray="8 10" opacity=".8"/>
