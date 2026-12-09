@@ -886,3 +886,68 @@ button:disabled { filter: saturate(.55); }
   .fantasy-panel {padding:1.05rem!important}
   .fantasy-quest-row {padding:.85rem!important}
 }
+
+
+/* Lesson chapters — illuminated spellbook pages framed in arcane leather and gold. */
+.fantasy-lesson-book {
+  position:relative;
+  overflow:hidden;
+  padding:clamp(1.15rem,3vw,2rem)!important;
+  border:1px solid rgba(225,194,133,.72)!important;
+  border-radius:4px!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(132,104,213,.15),transparent 42%),
+    linear-gradient(145deg,rgba(35,31,65,.99),rgba(16,19,40,.99) 58%,rgba(28,24,44,.99))!important;
+  box-shadow:inset 0 0 0 4px rgba(8,11,29,.78),inset 0 0 0 5px rgba(224,184,74,.22),inset 0 18px 34px rgba(0,0,0,.16),0 16px 32px rgba(0,0,0,.28)!important;
+}
+.fantasy-lesson-book::before {
+  content:"";position:absolute;inset:9px;pointer-events:none;
+  border:1px solid rgba(226,195,135,.2);
+  clip-path:polygon(0 0,22px 0,22px 1px,1px 1px,1px 22px,0 22px,0 calc(100% - 22px),1px calc(100% - 22px),1px calc(100% - 1px),22px calc(100% - 1px),22px 100%,calc(100% - 22px) 100%,calc(100% - 22px) calc(100% - 1px),calc(100% - 1px) calc(100% - 1px),calc(100% - 1px) calc(100% - 22px),100% calc(100% - 22px),100% 22px,calc(100% - 1px) 22px,calc(100% - 1px) 1px,calc(100% - 22px) 1px,calc(100% - 22px) 0);
+}
+.fantasy-lesson-kicker {
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:0 0 13px;color:#e6c987;font-size:.62rem;font-weight:900;
+  letter-spacing:.24em;text-align:center;text-shadow:0 0 12px rgba(224,184,74,.28);
+}
+.fantasy-lesson-kicker span {color:#bba4ff;font-size:.9rem}
+.fantasy-lesson-title {
+  position:relative;margin:0 auto 1.25rem;max-width:30ch;
+  color:#fff0cb;text-align:center;font-family:Georgia,serif;
+  font-size:clamp(1.8rem,4vw,2.65rem);line-height:1.12;
+  letter-spacing:-.025em;text-shadow:0 2px 0 #171127,0 0 22px rgba(170,143,255,.2);
+}
+.fantasy-lesson-title::after {
+  content:"";display:block;width:min(150px,42%);height:1px;margin:14px auto 0;
+  background:linear-gradient(90deg,transparent,#e4c27e,#b5a0f5,transparent);
+  box-shadow:0 0 10px rgba(224,184,74,.25);
+}
+.fantasy-lesson-reading {
+  position:relative;margin:1rem 0;padding:clamp(1rem,2.5vw,1.5rem);
+  border-left:2px solid rgba(224,184,74,.72);
+  background:linear-gradient(90deg,rgba(224,184,74,.055),rgba(13,16,35,.24) 72%);
+  color:#eee9dc;
+  box-shadow:inset 10px 0 18px -18px rgba(255,220,145,.8);
+}
+.fantasy-lesson-reading p::first-letter {
+  float:left;padding:.08em .12em 0 0;color:#f1d28d;
+  font-family:Georgia,serif;font-size:2.5em;line-height:.82;
+}
+.fantasy-lesson-example,.fantasy-lesson-analogy {
+  position:relative;padding:1rem 1.1rem;
+  border:1px solid rgba(224,184,74,.38);border-radius:3px;
+  background:linear-gradient(145deg,rgba(45,37,74,.78),rgba(13,17,36,.92));
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 14px rgba(0,0,0,.16);
+}
+.fantasy-lesson-example b,.fantasy-lesson-analogy b {
+  display:block;margin-bottom:.25rem;color:#f0d18a;font-family:Georgia,serif;
+  letter-spacing:.025em;
+}
+.fantasy-lesson-analogy {border-color:rgba(139,177,218,.38);background:linear-gradient(145deg,rgba(32,47,74,.65),rgba(13,17,36,.92))}
+.fantasy-lesson-analogy b {color:#b9d9f5}
+.fantasy-lesson-book .fantasy-lesson-reading,.fantasy-lesson-book .fantasy-lesson-example,.fantasy-lesson-book .fantasy-lesson-analogy {z-index:1}
+@media(max-width:480px) {
+  .fantasy-lesson-book {padding:1.05rem!important}
+  .fantasy-lesson-reading {padding:.9rem}
+  .fantasy-lesson-reading p {font-size:.96rem;line-height:1.75}
+}
