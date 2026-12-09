@@ -127,6 +127,7 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
   );
   return (
     <div className="landing-page mx-auto max-w-5xl px-5 pb-24 sm:pb-16">
+      <div className="landing-background-scene" aria-hidden="true" />
       <nav className="landing-nav flex items-center justify-between gap-3 py-4" aria-label="Main">
         <a href="#top" className="flex min-w-0 items-center gap-2.5 font-display text-xl font-extrabold sm:text-2xl">
           <Logo />
