@@ -61,7 +61,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
     <>
       <PageHead title="Start a quest" sub="Turn your own notes into a course, a quiz and a boss exam." />
       <Stepper steps={STEPS} current={step} />
-      <div data-tour="course-builder" className="card">
+      <div data-tour="course-builder" className="card fantasy-panel">
         {step === 0 && (
           <>
             <GuideTip>Paste your notes, or upload a PDF, Word document, PowerPoint or text file. The AI uses the material you provide.</GuideTip>
@@ -82,7 +82,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
         {step === 2 && (
           <>
             <GuideTip>Ready. Gemini will turn your notes into a guided learning path. You will learn each concept, work through examples, practise, then test your understanding.</GuideTip>
-            <div className="mb-3 rounded-xl border border-violet/50 bg-night/80 p-4">
+            <div className="fantasy-course-preview mb-3 border border-violet/50 bg-night/80 p-4">
               <p className="mb-3 text-xs font-bold tracking-widest text-gold">YOUR LEARNING PATH</p>
               <div className="grid gap-2 sm:grid-cols-3">
                 <div className="rounded-lg border border-line bg-white/5 p-3"><span className="text-lg">📖</span><p className="mt-1 font-bold">3 guided lessons</p><p className="text-xs text-mute">Understand the concepts step by step</p></div>
