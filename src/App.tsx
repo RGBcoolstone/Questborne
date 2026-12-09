@@ -282,17 +282,19 @@ export default function App() {
     setProg(next);
     save('qb_progress', next);
   };
-  const onAnswer = (ok: boolean) => {
+  const onAnswer = (ok: boolean, questionIndex: number) => {
     playSfx(ok ? 'success' : 'error');
-    if (!ok) {
-      combo.current = 0;
-      return addXP(2, 'Nice try');
-    }
+    if (!ok) { combo.current = 0; return; }
+    if (!course) return;
+    const claim = `${course.title}::${li}::${questionIndex}`;
+    const claims = ref.current.answerClaims ?? [];
+    if (claims.includes(claim)) { combo.current = 0; return; }
+    commit({ ...ref.current, answerClaims: [...claims, claim] });
     combo.current += 1;
-    const c = combo.current;
-    addXP(10 + Math.min(c - 1, 5) * 2, c > 1 ? `Combo x${c}` : 'Correct answer');
+    const streak = combo.current;
+    addXP(8 + Math.min(streak - 1, 4) * 2, streak > 1 ? `First-clear combo x${streak}` : 'New question mastered');
     quest('c');
-    if (c >= 5) badge('combo5');
+    if (streak >= 5) badge('combo5');
   };
 
   // ---------- courses, exams, reviews ----------
@@ -305,7 +307,11 @@ export default function App() {
     setMock(null);
     markProg({ built: true });
     setView('lesson');
-    addXP(15, 'Course built');
+    const courseClaims = ref.current.courseClaims ?? [];
+    if (!courseClaims.includes(c.title)) {
+      commit({ ...ref.current, courseClaims: [...courseClaims, c.title] });
+      addXP(30, 'First course creation');
+    }
     badge('first');
   };
   const openSaved = (s: SavedCourse) => {
@@ -420,7 +426,7 @@ export default function App() {
     const completed = prog.completedLessons ?? {};
     const courseLessons = completed[course.title] ?? [];
     if (!courseLessons.includes(li)) {
-      addXP(20, 'Lesson complete');
+      addXP(35, 'Lesson mastered');
       quest('l');
       markProg({
         lesson: true,
@@ -473,12 +479,15 @@ export default function App() {
       if (!rev.some((r) => r.topic === w && r.title === course.title)) rev.push({ topic: w, title: course.title, due: Date.now() + INTERVALS[0] * 864e5, step: 0, text: ctx.text.slice(0, 6000) });
     });
     commit({ ...ref.current, rev });
-    addXP(50 + 10 * score, mock ? 'Mock exam complete' : 'Exam complete');
     if (score === items.length) badge('perfect');
     if (score >= Math.ceil(items.length * 0.7)) {
       badge('boss');
-      quest('e');
       markProg({ boss: true });
+      if (!mock && !(ref.current.examClaims ?? []).includes(course.title)) {
+        commit({ ...ref.current, examClaims: [...(ref.current.examClaims ?? []), course.title] });
+        addXP(100 + score * 8, 'First boss victory');
+        quest('e');
+      }
     }
     setMock(null);
     setView('result');
@@ -498,7 +507,13 @@ export default function App() {
   const finishReview = (ans: (number | null)[]) => {
     if (!quick) return;
     const good = ans.filter((a, k) => a === quick.qs[k].answer).length;
-    addXP(30 + 5 * good, 'Review done');
+    const reviewItem = ref.current.rev?.[quick.i];
+    const reviewKey = `${reviewItem?.title ?? 'review'}::${reviewItem?.topic ?? quick.i}::${reviewItem?.step ?? 0}`;
+    const reviewClaims = ref.current.reviewClaims ?? [];
+    if (good >= Math.ceil(quick.qs.length / 2) && !reviewClaims.includes(reviewKey)) {
+      commit({ ...ref.current, reviewClaims: [...reviewClaims, reviewKey] });
+      addXP(45 + 8 * good, 'Review mastered');
+    }
     const rev = [...(ref.current.rev ?? [])];
     const r = { ...rev[quick.i] };
     if (good >= Math.ceil(quick.qs.length / 2)) {
@@ -611,7 +626,7 @@ export default function App() {
                 {shown === 'armory' && <Armory game={game} onBuy={buyCosmetic} onEquip={equipCosmetic} />}
                 {shown === 'classes' && <ClassHall game={game} onChoose={chooseClass} onUnlock={unlockSkill} />}
                 {shown === 'tutor' && <Tutor course={course} notes={ctx.text} lang={ctx.lang} />}
-                {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { addXP(25 + s * 3, 'Explained it back'); }} />}
+                {shown === 'explain' && course && <Explain course={course} lang={ctx.lang} onScored={(s) => { const claims = ref.current.explainClaims ?? []; if (course && !claims.includes(course.title)) { commit({ ...ref.current, explainClaims: [...claims, course.title] }); addXP(35 + s * 5, 'First explanation mastery'); } else toast('You have already claimed explanation XP for this course. Keep practising!'); }} />}
                 {shown === 'review' && <Review items={game.rev ?? []} onStart={startReview} />}
                 {shown === 'saved' && <Saved items={savedList} onOpen={openSaved} onUpdate={updateSavedCourse} onDuplicate={duplicateSavedCourse} onImport={importSavedCourse} onDelete={(id) => { const l = savedList.filter((s) => s.id !== id); setSavedList(l); save('qb_saved', l); }} />}
                 {shown === 'squad' && <Squad game={game} player={player} userId={userId!} course={course} onNudge={(n) => toast(`Nudge sent to ${n}`)} />}
