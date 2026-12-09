@@ -3,7 +3,7 @@ import type { Lesson as L } from '../types';
 import GuideTip from './GuideTip';
 import Quiz from './Quiz';
 
-type Props = { lesson: L; index: number; total: number; title: string; onAnswer: (ok: boolean) => void; onNext: () => void; onSave: () => void };
+type Props = { lesson: L; index: number; total: number; title: string; onAnswer: (ok: boolean, questionIndex: number) => void; onNext: () => void; onSave: () => void };
 const STAGES = ['Learn it', 'See it', 'Prove it'];
 
 /** Each lesson is three short stages, so players meet one idea at a time. */
