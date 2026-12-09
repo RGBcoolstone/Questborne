@@ -19,3 +19,17 @@ export const careerPaths = (programme: string) => post<CareerMap>('/api/careers'
 
 export type TutorReply = { answer: string; followUp: string };
 export const askTutor = (p: { title: string; notes: string; question: string; lang: string }) => post<TutorReply>('/api/tutor', p);
+export async function extractOfficeText(file: File): Promise<{ text: string; truncated: boolean }> {
+  if (file.size > 3 * 1024 * 1024) throw new Error('Keep Word and PowerPoint files under 3 MB.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return post<{ text: string; truncated: boolean }>('/api/extract_office', {
+    filename: file.name,
+    data: btoa(binary),
+  });
+}
+
