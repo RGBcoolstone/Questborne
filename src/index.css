@@ -613,3 +613,115 @@ button:disabled { filter: saturate(.55); }
 @media (prefers-reduced-motion: reduce) {
   .btn,.btn-alt,.landing-mobile-dock button,.gandalf-action,.gandalf-tour-back,.gandalf-tour-next,.gandalf-tour-close,.gandalf-send,.gandalf-close { transition:none; }
 }
+
+/* Full fantasy button silhouettes: beveled relic plates, not ordinary rounded pills. */
+:root { --qb-relic-gold:#f4d58a; --qb-relic-shadow:#171126; }
+.btn,
+.btn-alt,
+.landing-mobile-dock button,
+.gandalf-action,
+.gandalf-tour-back,
+.gandalf-tour-next,
+.gandalf-tour-close,
+.gandalf-send,
+.gandalf-close {
+  min-height: 42px;
+  border-radius: 0;
+  clip-path: polygon(0 13px, 12px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 11px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 11px));
+  border: 0;
+  outline-offset: 4px;
+  background-clip: padding-box;
+  filter: drop-shadow(0 3px 0 rgba(10,7,25,.9)) drop-shadow(0 7px 9px rgba(0,0,0,.28));
+  text-transform: none;
+}
+.btn,
+.landing-mobile-dock .landing-dock-signup,
+.gandalf-tour-next {
+  background:
+    linear-gradient(135deg, transparent 0 10px, rgba(255,235,181,.16) 10px 11px, transparent 11px) top left/50% 50% no-repeat,
+    linear-gradient(315deg, transparent 0 10px, rgba(255,235,181,.12) 10px 11px, transparent 11px) bottom right/50% 50% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.18),transparent 28%,rgba(13,8,37,.2)),
+    linear-gradient(110deg,#9a7bfa 0%,#6344c0 42%,#35216f 100%);
+  color:#fff8e8;
+  box-shadow: inset 0 0 0 1px rgba(255,231,174,.96), inset 0 0 0 3px rgba(30,19,64,.78), inset 0 2px 0 rgba(255,255,255,.38), inset 0 -5px 0 rgba(16,10,43,.3), 0 0 18px rgba(143,111,255,.16);
+}
+.btn-alt,
+.landing-mobile-dock .landing-dock-signin,
+.gandalf-tour-back {
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.12),transparent 30%,rgba(0,0,0,.25)),
+    linear-gradient(110deg,#4b456b,#28253f 58%,#171a30);
+  color:#f8e9c4;
+  box-shadow: inset 0 0 0 1px rgba(235,201,127,.85), inset 0 0 0 3px rgba(18,17,36,.92), inset 0 2px 0 rgba(255,255,255,.16), inset 0 -4px 0 rgba(0,0,0,.35);
+}
+.btn::before,
+.btn-alt::before,
+.landing-mobile-dock button::before,
+.gandalf-action::before,
+.gandalf-tour-back::before,
+.gandalf-tour-next::before,
+.gandalf-tour-close::before,
+.gandalf-send::before,
+.gandalf-close::before {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset:4px;
+  clip-path:polygon(0 9px,9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 8px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 8px));
+  border:1px solid rgba(255,226,164,.38);
+  background:linear-gradient(115deg,rgba(255,255,255,.08),transparent 38%,rgba(255,255,255,.025));
+  z-index:0;
+}
+.btn::after,
+.btn-alt::after,
+.landing-mobile-dock button::after,
+.gandalf-action::after,
+.gandalf-tour-back::after,
+.gandalf-tour-next::after,
+.gandalf-tour-close::after,
+.gandalf-send::after,
+.gandalf-close::after {
+  content:"✦";
+  position:absolute;
+  right:9px;
+  top:3px;
+  pointer-events:none;
+  z-index:0;
+  color:rgba(255,229,168,.82);
+  font-size:9px;
+  line-height:1;
+  text-shadow:0 0 7px rgba(255,214,126,.7);
+}
+.btn > *, .btn-alt > *, .landing-mobile-dock button > *,
+.gandalf-action > *, .gandalf-tour-back > *, .gandalf-tour-next > *,
+.gandalf-tour-close > *, .gandalf-send > *, .gandalf-close > * {
+  position:relative;
+  z-index:1;
+}
+.btn:hover:not(:disabled),
+.btn-alt:hover:not(:disabled),
+.landing-mobile-dock button:hover:not(:disabled),
+.gandalf-action:hover:not(:disabled),
+.gandalf-tour-back:hover:not(:disabled),
+.gandalf-tour-next:hover:not(:disabled),
+.gandalf-tour-close:hover:not(:disabled),
+.gandalf-send:hover:not(:disabled),
+.gandalf-close:hover:not(:disabled) {
+  transform:translateY(-2px);
+  filter:brightness(1.15) drop-shadow(0 4px 0 rgba(10,7,25,.9)) drop-shadow(0 10px 16px rgba(116,87,218,.38));
+}
+.btn:active:not(:disabled), .btn-alt:active:not(:disabled),
+.landing-mobile-dock button:active:not(:disabled),
+.gandalf-action:active:not(:disabled), .gandalf-tour-back:active:not(:disabled),
+.gandalf-tour-next:active:not(:disabled) {
+  transform:translateY(1px);
+  filter:brightness(.94) drop-shadow(0 1px 0 rgba(10,7,25,.9));
+}
+@media(max-width:480px) {
+  .btn,.btn-alt,.landing-mobile-dock button,.gandalf-action,.gandalf-tour-back,.gandalf-tour-next,.gandalf-tour-close,.gandalf-send,.gandalf-close {
+    clip-path:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 9px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 9px));
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .btn,.btn-alt,.landing-mobile-dock button,.gandalf-action,.gandalf-tour-back,.gandalf-tour-next,.gandalf-tour-close,.gandalf-send,.gandalf-close { transition:none; }
+}
