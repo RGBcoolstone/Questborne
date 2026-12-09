@@ -60,6 +60,10 @@ export default function ArcaneShader() {
     const layer = layerRef.current;
     const canvas = canvasRef.current;
     if (!layer || !canvas) return;
+    if (document.documentElement.dataset.performance === 'lite') {
+      layer.dataset.webgl = 'skipped-low-power';
+      return;
+    }
 
     const gl = canvas.getContext('webgl', {
       alpha: true,
