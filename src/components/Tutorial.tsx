@@ -45,11 +45,7 @@ export default function Tutorial({ onClose, onNavigate }: { onClose: () => void;
 
     const measure = () => {
       element = document.querySelector<HTMLElement>(step.selector);
-      if (!element) {
-        setRect(null);
-        setMissing(true);
-        return;
-      }
+      if (!element) return;
       const r = element.getBoundingClientRect();
       setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
       setMissing(false);
@@ -58,7 +54,7 @@ export default function Tutorial({ onClose, onNavigate }: { onClose: () => void;
     const locate = () => {
       if (cancelled) return;
       element = document.querySelector<HTMLElement>(step.selector);
-      if (!element && attempts++ < 24) {
+      if (!element && attempts++ < 90) {
         frame = window.requestAnimationFrame(locate);
         return;
       }
