@@ -1164,3 +1164,38 @@ button, [role="button"] { -webkit-tap-highlight-color:transparent; }
 .qb-stepper li[aria-current="step"]>span:first-child {background:linear-gradient(145deg,#66518f,#272044);box-shadow:0 0 0 3px rgba(224,184,74,.12),0 0 14px rgba(116,87,245,.22)}
 .qb-stepper li[aria-current="step"]>span:nth-child(2) {color:#f4d997}
 @media(max-width:520px){.qb-stepper{padding:.55rem}.qb-stepper li{gap:.35rem}.qb-stepper li>span:nth-child(2){font-size:10px}}
+
+/* Adaptive low-power profile: keep layout and readability, trim decorative GPU work. */
+html[data-performance="lite"] {scroll-behavior:auto}
+html[data-performance="lite"] body {
+  background-attachment:scroll!important;
+  background-image:none!important;
+}
+html[data-performance="lite"] body::before,
+html[data-performance="lite"] body::after {display:none!important;animation:none!important}
+html[data-performance="lite"] .card,
+html[data-performance="lite"] .fantasy-panel,
+html[data-performance="lite"] .fantasy-dropdown,
+html[data-performance="lite"] .qb-dashboard-panel,
+html[data-performance="lite"] .atlas-shell {
+  box-shadow:0 5px 14px rgba(0,0,0,.18)!important;
+}
+html[data-performance="lite"] [class*="backdrop-blur"],
+html[data-performance="lite"] [style*="backdrop-filter"] {backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-performance="lite"] [class*="animate-"],
+html[data-performance="lite"] .landing-reveal,
+html[data-performance="lite"] .firefly,
+html[data-performance="lite"] .landing-arcane-layer {
+  animation:none!important;filter:none!important;
+}
+html[data-performance="lite"] .landing-arcane-layer {display:none!important}
+html[data-performance="lite"] .qb-dashboard-hero .bg-gradient-to-r,
+html[data-performance="lite"] .qb-dashboard-panel .bg-gradient-to-r,
+html[data-performance="lite"] .qb-dashboard-panel .bg-gradient-to-t {filter:none!important}
+html[data-performance="lite"] .atlas-landmark-stone,
+html[data-performance="lite"] .atlas-selected-panel,
+html[data-performance="lite"] .atlas-campaign-panel {box-shadow:none!important}
+html[data-performance="lite"] * {scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce) {
+  .landing-arcane-layer {display:none!important}
+}
