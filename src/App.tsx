@@ -32,7 +32,7 @@ import { mockExam, reviewQuiz } from './lib/api';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
 import { readPlayerData, writePlayerData } from './lib/cloud';
 import { diceUrl, randomSeeds } from './lib/avatars';
-import { BADGES, QUESTS, applyXP, level, tickQuest, type QKey } from './lib/game';
+import { BADGES, QUESTS, WEEKLY_QUESTS, applyXP, level, tickQuest, tickWeekly, type QKey } from './lib/game';
 import { resizeToAvatar } from './lib/image';
 import { playSfx, setMusicVolume, setSfxVolume, startMusic, stopMusic, type AudioCueId } from './lib/music';
 import { load, save } from './lib/storage';
@@ -256,10 +256,19 @@ export default function App() {
     toast(`Badge unlocked: ${BADGES[id]}`);
   };
   const quest = (k: QKey) => {
-    const t = tickQuest(ref.current, k);
-    commit(t.game);
-    t.finished.forEach((x) => addXP(x.xp, `Quest: ${x.title}`));
-    if (t.game.q && t.game.q.done.length === QUESTS.length) badge('quests');
+    const daily = tickQuest(ref.current, k);
+    commit(daily.game);
+    daily.finished.forEach((item) => addXP(item.xp, `Daily quest: ${item.title}`));
+    if (daily.game.q && daily.game.q.done.length === QUESTS.length) badge('quests');
+
+    const weekly = tickWeekly(ref.current, k);
+    commit(weekly.game);
+    weekly.finished.forEach((item) => addXP(item.xp, `Weekly quest: ${item.title}`));
+    if (weekly.bonus) {
+      commit({ ...ref.current, coins: (ref.current.coins ?? 0) + 100 });
+      addXP(80, 'Weekly Quest Master bonus');
+      toast('+100 Academy coins · Weekly Quest Master bonus');
+    }
   };
   const markProg = (p: Partial<Progress>) => {
     const next = { ...prog, ...p };
