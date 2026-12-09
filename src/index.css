@@ -1015,3 +1015,66 @@ button, [role="button"] { -webkit-tap-highlight-color:transparent; }
 @media(max-width:767px) {
   :where(button,a,[role="button"]) { scroll-margin-bottom:6rem; }
 }
+
+
+/* Dashboard: unify the command centre, stats, history and mastery panels. */
+.qb-dashboard {display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.qb-dashboard .qb-dashboard-hero {
+  border-color:rgba(239,207,139,.78)!important;
+  background:radial-gradient(ellipse at 8% 0%,rgba(139,111,235,.2),transparent 48%),linear-gradient(145deg,#292344,#11162f 72%,#1b1a30)!important;
+}
+.qb-dashboard-hero h3 {color:#fff0cf;font-family:Georgia,serif}
+.qb-dashboard-hero>div:first-child {position:relative;z-index:1}
+.qb-dashboard-hero .bg-line {border:1px solid rgba(230,199,137,.2);background:rgba(4,8,24,.8)}
+.qb-dashboard-hero .bg-gradient-to-r {filter:drop-shadow(0 0 5px rgba(181,151,255,.48))}
+.qb-dashboard-stats {align-items:stretch}
+.qb-dashboard-stat {
+  min-width:0;border-radius:4px!important;border-color:rgba(224,184,74,.35)!important;
+  background:linear-gradient(145deg,rgba(38,34,69,.96),rgba(13,17,39,.98))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.035),inset 0 1px rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.18)!important;
+}
+.qb-dashboard-stat>p:nth-child(2) {color:#f0d18a}
+.qb-dashboard-panel {
+  border-radius:5px!important;border-color:rgba(224,184,74,.4)!important;
+  background:linear-gradient(150deg,rgba(29,28,57,.97),rgba(12,17,39,.98))!important;
+}
+.qb-dashboard-panel h3 {color:#fff0cf;font-family:Georgia,serif}
+.qb-dashboard-panel .bg-night {border:1px solid rgba(224,184,74,.13);background:rgba(5,9,25,.48)}
+.qb-dashboard-panel .bg-line {background:rgba(5,9,25,.78)}
+.qb-dashboard-panel .bg-gradient-to-r,.qb-dashboard-panel .bg-gradient-to-t {filter:drop-shadow(0 0 4px rgba(166,135,255,.35))}
+.qb-dashboard-panel .border-l-4 {border-left-color:#d8b66d}
+.qb-dashboard-panel [class*="rounded-full"][class*="border-gold"] {background:linear-gradient(145deg,rgba(116,87,245,.18),rgba(224,184,74,.08))}
+@media(max-width:480px) {
+  .qb-dashboard {gap:0}
+  .qb-dashboard-hero {padding:1rem!important}
+  .qb-dashboard-stat {padding:.85rem!important}
+  .qb-dashboard-stat>p:nth-child(2) {font-size:1.65rem}
+}
+
+/* Atlas panels and landmarks share the Academy's engraved metal language. */
+.atlas-shell {border-color:rgba(224,184,74,.56)!important;box-shadow:inset 0 0 0 3px rgba(8,11,27,.75),0 18px 38px rgba(0,0,0,.32)}
+.atlas-shell>div:first-child {background:linear-gradient(110deg,rgba(44,35,69,.98),rgba(13,18,37,.98))}
+.atlas-shell>div:first-child h3 {font-family:Georgia,serif;color:#fff0cf}
+.atlas-landmark-stone {
+  border-radius:3px!important;clip-path:polygon(0 7px,7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px));
+  box-shadow:inset 0 0 0 2px rgba(255,235,185,.12),0 5px 12px rgba(0,0,0,.42);
+}
+.atlas-landmark[aria-pressed="true"] .atlas-landmark-stone {transform:scale(1.08);filter:brightness(1.22);box-shadow:inset 0 0 0 2px rgba(255,235,185,.4),0 0 0 3px rgba(240,207,131,.32),0 0 20px rgba(224,184,74,.35)}
+.atlas-landmark>span:nth-child(2) {border-radius:2px!important;border-color:rgba(224,184,74,.35);background:linear-gradient(145deg,rgba(27,25,47,.97),rgba(8,13,28,.97))}
+.atlas-landmark:focus-visible {outline:3px solid #f3d58f;outline-offset:4px}
+.atlas-selected-panel,.atlas-campaign-panel {
+  border-radius:4px!important;border-color:rgba(224,184,74,.42)!important;
+  background:linear-gradient(145deg,rgba(34,31,60,.98),rgba(12,17,38,.98))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 10px 24px rgba(0,0,0,.2);
+}
+.atlas-selected-panel h4,.atlas-campaign-panel h4 {font-family:Georgia,serif;color:#fff0cf}
+.atlas-travel-button {min-height:44px;clip-path:polygon(0 7px,7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px))}
+.atlas-return-button {min-height:44px;border-radius:2px!important}
+.atlas-quest-panel {border-radius:5px!important}
+.atlas-quest-panel>div .rounded-xl {border-radius:3px!important;border-color:rgba(224,184,74,.25);background:linear-gradient(145deg,rgba(33,30,58,.9),rgba(10,15,34,.96))}
+@media(max-width:520px) {
+  .atlas-shell>div:first-child {padding:1rem}
+  .atlas-landmark>span:nth-child(2) {width:5.5rem}
+  .atlas-landmark>span:nth-child(2)>span:first-child {font-size:9px}
+  .atlas-selected-panel,.atlas-campaign-panel {padding:1rem}
+}
