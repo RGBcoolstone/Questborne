@@ -172,7 +172,12 @@ export function createEngine(ctx: BaseAudioContext, out: AudioNode, seed = 1, th
       nextHalfBeat += 1;
     }
   }
-  return { schedule, setVolume: (value: number, at = ctx.currentTime) => bus.gain.setTargetAtTime(value, at, 0.8) };
+  return { schedule, setVolume: (value: number, at = ctx.currentTime, duration = 2.4) => {
+    const gain = bus.gain;
+    gain.cancelScheduledValues(at);
+    gain.setValueAtTime(gain.value, at);
+    gain.linearRampToValueAtTime(Math.max(0, value), at + duration);
+  } };
 }
 
 // ---------- live playback ----------
@@ -279,13 +284,17 @@ export function startMusic(theme: ThemeId = 'academy') {
   if (live) {
     if (live.theme !== theme) {
       const now = live.ctx.currentTime;
-      live.engine.setVolume(0, now);
-      const engine = createEngine(live.ctx, live.master, (Date.now() % 1000) + 1, theme);
-      engine.setVolume(0, now);
+      // Fade the previous arrangement out while the new one fades in.
+      live.engine.setVolume(0, now, 2.8);
+      const engine = createEngine(live.ctx, live.master, (Date.now() % 100000) + 1, theme);
+      const nextStart = now + 0.12;
+      engine.setVolume(0, now, 0);
       live.engine = engine;
       live.theme = theme;
-      engine.setVolume(0.9, now + 0.05);
-      engine.schedule(live.ctx.currentTime + 1.5, live.t0);
+      live.t0 = nextStart;
+      engine.setVolume(0.9, now, 2.8);
+      // Give the new arrangement its own fresh timeline; never schedule notes from the old loop origin.
+      engine.schedule(now + 1.5, nextStart);
     }
     live.master.gain.cancelScheduledValues(live.ctx.currentTime);
     live.master.gain.setTargetAtTime(TARGET(), live.ctx.currentTime, 1.2);
