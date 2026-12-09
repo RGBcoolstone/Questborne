@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
 
-const VERTEX = \`
+const VERTEX = `
 attribute vec2 a_position;
 varying vec2 v_uv;
 void main() {
   v_uv = a_position * 0.5 + 0.5;
   gl_Position = vec4(a_position, 0.0, 1.0);
-}\`;
+}`;
 
-const FRAGMENT = \`
+const FRAGMENT = `
 precision mediump float;
 uniform float u_time;
 uniform vec2 u_resolution;
@@ -37,7 +37,7 @@ void main() {
   float energy = (ribbonA * 0.26 + ribbonB * 0.14 + core * 0.12) * edgeFade;
   float alpha = clamp(energy * 0.62, 0.0, 0.22);
   gl_FragColor = vec4(colour, alpha);
-}\`;
+}`;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
