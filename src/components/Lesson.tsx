@@ -23,14 +23,14 @@ export default function Lesson({ lesson, index, total, title, onAnswer, onNext, 
       <div className="my-2 h-1.5 overflow-hidden rounded bg-line">
         <i className="block h-full bg-gradient-to-r from-violet to-gold transition-all" style={{ width: `${((index + (stage + 1) / 3) / (total + 1)) * 100}%` }} />
       </div>
-      <ol className="my-3 flex gap-2" aria-label="Lesson stages">
+      <ol className="qb-lesson-stages my-3 flex gap-2" aria-label="Lesson stages">
         {STAGES.map((s, i) => (
           <li key={s} aria-current={i === stage ? 'step' : undefined} className={`rounded-full border px-3 py-1 text-xs font-bold ${i === stage ? 'border-gold bg-gold/15 text-white' : i < stage ? 'border-gold/50 text-gold' : 'border-line text-mute'}`}>
             {i < stage ? '✓ ' : ''}{s}
           </li>
         ))}
       </ol>
-      <div className="card fantasy-lesson-book">\n        <div className="fantasy-lesson-kicker"><span>✧</span> ACADEMY ARCHIVES <span>✧</span></div>
+      <div className="card fantasy-lesson-book qb-lesson-book">\n        <div className="fantasy-lesson-kicker"><span>✧</span> ACADEMY ARCHIVES <span>✧</span></div>
         <h2 className="fantasy-lesson-title">{lesson.title}</h2>
         {stage === 0 && (
           <>
