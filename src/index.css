@@ -507,3 +507,24 @@ body::before, body::after { content: none; display: none; }
 @media(prefers-reduced-motion:reduce) {
   .questborne-atlas .atlas-water,.questborne-atlas .atlas-travel-road { animation:none; }
 }
+
+/* GLSL arcane aurora — restrained, local to the landing hero. */
+.landing-hero { overflow: hidden; }
+.landing-arcane-layer {
+  position: absolute;
+  z-index: 0;
+  inset: -7% -4%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .82;
+  background: radial-gradient(ellipse at 54% 46%, rgba(97,76,214,.19), rgba(25,72,118,.08) 38%, transparent 72%);
+}
+.landing-arcane-canvas { display: block; width: 100%; height: 100%; }
+.landing-hero-copy { position: relative; z-index: 1; animation: hero-rise .7s ease both; }
+.landing-hero > div:last-child { position: relative; z-index: 1; }
+@media (max-width: 767px) {
+  .landing-arcane-layer { inset: -2% -3%; opacity: .58; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero-copy { animation: none !important; }
+}
