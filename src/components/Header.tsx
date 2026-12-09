@@ -4,6 +4,7 @@ import type { Game, Player } from '../types';
 import Avatar from './Avatar';
 import Logo from './Logo';
 import MusicToggle from './MusicToggle';
+import { SFX_CATALOG } from '../lib/music';
 
 type Props = { game: Game; player: Player; onSignOut?: () => void; music?: { on: boolean; toggle: () => void; musicVolume?: number; sfxVolume?: number; onMusicVolume?: (value: number) => void; onSfxVolume?: (value: number) => void } };
 
@@ -17,6 +18,7 @@ export default function Header({ game, player, onSignOut, music }: Props) {
   const l = level(game.xp);
   const signedIn = !!onSignOut;
   const [open, setOpen] = useState(false);
+  const [codexOpen, setCodexOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -95,6 +97,30 @@ export default function Header({ game, player, onSignOut, music }: Props) {
                     <label className="block text-xs font-semibold text-ink">Sound effects <span className="float-right text-mute">{music.sfxVolume ?? 80}%</span>
                       <input aria-label="Sound effects volume" className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.sfxVolume ?? 80} onChange={e=>music.onSfxVolume?.(Number(e.target.value))} />
                     </label>
+                  </div>
+                )}
+                {music && (
+                  <div className="mx-3 mb-2 overflow-hidden rounded-lg border border-violet-300/20 bg-black/20">
+                    <button type="button" className={ITEM} aria-expanded={codexOpen} onClick={() => setCodexOpen(v => !v)}>
+                      <span aria-hidden="true">✦</span> Fantasy Audio Codex <span className="ml-auto text-xs text-mute">{codexOpen ? '−' : '+'}</span>
+                    </button>
+                    {codexOpen && (
+                      <div className="max-h-64 space-y-3 overflow-y-auto px-3 pb-3">
+                        {(['Interface','Learning','Progression','Combat','World'] as const).map(group => (
+                          <section key={group}>
+                            <p className="mb-1 text-[10px] font-black uppercase tracking-[.18em] text-violet-200/70">{group}</p>
+                            <div className="space-y-1">
+                              {SFX_CATALOG.filter(cue => cue.group === group).map(cue => (
+                                <div key={cue.id} className="flex items-center justify-between gap-2 text-xs">
+                                  <span className="min-w-0"><b className="block text-ink">{cue.name}</b><span className="text-mute">{cue.description}</span></span>
+                                  <button type="button" data-sfx={cue.id} aria-label={`Preview ${cue.name}`} title="Preview sound" className="flex h-8 w-8 flex-none items-center justify-center rounded-lg border border-violet-300/25 bg-violet-400/10 text-violet-100 hover:bg-violet-400/20">▶</button>
+                                </div>
+                              ))}
+                            </div>
+                          </section>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
                 <button role="menuitem" className={ITEM} onClick={() => { setOpen(false); onSignOut?.(); }}>
