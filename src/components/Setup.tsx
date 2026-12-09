@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { buildCourse, extractOfficeText } from '../lib/api';
-import { pdfText } from '../lib/pdf';
 import type { Course, CourseContext } from '../types';
 import GuideTip from './GuideTip';
 import PageHead from './PageHead';
@@ -30,7 +29,7 @@ export default function Setup({ onCourse }: { onCourse: (c: Course, ctx: CourseC
     try {
       const office = /\.(docx|pptx)$/i.test(f.name);
       const extracted = office ? await extractOfficeText(f) : null;
-      const t = /\.pdf$/i.test(f.name) ? await pdfText(f) : office ? extracted!.text : await f.text();
+      const t = /\.pdf$/i.test(f.name) ? await (await import('../lib/pdf')).pdfText(f) : office ? extracted!.text : await f.text();
       if (t.replace(/\s/g, '').length < 50) return setInfo('No readable text was found. Scanned PDFs and image-only slides need OCR; paste the text instead.');
       setText(t.slice(0, MAX));
       setInfo(extracted?.truncated || t.length > MAX ? 'Loaded. Only the first part is used to keep it fast.' : 'Loaded.');
