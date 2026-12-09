@@ -286,6 +286,8 @@ export default function App() {
     playSfx(ok ? 'success' : 'error');
     if (!ok) { combo.current = 0; return; }
     if (!course) return;
+    const alreadyCompleted = (prog.completedLessons?.[course.title] ?? []).includes(li);
+    if (alreadyCompleted) { combo.current = 0; return; }
     const claim = `${course.title}::${li}::${questionIndex}`;
     const claims = ref.current.answerClaims ?? [];
     if (claims.includes(claim)) { combo.current = 0; return; }
@@ -483,7 +485,8 @@ export default function App() {
     if (score >= Math.ceil(items.length * 0.7)) {
       badge('boss');
       markProg({ boss: true });
-      if (!mock && !(ref.current.examClaims ?? []).includes(course.title)) {
+      const passedBefore = hist.some((entry) => entry.title === course.title && !entry.mock && entry.score >= Math.ceil(entry.total * 0.7));
+      if (!mock && !passedBefore && !(ref.current.examClaims ?? []).includes(course.title)) {
         commit({ ...ref.current, examClaims: [...(ref.current.examClaims ?? []), course.title] });
         addXP(100 + score * 8, 'First boss victory');
         quest('e');
