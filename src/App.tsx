@@ -198,7 +198,7 @@ export default function App() {
     const previousLevel = level(ref.current.xp).n;
     const r = applyXP(ref.current, n);
     const levelsGained = Math.max(0, level(r.game.xp).n - previousLevel);
-    if (levelsGained) r.game.skillPoints = (r.game.skillPoints ?? 0) + levelsGained;
+    if (levelsGained) { r.game.skillPoints = (r.game.skillPoints ?? 0) + levelsGained; playSfx('unlock'); }
     commit(r.game);
     setEarned((e) => e + r.gained);
     toast(`+${r.gained} XP Â· ${why}${r.bonus ? ' + streak bonus' : ''}`, ...r.earned.map((id) => `Badge unlocked: ${BADGES[id]}`));
@@ -220,11 +220,13 @@ export default function App() {
     if ((current.inventory ?? []).includes(id)) return toast('You already own this item.');
     if ((current.coins ?? 0) < price) return toast('Not enough Academy coins.');
     commit({ ...current, coins: (current.coins ?? 0) - price, inventory: [...(current.inventory ?? []), id] });
+    playSfx('success');
     toast('Relic added to your inventory.');
   };
   const equipCosmetic = (id: string) => {
     if (!(ref.current.inventory ?? []).includes(id)) return;
     commit({ ...ref.current, equipped: id });
+    playSfx('equip');
     toast('Cosmetic equipped.');
   };
   const chooseClass = (id: string) => {
@@ -265,6 +267,7 @@ export default function App() {
     save('qb_progress', next);
   };
   const onAnswer = (ok: boolean) => {
+    playSfx(ok ? 'success' : 'error');
     if (!ok) {
       combo.current = 0;
       return addXP(2, 'Nice try');
