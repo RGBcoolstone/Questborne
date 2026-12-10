@@ -1,7 +1,9 @@
+import { requireUser } from './_lib/admin.js';
 import { fail, generateJson, methodGuard, text, validQuestion, type ApiRequest, type ApiResponse } from './_lib/gemini.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!methodGuard(req, res)) return;
+  try { await requireUser(req); } catch { return res.status(401).json({ error: 'Sign in to use the Academy tutor.' }); }
   const topic = text(req.body?.topic, 120).trim();
   const notes = text(req.body?.text, 14000).trim();
   if (!topic || notes.length < 40) { res.status(400).json({ error: 'Missing a review topic or enough study notes.' }); return; }
