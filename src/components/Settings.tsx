@@ -69,6 +69,7 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
       <label className="qb-settings-label mt-4">Account email<input className="input mt-2 w-full opacity-70" value={email} readOnly /></label>
       <button className="btn mt-4" disabled={busy||!name.trim()||name.trim()===player.name} onClick={()=>void saveName()}>{busy?'Saving…':'Save profile'}</button>
       {saved&&<p role="status" className="mt-2 text-sm text-mint">Profile updated.</p>}
+      {error&&!dangerOpen&&<p role="alert" className="mt-2 text-sm text-rose-200">{error}</p>}
     </section>
 
     <section className="qb-settings-panel">
