@@ -55,17 +55,38 @@ export async function signOut() {
 }
 
 export const subscribeAuth = (callback: (profile: Profile | null) => void) =>
-  onIdTokenChanged(auth, async user => {
+  onIdTokenChanged(auth, user => {
     if (!user) {
-      try { await fetch('/api/session', { method: 'DELETE', credentials: 'same-origin' }); } catch { /* best-effort cookie cleanup */ }
+      // Never hold the app's first render hostage to a best-effort cookie request.
       callback(null);
+      void fetch('/api/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => {
+        /* best-effort cookie cleanup */
+      });
       return;
     }
-    try {
-      await authPersistenceReady;
-      await syncServerSession(user);
-    } catch (error) {
-      console.warn('Questborne secure server session unavailable:', error);
-    }
+
+    // Firebase has already restored the client identity. Render the academy immediately;
+    // establish the optional server cookie in the background so a suspended mobile tab
+    // or a slow API cannot leave the app stuck on its startup screen.
     callback(profileFromUser(user));
+    void (async () => {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
+      try {
+        await authPersistenceReady;
+        const idToken = await user.getIdToken();
+        const response = await fetch('/api/session', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Could not establish the secure server session.');
+      } catch (error) {
+        console.warn('Questborne secure server session unavailable:', error);
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    })();
   });
