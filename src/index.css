@@ -1437,3 +1437,19 @@ html[data-performance="lite"] .quest-nav-item.is-active { animation:none!importa
 .landing-hero-copy { position:relative; z-index:1; }
 .landing-hero > div:last-child { position:relative; z-index:1; }
 .landing-cta { position:relative; overflow:hidden; }
+
+/* Disable the remaining landing-only motion layers on every device. */
+.landing-hero > div:first-of-type:not(.landing-ambient),
+.landing-hero > div:last-child,
+.landing-hero > div:last-child::after,
+.landing-page .landing-reveal .card,
+.landing-proof,
+.landing-cta::before,
+.landing-footer .text-gold\/75 { animation:none!important; }
+.landing-page .landing-section .card,
+.landing-page #features .card,
+.landing-page .landing-faq .card { transition:none!important; }
+.landing-page .landing-section .card:hover,
+.landing-page #features .card:hover,
+.landing-page .landing-faq .card:hover { transform:none!important; box-shadow:none!important; }
+.landing-page .btn::after,.landing-page .btn-alt::after { display:none!important; }
