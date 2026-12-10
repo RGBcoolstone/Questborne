@@ -97,10 +97,10 @@ function StudyDemo() {
 }
 
 
-type Props = { onSignUp: () => void; onSignIn: () => void; music: { on: boolean; toggle: () => void } };
+type Props = { onSignUp: () => void; onSignIn: () => void; onReturnToAcademy?: () => void; music: { on: boolean; toggle: () => void } };
 
 /** Public landing page shown before sign up or sign in. */
-export default function Landing({ onSignUp, onSignIn, music }: Props) {
+export default function Landing({ onSignUp, onSignIn, onReturnToAcademy, music }: Props) {
   const registeredStudents = useAcademyStats();
   useEffect(() => {
     document.body.classList.add('qb-landing-active');
@@ -260,7 +260,8 @@ export default function Landing({ onSignUp, onSignIn, music }: Props) {
         <p className="mt-4 text-[11px] font-semibold tracking-[.08em] text-gold/75">A CoolStone Innovates project</p>
         <p className="mt-1 text-[10px] text-mute/60">© {new Date().getFullYear()} CoolStone Innovates. All rights reserved.</p>
       </footer>
-      <div className="landing-mobile-dock sm:hidden"><button className="landing-dock-signin" onClick={onSignIn}>Sign in</button><button className="landing-dock-signup" onClick={onSignUp}>Begin quest ✦</button></div>
+      {onReturnToAcademy ? <div className="landing-mobile-dock sm:hidden"><button className="landing-dock-signup" onClick={onReturnToAcademy}>↩ Return to Academy</button></div> : <div className="landing-mobile-dock sm:hidden"><button className="landing-dock-signin" onClick={onSignIn}>Sign in</button><button className="landing-dock-signup" onClick={onSignUp}>Begin quest ✦</button></div>}
+      {onReturnToAcademy && <div className="fixed bottom-5 right-5 z-[80] hidden sm:block"><button type="button" onClick={onReturnToAcademy} className="rounded-xl border-2 border-gold bg-deep px-5 py-3 font-bold text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-violet">↩ Return to Academy</button></div>}
     </div>
   );
 }
