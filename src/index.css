@@ -1300,3 +1300,21 @@ body.qb-landing-active {
     background-attachment: scroll !important;
   }
 }
+
+
+/* Arcane password reveal control */
+.qb-password-wrap { position:relative; }
+.qb-password-wrap .qb-password-input { padding-right:3.35rem!important; }
+.qb-password-toggle {
+  position:absolute; right:.45rem; top:50%; transform:translateY(-50%);
+  display:grid; place-items:center; width:2.45rem; height:2.45rem;
+  border:1px solid rgba(224,184,74,.42); border-radius:5px;
+  color:#f2d58f; background:linear-gradient(145deg,rgba(75,58,116,.92),rgba(19,22,49,.96));
+  box-shadow:inset 0 1px rgba(255,255,255,.1),0 0 12px rgba(116,87,245,.12);
+  transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,background .18s ease;
+}
+.qb-password-toggle svg { width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+.qb-password-toggle:hover { color:#fff1c9;border-color:rgba(255,218,133,.9);background:linear-gradient(145deg,#69528f,#29234e);box-shadow:0 0 0 2px rgba(224,184,74,.12),0 0 18px rgba(224,184,74,.2); }
+.qb-password-toggle:focus-visible { outline:2px solid #f3d58c;outline-offset:3px; }
+.qb-password-toggle[aria-pressed="true"] { color:#fff2c9;border-color:rgba(255,218,133,.8);box-shadow:0 0 14px rgba(224,184,74,.22); }
+@media(prefers-reduced-motion:reduce){.qb-password-toggle{transition:none}}
