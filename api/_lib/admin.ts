@@ -43,3 +43,20 @@ export async function requireUser(req: { headers?: Record<string, string | strin
   const { auth } = adminServices();
   return auth.verifySessionCookie(sessionCookie, true);
 }
+
+
+/** Shared, atomic per-account AI budget; works across serverless instances. */
+export async function enforceAiRateLimit(uid: string, limit = 8) {
+  const { db } = adminServices();
+  const ref = db.collection('_privateRateLimits').doc(uid);
+  const now = Date.now();
+  return db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    const data = snap.exists ? snap.data()! : {};
+    const windowStart = Number(data.windowStart || 0);
+    const count = windowStart > 0 && now - windowStart < 60_000 ? Number(data.count || 0) : 0;
+    if (count >= limit) return false;
+    tx.set(ref, { windowStart: count ? windowStart : now, count: count + 1 }, { merge: true });
+    return true;
+  });
+}
