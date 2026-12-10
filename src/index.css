@@ -1278,36 +1278,25 @@ html[data-performance="lite"] * {scroll-behavior:auto!important}
 }
 
 
-/* Reliable cinematic landing background: use a real image element so
-   the asset is independently requested and decoded by the browser. */
-.landing-page::before { content: none !important; }
-.landing-page > .landing-background-scene {
-  position: fixed !important;
-  inset: 0;
-  z-index: 0 !important;
-  display: block;
-  overflow: hidden;
-  pointer-events: none;
-  background: #080b20;
-}
-.landing-page > .landing-background-scene img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 42%;
-}
-.landing-page > .landing-background-scene::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
+/* Landing background lives on the viewport body, outside the page's
+   width-constrained stacking context. This keeps it visible on mobile too. */
+body.qb-landing-active {
+  background-color: #080b20 !important;
+  background-image:
     linear-gradient(180deg, rgba(7,9,27,.34) 0%, rgba(7,9,27,.22) 36%, rgba(7,9,27,.68) 100%),
-    linear-gradient(90deg, rgba(7,9,27,.42) 0%, rgba(7,9,27,.08) 55%, rgba(7,9,27,.32) 100%);
+    linear-gradient(90deg, rgba(7,9,27,.42) 0%, rgba(7,9,27,.08) 55%, rgba(7,9,27,.32) 100%),
+    url("/questborne-academy-background.webp") !important;
+  background-size: cover !important;
+  background-position: center 42% !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
 }
 @media (max-width: 767px) {
-  .landing-page > .landing-background-scene img { object-position: 56% center; }
-  .landing-page > .landing-background-scene::after {
-    background: linear-gradient(180deg, rgba(7,9,27,.44), rgba(7,9,27,.28) 38%, rgba(7,9,27,.76));
+  body.qb-landing-active {
+    background-image:
+      linear-gradient(180deg, rgba(7,9,27,.44), rgba(7,9,27,.28) 38%, rgba(7,9,27,.76)),
+      url("/questborne-academy-background.webp") !important;
+    background-position: center center !important;
+    background-attachment: scroll !important;
   }
 }
