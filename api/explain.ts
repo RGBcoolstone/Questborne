@@ -1,7 +1,9 @@
+import { requireUser } from './_lib/admin.js';
 import { fail, generateJson, methodGuard, text, type ApiRequest, type ApiResponse } from './_lib/gemini.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!methodGuard(req, res)) return;
+  try { await requireUser(req); } catch { return res.status(401).json({ error: 'Sign in to use the Academy tutor.' }); }
   const title = text(req.body?.title, 200);
   const lesson = text(req.body?.lesson, 4000);
   const answer = text(req.body?.answer, 3000).trim();
