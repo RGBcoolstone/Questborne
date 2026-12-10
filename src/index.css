@@ -1431,3 +1431,9 @@ html[data-performance="lite"] .quest-nav-item.is-active { animation:none!importa
   .gandalf-root { bottom:calc(88px + env(safe-area-inset-bottom))!important; right:12px!important; }
   .gandalf-orb { width:54px!important; height:54px!important; }
 }
+
+/* Static layout rules retained after removing the cinematic motion layers. */
+.landing-hero { position:relative; isolation:isolate; }
+.landing-hero-copy { position:relative; z-index:1; }
+.landing-hero > div:last-child { position:relative; z-index:1; }
+.landing-cta { position:relative; overflow:hidden; }
