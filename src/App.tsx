@@ -62,6 +62,7 @@ export default function App() {
   const [cloudReady, setCloudReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [auth, setAuth] = useState<'landing' | 'signin' | 'signup'>('landing');
+  const [previewLanding, setPreviewLanding] = useState(false);
   const [email, setEmail] = useState<string>(() => load('qb_email', ''));
   const [player, setPlayer] = useState<Player>(() => load('qb_player', NOBODY));
   const [game, setGame] = useState<Game>(() => load('qb_game', EMPTY));
@@ -158,7 +159,7 @@ export default function App() {
     const id = window.setTimeout(() => { void writePlayerData(userId,state,{email,name:player.name,avatar:player.avatar}).catch(e=>console.error('Cloud save failed',e)); },700);
     return () => window.clearTimeout(id);
   }, [userId,cloudReady,player,game,course,ctx,hist,savedList,prog,visited,email]);
-  const onLanding = !signedIn && auth === 'landing';
+  const onLanding = (!signedIn && auth === 'landing') || (signedIn && previewLanding);
   const lvl = level(game.xp);
   const un = unlockedTabs({ hasCourse: !!course, exams: hist.length, level: lvl.n });
   const unKey = TAB_ORDER.filter((t) => un[t]).join(',');
@@ -618,10 +619,11 @@ export default function App() {
           onSignUp={() => setAuth('signup')}
           onSignIn={() => setAuth('signin')}
           music={{ on: wantMusic, toggle: toggleMusic }}
+          onReturnToAcademy={signedIn ? () => setPreviewLanding(false) : undefined}
         />
       ) : (
         <>
-          <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} onAdmin={isAdmin ? () => setView('admin') : undefined} onSettings={signedIn ? () => setView('settings') : undefined} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} />
+          <Header game={game} player={player} onHome={signedIn ? () => setPreviewLanding(true) : undefined} onSignOut={signedIn ? signOut : undefined} onAdmin={isAdmin ? () => setView('admin') : undefined} onSettings={signedIn ? () => setView('settings') : undefined} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} />
           <main className={`mx-auto px-4 pb-28 sm:px-5 md:pb-16 ${
   signedIn
     ? 'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-8'
