@@ -36,8 +36,9 @@ export default function Quiz({ items, instant, onAnswer, onChange, onDone, doneL
                 else if (oi === sel) c = 'border-coral bg-coral/15';
               } else if (sel === oi) c = 'border-gold bg-gold/15';
               return (
-                <button key={oi} disabled={shown} onClick={() => pick(qi, oi)} className={`qb-quiz-option mt-2 block w-full rounded-xl border-2 px-4 py-3 text-left transition hover:border-gold ${c}`}>
-                  {o}
+                <button key={oi} type="button" aria-pressed={sel === oi} disabled={shown} onClick={() => pick(qi, oi)} className={`qb-quiz-option mt-2 flex w-full items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left transition hover:border-gold ${c} ${sel === oi && !shown ? 'is-selected' : ''}`}>
+                  <span>{o}</span>
+                  {sel === oi && !shown && <span className="qb-quiz-selected-tag">✓ SELECTED</span>}
                 </button>
               );
             })}
