@@ -33,3 +33,13 @@ export async function requireAdmin(req: { headers?: Record<string, string | stri
   if (!decoded.email || !allowlist.includes(decoded.email.toLowerCase())) throw new Error('FORBIDDEN');
   return decoded;
 }
+
+
+/** Require a verified, unrevoked Firebase session for authenticated API routes. */
+export async function requireUser(req: { headers?: Record<string, string | string[] | undefined> }) {
+  const cookieName = process.env.NODE_ENV === 'production' ? '__Host-qb_session' : 'qb_session';
+  const sessionCookie = readCookie(req, cookieName);
+  if (!sessionCookie) throw new Error('UNAUTHENTICATED');
+  const { auth } = adminServices();
+  return auth.verifySessionCookie(sessionCookie, true);
+}
