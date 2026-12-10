@@ -53,6 +53,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function App() {
   const [showTutorial, setShowTutorial] = useState(false);
   const [session, setSession] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -113,7 +114,7 @@ export default function App() {
 
   useEffect(() => subscribeAuth(async (p) => {
     setCloudReady(false);
-    if (!p) { setUserId(null); setSession(false); setCloudReady(true); return; }
+    if (!p) { setUserId(null); setSession(false); setCloudReady(true); setAuthReady(true); return; }
     setUserId(p.uid); setSession(true); setEmail(p.email);
     const localPlayer = load<Player>('qb_player', NOBODY);
     const localState = { player: localPlayer, game: load<Game>('qb_game', EMPTY), course: load<Stored | null>('qb_course', null), hist: load<HistItem[]>('qb_hist', []), savedList: load<SavedCourse[]>('qb_saved', []), prog: load<Progress>('qb_progress', { built:false, lesson:false, boss:false }), visited: load<string[]>('qb_visited', []) };
@@ -131,7 +132,7 @@ export default function App() {
       save('qb_player',nextPlayer); save('qb_game',state.game ?? EMPTY); save('qb_course',savedCourse ?? null); save('qb_hist',state.hist ?? []); save('qb_saved',state.savedList ?? []); save('qb_progress',state.prog ?? {built:false,lesson:false,boss:false}); save('qb_visited',state.visited ?? []);
       if (!remote) await writePlayerData(p.uid,localState,{email:p.email,name:nextPlayer.name,avatar:nextPlayer.avatar});
     } catch (e) { console.error('Questborne cloud sync failed',e); toast('Cloud sync unavailable. Check Firebase setup.'); }
-    setCloudReady(true); setView('setup');
+    setCloudReady(true); setView('setup'); setAuthReady(true);
   }), []);
 
   useEffect(() => {
@@ -583,6 +584,11 @@ export default function App() {
   // Guided tour may visit locked destinations so every spotlight can show its real page.
   const shown: View = isTab && !un[view as Tab] && !showTutorial ? 'setup' : view;
   const examItems = mock ? mock.items : course?.exam ?? [];
+
+  // Wait for Firebase to restore the persisted session before choosing the public or academy screen.
+  if (!authReady) {
+    return <div className="min-h-screen grid place-items-center bg-night px-6 text-center text-gold" role="status"><div><div className="text-3xl">✦</div><p className="mt-3 font-semibold">Restoring your Academy session…</p></div></div>;
+  }
 
   return (
     <Suspense fallback={<div className="min-h-screen grid place-items-center bg-night px-6 text-center text-gold" role="status"><div><div className="text-3xl">✦</div><p className="mt-3 font-semibold">Preparing the Academy…</p><p className="mt-1 text-xs text-mute">Loading this chamber</p></div></div>}>
