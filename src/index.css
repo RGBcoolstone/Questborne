@@ -1495,3 +1495,31 @@ html[data-performance="lite"] .quest-nav-item.is-active { animation:none!importa
   .questborne-atlas .atlas-map-canvas { width:650px!important; min-width:650px!important; height:390px!important; }
   .questborne-atlas .questborne-atlas-art { width:100%!important; min-width:0!important; height:100%!important; }
 }
+
+/* Lightweight atlas landmark feedback: a restrained rune-ring marks the active destination. */
+.atlas-landmark-stone { position:relative; isolation:isolate; }
+.atlas-landmark[aria-pressed="true"] .atlas-landmark-stone::after {
+  content:"";
+  position:absolute;
+  inset:-7px;
+  border:1px solid rgba(255,224,151,.72);
+  border-radius:1.1rem;
+  pointer-events:none;
+  opacity:.72;
+  animation:atlas-rune-pulse 2.8s ease-in-out infinite;
+}
+.atlas-landmark:not([aria-pressed="true"]):not(:disabled):hover .atlas-landmark-stone {
+  border-color:rgba(255,226,163,.9);
+  box-shadow:0 0 0 2px rgba(224,184,74,.14),0 0 13px rgba(224,184,74,.2);
+}
+.atlas-landmark[aria-pressed="true"] .atlas-landmark-stone {
+  border-color:#ffe3a0;
+}
+@keyframes atlas-rune-pulse {
+  0%,100% { transform:scale(.94); opacity:.38; }
+  50% { transform:scale(1.08); opacity:.82; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .atlas-landmark[aria-pressed="true"] .atlas-landmark-stone::after { animation:none; opacity:.7; }
+}
+html[data-performance="lite"] .atlas-landmark[aria-pressed="true"] .atlas-landmark-stone::after { animation:none; opacity:.62; }
