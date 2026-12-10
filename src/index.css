@@ -1459,3 +1459,28 @@ html[data-performance="lite"] .quest-nav-item.is-active { animation:none!importa
   .landing-page #features .card,
   .landing-page .landing-faq .card { transition: none!important; }
 }
+
+
+/* Make the active answer unmistakable in the boss exam and all shared quizzes.
+   These rules intentionally outrank the base !important option styling above. */
+.qb-quiz-option.is-selected {
+  border-color: #f4d477 !important;
+  background: linear-gradient(110deg, rgba(224,184,74,.30), rgba(116,87,245,.20)) !important;
+  color: #fff2c9 !important;
+  box-shadow: inset 0 0 0 1px rgba(255,231,164,.3), 0 0 0 2px rgba(224,184,74,.18), 0 0 18px rgba(224,184,74,.2) !important;
+}
+.qb-quiz-option.is-selected:hover:not(:disabled) {
+  border-color: #ffe7a4 !important;
+  background: linear-gradient(110deg, rgba(224,184,74,.36), rgba(116,87,245,.24)) !important;
+}
+.qb-quiz-selected-tag {
+  flex: 0 0 auto;
+  padding: .3rem .5rem;
+  border: 1px solid rgba(255,231,164,.5);
+  border-radius: 999px;
+  background: rgba(224,184,74,.2);
+  color: #ffe7a4;
+  font-size: .62rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
