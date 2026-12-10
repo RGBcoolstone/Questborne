@@ -3,7 +3,6 @@ import { diceUrl } from '../lib/avatars';
 import Avatar from './Avatar';
 import Logo from './Logo';
 import MusicToggle from './MusicToggle';
-import ArcaneShader from './ArcaneShader';
 import { GANDALF_PORTRAIT } from './Gandalf';
 
 function useAcademyStats() {
@@ -106,23 +105,6 @@ export default function Landing({ onSignUp, onSignIn, onReturnToAcademy, music }
     document.body.classList.add('qb-landing-active');
     return () => document.body.classList.remove('qb-landing-active');
   }, []);
-  useEffect(() => {
-    const elements = Array.from(document.querySelectorAll<HTMLElement>('.landing-page .landing-reveal'));
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      elements.forEach((element) => element.classList.add('is-visible'));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
   const Buttons = ({ light = false }: { light?: boolean }) => (
     <div className="flex flex-wrap gap-3">
       <button className={light ? 'rounded-xl bg-white px-6 py-3 font-bold text-night' : 'btn'} onClick={onSignUp}>Sign up</button>
@@ -147,8 +129,6 @@ export default function Landing({ onSignUp, onSignIn, onReturnToAcademy, music }
       </nav>
 
       <section id="top" className="landing-hero grid items-center gap-9 py-8 md:grid-cols-[1.08fr_.92fr]">
-        <div className="landing-ambient" aria-hidden="true"><i /><i /><i /><i /><i /><span /></div>
-        <ArcaneShader />
         <div className="landing-hero-copy">
           <p className="landing-quest-kicker mb-3 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3 py-1.5 text-[10px] font-extrabold tracking-[.22em] text-gold"><span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_10px_#65e6b7]" /> YOUR PERSONAL AI-POWERED LEARNING QUEST</p>
           <h1 className="landing-quest-headline max-w-[12ch] text-4xl sm:text-6xl">Your notes. Your quest. <span className="bg-gradient-to-r from-violet via-cyan to-gold bg-clip-text text-transparent">Your next level.</span></h1>
