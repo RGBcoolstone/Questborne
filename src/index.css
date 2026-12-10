@@ -1219,7 +1219,7 @@ html[data-performance="lite"] * {scroll-behavior:auto!important}
   background:
     linear-gradient(180deg, rgba(7,9,27,.46) 0%, rgba(7,9,27,.28) 34%, rgba(7,9,27,.76) 100%),
     linear-gradient(90deg, rgba(7,9,27,.58) 0%, rgba(7,9,27,.18) 54%, rgba(7,9,27,.42) 100%),
-    url("/questborne-academy-background.webp") center 42% / cover no-repeat;
+    url("/questborne-academy-background.svg") center 42% / cover no-repeat;
   background-color: #080b20;
 }
 .landing-page > * { position: relative; z-index: 1; }
@@ -1237,7 +1237,7 @@ html[data-performance="lite"] * {scroll-behavior:auto!important}
     background-position: 56% center;
     background-image:
       linear-gradient(180deg, rgba(7,9,27,.58), rgba(7,9,27,.42) 38%, rgba(7,9,27,.88)),
-      url("/questborne-academy-background.webp");
+      url("/questborne-academy-background.svg");
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1285,7 +1285,7 @@ body.qb-landing-active {
   background-image:
     linear-gradient(180deg, rgba(7,9,27,.34) 0%, rgba(7,9,27,.22) 36%, rgba(7,9,27,.68) 100%),
     linear-gradient(90deg, rgba(7,9,27,.42) 0%, rgba(7,9,27,.08) 55%, rgba(7,9,27,.32) 100%),
-    url("/questborne-academy-background.webp") !important;
+    url("/questborne-academy-background.svg") !important;
   background-size: cover !important;
   background-position: center 42% !important;
   background-repeat: no-repeat !important;
@@ -1295,7 +1295,7 @@ body.qb-landing-active {
   body.qb-landing-active {
     background-image:
       linear-gradient(180deg, rgba(7,9,27,.44), rgba(7,9,27,.28) 38%, rgba(7,9,27,.76)),
-      url("/questborne-academy-background.webp") !important;
+      url("/questborne-academy-background.svg") !important;
     background-position: center center !important;
     background-attachment: scroll !important;
   }
@@ -1338,3 +1338,22 @@ body.qb-landing-active {
 .qb-danger-button:hover:not(:disabled) {filter:brightness(1.15);box-shadow:0 0 18px rgba(220,80,110,.2)}
 .qb-danger-button:disabled {opacity:.45;cursor:not-allowed}
 @media(max-width:520px){.qb-settings-panel,.qb-settings-danger{padding:1rem}.qb-settings .btn,.qb-settings .btn-alt,.qb-settings .qb-danger-button{min-height:46px}}
+
+/* Keep the illustrated landing scene visible even on the low-power profile. */
+html[data-performance="lite"] body.qb-landing-active {
+  background-color:#080b20!important;
+  background-image:
+    linear-gradient(180deg,rgba(7,9,27,.34),rgba(7,9,27,.22) 36%,rgba(7,9,27,.68)),
+    linear-gradient(90deg,rgba(7,9,27,.42),rgba(7,9,27,.08) 55%,rgba(7,9,27,.32)),
+    url("/questborne-academy-background.svg")!important;
+  background-size:cover!important;
+  background-position:center 42%!important;
+  background-repeat:no-repeat!important;
+  background-attachment:scroll!important;
+}
+@media(max-width:767px) {
+  html[data-performance="lite"] body.qb-landing-active {
+    background-position:56% center!important;
+    background-attachment:scroll!important;
+  }
+}
