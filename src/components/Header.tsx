@@ -6,7 +6,7 @@ import Logo from './Logo';
 import MusicToggle from './MusicToggle';
 import { SFX_CATALOG } from '../lib/music';
 
-type Props = { game: Game; player: Player; onSignOut?: () => void; onAdmin?: () => void; onSettings?: () => void; music?: { on: boolean; toggle: () => void; musicVolume?: number; sfxVolume?: number; onMusicVolume?: (value: number) => void; onSfxVolume?: (value: number) => void } };
+type Props = { game: Game; player: Player; onSignOut?: () => void; onHome?: () => void; onAdmin?: () => void; onSettings?: () => void; music?: { on: boolean; toggle: () => void; musicVolume?: number; sfxVolume?: number; onMusicVolume?: (value: number) => void; onSfxVolume?: (value: number) => void } };
 
 const ITEM = 'fantasy-menu-item flex min-h-[40px] w-full items-center gap-2 px-3 text-left text-sm font-semibold text-ink hover:bg-white/10';
 
@@ -14,7 +14,7 @@ const ITEM = 'fantasy-menu-item flex min-h-[40px] w-full items-center gap-2 px-3
  * One compact row on every screen size: brand, level and XP, then a profile button.
  * Secondary controls (streak, music, sign out) live one level down in the profile menu.
  */
-export default function Header({ game, player, onSignOut, onAdmin, onSettings, music }: Props) {
+export default function Header({ game, player, onSignOut, onHome, onAdmin, onSettings, music }: Props) {
   const l = level(game.xp);
   const signedIn = !!onSignOut;
   const [open, setOpen] = useState(false);
@@ -41,7 +41,7 @@ export default function Header({ game, player, onSignOut, onAdmin, onSettings, m
     <header className="sticky top-0 z-[70] border-b-2 border-gold bg-deep shadow-[0_3px_0_-1px_#070920,0_4px_0_-1px_rgba(224,184,74,.25)]">
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2 sm:px-5 lg:max-w-5xl">
         <div className="flex flex-none items-center gap-2 font-display text-xl font-extrabold tracking-wider text-white sm:text-2xl">
-          <Logo size={40} />
+          {onHome ? <button type="button" onClick={onHome} aria-label="Back to landing page" title="Back to landing page" className="rounded-lg transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"><Logo size={40} /></button> : <Logo size={40} />}
           <span className="hidden leading-none min-[420px]:inline">
             Questborne<small className="ml-2 hidden text-[10px] font-bold tracking-[.35em] text-gold md:inline">ACADEMY</small>
           </span>
