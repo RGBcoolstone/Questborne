@@ -1421,3 +1421,54 @@ button,a,[role="button"] { touch-action:manipulation; }
   html { scroll-behavior:auto!important; }
   *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; }
 }
+
+
+/* Arcane hero typography: slow magical pulse with a travelling light sweep. */
+.landing-quest-kicker {
+  position:relative; isolation:isolate;
+  border-color:rgba(238,204,126,.55);
+  background:linear-gradient(110deg,rgba(174,117,255,.13),rgba(91,210,255,.12),rgba(238,204,126,.12));
+  box-shadow:0 0 14px rgba(179,132,255,.18),inset 0 0 12px rgba(238,204,126,.08);
+  animation:quest-kicker-pulse 4.8s ease-in-out infinite;
+}
+.landing-quest-kicker::after {
+  content:""; position:absolute; inset:-1px; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.62) 48%,rgba(164,220,255,.28) 54%,transparent 72%);
+  transform:translateX(-130%); animation:quest-light-swipe 5.8s ease-in-out infinite;
+}
+.landing-quest-headline {
+  position:relative; isolation:isolate;
+  text-shadow:0 0 22px rgba(151,113,255,.18);
+}
+.landing-quest-headline::after {
+  content:""; position:absolute; z-index:2; pointer-events:none;
+  top:-12%; bottom:-12%; left:-48%; width:24%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),rgba(158,222,255,.2),transparent);
+  filter:blur(7px); transform:skewX(-18deg);
+  animation:quest-headline-swipe 6.5s ease-in-out infinite;
+}
+.landing-quest-headline span {
+  filter:drop-shadow(0 0 10px rgba(157,116,255,.28)) drop-shadow(0 0 18px rgba(91,210,255,.16));
+  animation:quest-title-glow 4.2s ease-in-out infinite;
+}
+@keyframes quest-kicker-pulse {
+  0%,100% { box-shadow:0 0 12px rgba(179,132,255,.15),inset 0 0 10px rgba(238,204,126,.06); }
+  50% { box-shadow:0 0 24px rgba(179,132,255,.34),0 0 34px rgba(91,210,255,.13),inset 0 0 16px rgba(238,204,126,.12); }
+}
+@keyframes quest-light-swipe {
+  0%,58% { transform:translateX(-130%); opacity:0; }
+  65% { opacity:1; }
+  82%,100% { transform:translateX(130%); opacity:0; }
+}
+@keyframes quest-headline-swipe {
+  0%,48% { left:-48%; opacity:0; }
+  55% { opacity:.9; }
+  76%,100% { left:125%; opacity:0; }
+}
+@keyframes quest-title-glow {
+  0%,100% { filter:drop-shadow(0 0 7px rgba(157,116,255,.2)); }
+  50% { filter:drop-shadow(0 0 15px rgba(157,116,255,.48)) drop-shadow(0 0 22px rgba(91,210,255,.24)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .landing-quest-kicker,.landing-quest-kicker::after,.landing-quest-headline::after,.landing-quest-headline span { animation:none!important; }
+}
