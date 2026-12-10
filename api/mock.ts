@@ -1,9 +1,15 @@
-import { requireUser } from './_lib/admin.js';
+import { enforceAiRateLimit, requireUser } from './_lib/admin.js';
 import { fail, generateJson, methodGuard, text, validQuestion, type ApiRequest, type ApiResponse } from './_lib/gemini.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!methodGuard(req, res)) return;
-  try { await requireUser(req); } catch { return res.status(401).json({ error: 'Sign in to use the Academy tutor.' }); }
+  const user = await requireUser(req).catch(() => null);
+  if (!user) return res.status(401).json({ error: 'Sign in to use the Academy tutor.' });
+  try {
+    if (!(await enforceAiRateLimit(user.uid))) return res.status(429).json({ error: 'You have reached the short-term AI request limit. Please wait a minute and try again.' });
+  } catch {
+    return res.status(503).json({ error: 'The Academy security check is temporarily unavailable. Please try again shortly.' });
+  }
   const notes = text(req.body?.text, 14000).trim();
   if (notes.length < 80) { res.status(400).json({ error: 'Add more study notes before creating a mock exam.' }); return; }
   try {
