@@ -1,20 +1,49 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+    function signedIn() {
+      return request.auth != null;
+    }
+    function ownsUser(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+    function validUserDocument() {
+      return request.resource.data.keys().hasOnly(['profile', 'state', 'updatedAt'])
+        && request.resource.data.profile is map
+        && request.resource.data.profile.keys().hasOnly(['email', 'name', 'avatar'])
+        && request.resource.data.profile.email is string
+        && request.resource.data.profile.email.size() <= 254
+        && request.resource.data.profile.name is string
+        && request.resource.data.profile.name.size() <= 80
+        && request.resource.data.profile.avatar is string
+        && request.resource.data.profile.avatar.size() <= 2048
+        && request.resource.data.state is map
+        && request.resource.data.state.keys().hasOnly([
+          'player', 'game', 'course', 'ctx', 'hist', 'savedList', 'prog', 'visited'
+        ])
+        && request.resource.data.updatedAt is timestamp;
     }
 
-    // Room codes are unguessable invite tokens. Authenticated users may fetch a
-    // room by its exact code to join; collection listing is never allowed.
+    match /users/{userId} {
+      allow read: if ownsUser(userId);
+      allow create: if ownsUser(userId) && validUserDocument();
+      allow update: if ownsUser(userId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['profile', 'state', 'updatedAt'])
+        && validUserDocument();
+      allow delete: if ownsUser(userId);
+    }
+
+    // Room IDs are invite tokens. Members can read their room; new members can
+    // fetch an exact invite ID to join, but collection listing is prohibited.
     match /studyRooms/{roomId} {
-      allow get: if request.auth != null;
+      allow get: if signedIn();
       allow list: if false;
-      allow create: if request.auth != null
+      allow create: if signedIn()
         && request.resource.data.hostUid == request.auth.uid
         && request.resource.data.memberIds == [request.auth.uid]
         && request.resource.data.keys().hasOnly(['hostUid','hostName','courseTitle','topic','memberIds','memberNames','createdAt']);
-      allow update: if request.auth != null
+      allow update: if signedIn()
         && request.resource.data.hostUid == resource.data.hostUid
         && request.resource.data.courseTitle == resource.data.courseTitle
         && request.resource.data.createdAt == resource.data.createdAt
@@ -34,11 +63,11 @@ service cloud.firestore {
             && request.resource.data.memberNames[request.auth.uid] is string
             && request.resource.data.memberNames[request.auth.uid].size() <= 60)
         );
-      allow delete: if request.auth != null && request.auth.uid == resource.data.hostUid;
+      allow delete: if signedIn() && request.auth.uid == resource.data.hostUid;
 
       match /messages/{messageId} {
         function isRoomMember() {
-          return request.auth != null
+          return signedIn()
             && request.auth.uid in get(/databases/$(database)/documents/studyRooms/$(roomId)).data.memberIds;
         }
         allow read: if isRoomMember();
