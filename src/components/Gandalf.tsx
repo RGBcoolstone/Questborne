@@ -56,6 +56,7 @@ export default function Gandalf({ course, notes, lang, view, playerName, onNavig
         title: course?.title ?? 'General study',
         notes: notes || (course ? course.lessons.map(lesson => `${lesson.title}\n${lesson.explain}\nExample: ${lesson.example}`).join('\n\n') : ''),
         question: prompt,
+        history: messages.slice(-8).map(line => ({ role: line.role === 'you' ? 'user' as const : 'assistant' as const, text: line.text })),
         lang,
       });
       setMessages(current => [...current, { role: 'wizard', text: reply.answer }]);
