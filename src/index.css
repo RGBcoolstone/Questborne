@@ -1318,3 +1318,23 @@ body.qb-landing-active {
 .qb-password-toggle:focus-visible { outline:2px solid #f3d58c;outline-offset:3px; }
 .qb-password-toggle[aria-pressed="true"] { color:#fff2c9;border-color:rgba(255,218,133,.8);box-shadow:0 0 14px rgba(224,184,74,.22); }
 @media(prefers-reduced-motion:reduce){.qb-password-toggle{transition:none}}
+
+
+/* Academy settings chamber */
+.qb-settings {min-width:0}
+.qb-settings-hero,.qb-settings-panel,.qb-settings-danger {
+  position:relative;overflow:hidden;padding:clamp(1rem,3vw,1.5rem);
+  border:1px solid rgba(224,184,74,.3);border-radius:8px;
+  background:linear-gradient(145deg,rgba(34,30,64,.96),rgba(9,15,35,.98));
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 12px 28px rgba(0,0,0,.18);
+}
+.qb-settings-hero {background:radial-gradient(ellipse at 90% 0%,rgba(116,87,245,.2),transparent 45%),linear-gradient(145deg,#292344,#11162f)}
+.qb-settings-panel h2,.qb-settings-danger h2 {font-family:Georgia,serif}
+.qb-settings-label {display:block;color:#e9dfca;font-size:.84rem;font-weight:700}
+.qb-settings-label .input {min-height:46px;border:1px solid rgba(190,172,230,.28);border-radius:4px;background:rgba(5,9,25,.72);color:#f6f0e5;padding:.7rem .85rem}
+.qb-settings-label .input:focus {outline:2px solid rgba(224,184,74,.75);outline-offset:2px}
+.qb-settings-danger {border-color:rgba(226,103,123,.42);background:linear-gradient(145deg,rgba(65,25,48,.48),rgba(19,14,34,.98))}
+.qb-danger-button {min-height:44px;padding:.7rem 1rem;border:1px solid rgba(255,132,150,.65);border-radius:4px;background:linear-gradient(145deg,#8b334d,#481d38);color:#fff0f2;font-weight:800}
+.qb-danger-button:hover:not(:disabled) {filter:brightness(1.15);box-shadow:0 0 18px rgba(220,80,110,.2)}
+.qb-danger-button:disabled {opacity:.45;cursor:not-allowed}
+@media(max-width:520px){.qb-settings-panel,.qb-settings-danger{padding:1rem}.qb-settings .btn,.qb-settings .btn-alt,.qb-settings .qb-danger-button{min-height:46px}}
