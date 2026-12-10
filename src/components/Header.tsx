@@ -6,7 +6,7 @@ import Logo from './Logo';
 import MusicToggle from './MusicToggle';
 import { SFX_CATALOG } from '../lib/music';
 
-type Props = { game: Game; player: Player; onSignOut?: () => void; onAdmin?: () => void; music?: { on: boolean; toggle: () => void; musicVolume?: number; sfxVolume?: number; onMusicVolume?: (value: number) => void; onSfxVolume?: (value: number) => void } };
+type Props = { game: Game; player: Player; onSignOut?: () => void; onAdmin?: () => void; onSettings?: () => void; music?: { on: boolean; toggle: () => void; musicVolume?: number; sfxVolume?: number; onMusicVolume?: (value: number) => void; onSfxVolume?: (value: number) => void } };
 
 const ITEM = 'fantasy-menu-item flex min-h-[40px] w-full items-center gap-2 px-3 text-left text-sm font-semibold text-ink hover:bg-white/10';
 
@@ -14,7 +14,7 @@ const ITEM = 'fantasy-menu-item flex min-h-[40px] w-full items-center gap-2 px-3
  * One compact row on every screen size: brand, level and XP, then a profile button.
  * Secondary controls (streak, music, sign out) live one level down in the profile menu.
  */
-export default function Header({ game, player, onSignOut, onAdmin, music }: Props) {
+export default function Header({ game, player, onSignOut, onAdmin, onSettings, music }: Props) {
   const l = level(game.xp);
   const signedIn = !!onSignOut;
   const [open, setOpen] = useState(false);
@@ -84,6 +84,7 @@ export default function Header({ game, player, onSignOut, onAdmin, music }: Prop
                   <span className="chip">🔥 {game.streak}-day</span>
                 </div>
                 {onAdmin && <button role="menuitem" className={ITEM} onClick={() => { setOpen(false); onAdmin(); }}><span aria-hidden="true">⚙</span> Admin Command Centre</button>}
+                {onSettings && <button role="menuitem" className={ITEM} onClick={() => { setOpen(false); onSettings(); }}><span aria-hidden="true">⚙</span> Settings</button>}
                 {music && (
                   <button role="menuitem" className={ITEM} onClick={music.toggle}>
                     <span aria-hidden="true">{music.on ? '🔊' : '🔇'}</span>
