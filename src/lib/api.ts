@@ -1,7 +1,23 @@
 import type { Brief, CareerMap, Course, Q } from '../types';
+import { auth } from './firebase';
+
+async function ensureServerSession() {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Your sign-in session has expired. Sign in again to continue.');
+  const idToken = await user.getIdToken();
+  const response = await fetch('/api/session', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken }),
+  });
+  const result = await response.json().catch(() => ({})) as { error?: string };
+  if (!response.ok) throw new Error(result.error || 'Could not refresh your secure session. Sign in again.');
+}
 
 async function post<T>(path: string, body: unknown): Promise<T> {
-  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  await ensureServerSession();
+  const r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error ?? 'Something went wrong.');
   return d as T;
