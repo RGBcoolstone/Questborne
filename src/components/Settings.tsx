@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EmailAuthProvider, GoogleAuthProvider, OAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, updateProfile } from 'firebase/auth';
+import { EmailAuthProvider, GoogleAuthProvider, OAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, updatePassword, updateProfile } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import type { Player } from '../types';
 
@@ -15,6 +15,10 @@ type Props = {
 export default function Settings({email,player,music,onName,onDelete,onBack}:Props) {
   const [name,setName]=useState(player.name);
   const [password,setPassword]=useState('');
+  const [currentPassword,setCurrentPassword]=useState('');
+  const [newPassword,setNewPassword]=useState('');
+  const [confirmNewPassword,setConfirmNewPassword]=useState('');
+  const [passwordMessage,setPasswordMessage]=useState('');
   const [confirm,setConfirm]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -29,6 +33,27 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
     try { await updateProfile(user,{displayName:next}); onName(next); setSaved(true); }
     catch(e){setError(e instanceof Error?e.message:'Could not update your profile.');}
     finally{setBusy(false);}
+  };
+
+  const changePassword=async()=>{
+    const user=auth.currentUser;
+    if(!user) return setError('Your session has expired. Sign in again.');
+    if(newPassword.length<8) return setPasswordMessage('Use at least 8 characters for your new password.');
+    if(newPassword!==confirmNewPassword) return setPasswordMessage('The new passwords do not match.');
+    setBusy(true);setPasswordMessage('');
+    try {
+      const credential=EmailAuthProvider.credential(user.email||email,currentPassword);
+      await reauthenticateWithCredential(user,credential);
+      await updatePassword(user,newPassword);
+      setCurrentPassword('');setNewPassword('');setConfirmNewPassword('');
+      setPasswordMessage('Password changed successfully.');
+    } catch(e) {
+      const code=(e as {code?:string})?.code;
+      if(code==='auth/wrong-password'||code==='auth/invalid-credential') setPasswordMessage('Current password is incorrect.');
+      else if(code==='auth/weak-password') setPasswordMessage('Choose a stronger password (at least 8 characters).');
+      else if(code==='auth/requires-recent-login') setPasswordMessage('Please sign out and sign in again, then retry.');
+      else setPasswordMessage(e instanceof Error?e.message:'Could not change password.');
+    } finally {setBusy(false);}
   };
 
   const deleteAccount=async()=>{
@@ -80,9 +105,23 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
     </section>
 
     <section className="qb-settings-panel">
-      <h2 className="text-xl font-bold text-white">Security</h2>
-      <p className="mt-2 text-sm leading-6 text-mute">Your account uses Firebase Authentication and a secure server session. If you signed in with Google or Apple, manage your password with that provider.</p>
-      <p className="mt-3 break-all text-xs text-mute">Signed in as {email}</p>
+      <h2 className="text-xl font-bold text-white">Account security</h2>
+      <p className="mt-2 text-sm text-mute">Manage how you sign in to Questborne.</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {auth.currentUser?.providerData.map(provider=><span key={provider.providerId} className="rounded-full border border-gold/30 bg-black/20 px-3 py-1.5 text-xs font-bold text-gold">{provider.providerId==='password'?'Email & password':provider.providerId==='google.com'?'Google':provider.providerId==='apple.com'?'Apple':provider.providerId}</span>)}
+      </div>
+      {auth.currentUser?.providerData.some(provider=>provider.providerId==='password') ? <div className="mt-5 border-t border-white/10 pt-4">
+        <h3 className="font-bold text-white">Change password</h3>
+        <p className="mt-1 text-xs text-mute">Confirm your current password before setting a new one.</p>
+        <div className="mt-3 grid gap-3">
+          <label className="qb-settings-label">Current password<input className="input mt-2 w-full" type="password" autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></label>
+          <label className="qb-settings-label">New password<input className="input mt-2 w-full" type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)}/></label>
+          <label className="qb-settings-label">Confirm new password<input className="input mt-2 w-full" type="password" autoComplete="new-password" minLength={8} value={confirmNewPassword} onChange={e=>setConfirmNewPassword(e.target.value)}/></label>
+          <button className="btn" disabled={busy||!currentPassword||!newPassword||!confirmNewPassword} onClick={()=>void changePassword()}>{busy?'Updating…':'Update password'}</button>
+          {passwordMessage&&<p role="status" className="text-sm text-mute">{passwordMessage}</p>}
+        </div>
+      </div> : <p className="mt-5 rounded border border-white/10 bg-black/20 p-3 text-sm leading-6 text-mute">This account signs in through {auth.currentUser?.providerData.some(provider=>provider.providerId==='apple.com')?'Apple': 'Google'}. It does not have a separate Questborne password.</p>}
+      <p className="mt-4 break-all text-xs text-mute">Account: {email}</p>
     </section>
 
     <section className="qb-settings-danger">
