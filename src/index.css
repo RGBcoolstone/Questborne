@@ -1419,7 +1419,6 @@ button,a,[role="button"] { touch-action:manipulation; }
 .landing-quest-kicker { animation:none!important; box-shadow:0 0 10px rgba(179,132,255,.12); }
 .landing-quest-kicker::after,.landing-quest-headline::after { display:none!important; animation:none!important; }
 .landing-quest-headline span { animation:none!important; }
-.landing-page .landing-reveal,.landing-page .landing-reveal.is-visible { opacity:1; transform:none; transition:none; will-change:auto; }
 html[data-performance="lite"] .magic-fireflies,
 html[data-performance="lite"] .landing-ambient,
 html[data-performance="lite"] .landing-arcane-layer { display:none!important; }
@@ -1438,18 +1437,25 @@ html[data-performance="lite"] .quest-nav-item.is-active { animation:none!importa
 .landing-hero > div:last-child { position:relative; z-index:1; }
 .landing-cta { position:relative; overflow:hidden; }
 
-/* Disable the remaining landing-only motion layers on every device. */
-.landing-hero > div:first-of-type:not(.landing-ambient),
-.landing-hero > div:last-child,
-.landing-hero > div:last-child::after,
-.landing-page .landing-reveal .card,
-.landing-proof,
-.landing-cta::before,
-.landing-footer .text-gold\/75 { animation:none!important; }
+
+
+/* Restore the landing-page scroll reveals and lightweight decorative motion. */
+.landing-page .landing-reveal { will-change: transform, opacity; }
 .landing-page .landing-section .card,
 .landing-page #features .card,
-.landing-page .landing-faq .card { transition:none!important; }
+.landing-page .landing-faq .card { transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease; }
 .landing-page .landing-section .card:hover,
 .landing-page #features .card:hover,
-.landing-page .landing-faq .card:hover { transform:none!important; box-shadow:none!important; }
-.landing-page .btn::after,.landing-page .btn-alt::after { display:none!important; }
+.landing-page .landing-faq .card:hover { transform: translateY(-3px); }
+@media (max-width: 767px) {
+  .landing-page .landing-reveal { will-change: auto; }
+  .landing-page .landing-section .card,
+  .landing-page #features .card,
+  .landing-page .landing-faq .card { transition-duration: .18s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .landing-reveal { opacity: 1!important; transform: none!important; transition: none!important; }
+  .landing-page .landing-section .card,
+  .landing-page #features .card,
+  .landing-page .landing-faq .card { transition: none!important; }
+}
