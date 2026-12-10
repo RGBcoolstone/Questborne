@@ -36,9 +36,9 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
           <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-xs font-bold text-amber-200">{regions.filter((r) => r.done).length}/{regions.length} landmarks cleared</span>
         </div>
 
-        <div data-tour="adventure-map" className="questborne-atlas relative isolate min-h-[430px] overflow-hidden bg-[#182b2b] sm:min-h-[540px]" aria-label="Interactive illustrated fantasy world map">
-          <div className="absolute inset-0 origin-center transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
-            <svg className="questborne-atlas-art absolute inset-0 h-full w-full" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
+        <div data-tour="adventure-map" className="questborne-atlas atlas-map-scroll relative isolate min-h-[430px] overflow-x-auto overflow-y-hidden bg-[#182b2b] sm:min-h-[540px]" aria-label="Interactive illustrated fantasy world map">
+          <div className="atlas-map-canvas absolute inset-0 origin-center transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
+            <svg className="questborne-atlas-art absolute inset-0 h-full w-full" viewBox="0 0 1000 600" preserveAspectRatio="none" role="img" aria-hidden="true">
               <defs>
                 <linearGradient id="atlas-paper" x2="0.15" y2="1"><stop stopColor="#e9d9ad"/><stop offset=".52" stopColor="#d5c08e"/><stop offset="1" stopColor="#b99d6c"/></linearGradient>
                 <linearGradient id="atlas-sea" x2="1" y2="1"><stop stopColor="#648b89"/><stop offset="1" stopColor="#315d61"/></linearGradient>
