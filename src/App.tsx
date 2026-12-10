@@ -31,6 +31,7 @@ const Tutor = lazy(() => import('./components/Tutor'));
 const TrainingGrounds = lazy(() => import('./components/TrainingGrounds'));
 const Tutorial = lazy(() => import('./components/Tutorial'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+const Settings = lazy(() => import('./components/Settings'));
 import { mockExam, reviewQuiz } from './lib/api';
 import { checkAdminAccess } from './lib/admin';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
@@ -43,7 +44,7 @@ import { load, save } from './lib/storage';
 import { TAB_LABEL, TAB_ORDER, UNLOCK_HINT, unlockedTabs, type Tab } from './lib/unlock';
 import type { Course, CourseContext, ExamResult, Game, HistItem, Player, Progress, Q, SavedCourse } from './types';
 
-type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick' | 'admin';
+type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick' | 'admin' | 'settings';
 type Stored = { course: Course; ctx: CourseContext };
 
 const EMPTY: Game = { xp: 0, streak: 0, last: '', badges: [] };
@@ -557,6 +558,14 @@ export default function App() {
   // ---------- accounts ----------
   const startSession = () => { setView('setup'); };
   const signOut = () => { void firebaseSignOut().then(() => setAuth('landing')).catch((e: unknown) => toast(e instanceof Error ? e.message : 'Could not sign out.')); };
+  const deleteAccount = async (idToken: string) => {
+    const response = await fetch('/api/delete-account', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) });
+    const result = await response.json().catch(() => ({})) as { error?: string };
+    if (!response.ok) throw new Error(result.error || 'Account deletion failed.');
+    await firebaseSignOut();
+    ['qb_email','qb_player','qb_game','qb_course','qb_hist','qb_saved','qb_progress','qb_visited','qb_tutorial_seen','qb_pending_player_name'].forEach(key => window.localStorage.removeItem(key));
+    setSession(false); setUserId(null); setCloudReady(false); setIsAdmin(false); setAuth('landing'); setView('setup');
+  };
   const onSocial = (p: Profile) => {
     entrancePending.current = true;
     if (signedIn && cloudReady) {
@@ -612,7 +621,7 @@ export default function App() {
         />
       ) : (
         <>
-          <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} onAdmin={isAdmin ? () => setView('admin') : undefined} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} />
+          <Header game={game} player={player} onSignOut={signedIn ? signOut : undefined} onAdmin={isAdmin ? () => setView('admin') : undefined} onSettings={signedIn ? () => setView('settings') : undefined} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} />
           <main className={`mx-auto px-4 pb-28 sm:px-5 md:pb-16 ${
   signedIn
     ? 'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:gap-8'
@@ -639,11 +648,13 @@ export default function App() {
                       </button>
                     ))}
                     <button type="button" onClick={() => setShowTutorial(true)} className="quest-nav-item rounded-full border border-gold/50 px-3 py-2 text-xs font-bold text-gold sm:px-4 sm:text-sm">? Take the tour</button>
+                    <button type="button" aria-current={shown === 'settings'} onClick={() => setView('settings')} className={`quest-nav-item rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${shown === 'settings' ? 'is-active' : 'border-gold/50 text-gold'}`}>⚙ Settings</button>
                     {nextLocked && <span className="quest-nav-unlock">🔒 {TAB_LABEL[nextLocked]} · {UNLOCK_HINT[nextLocked]}</span>}
                   </div>
                 </nav>
                 <div className="min-w-0">
                 {shown === 'admin' && isAdmin && <AdminDashboard />}
+                {shown === 'settings' && <Settings email={email} player={player} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); }} onDelete={deleteAccount} onBack={() => setView('setup')} />}
                 {shown === 'setup' && <><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} onNavigate={openTab} />}
                 {shown === 'adventure' && <><div className="pt-5"><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Explore the world</p><h2 className="mt-1 text-3xl sm:text-4xl">Adventure Map</h2><p className="mt-2 text-sm text-mute">Your learning journey, regions, campaign progress and daily missions.</p></div><AdventureMap game={game} course={course} prog={prog} onNavigate={openTab} /></>}
