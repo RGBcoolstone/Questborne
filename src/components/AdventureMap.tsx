@@ -90,6 +90,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#59452f" strokeWidth="27" strokeLinecap="round" strokeLinejoin="round" opacity=".5"/>
               <path className="atlas-travel-road" d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#b78b53" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#f0d8a2" strokeWidth="2" strokeDasharray="4 13" strokeLinecap="round"/>
+              <path className="atlas-route-glints" d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#fff0c8" strokeWidth="1.2" strokeDasharray="1 22" strokeLinecap="round" opacity=".72"/>
               <g fill="#67583c" fontFamily="Georgia,serif" fontStyle="italic" opacity=".82">
                 <text x="75" y="105" fontSize="20" letterSpacing="3">WHISPERING WOOD</text>
                 <text x="480" y="42" fontSize="17" letterSpacing="3">THE HIGH SPINES</text>
