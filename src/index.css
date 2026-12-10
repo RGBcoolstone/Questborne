@@ -1472,3 +1472,46 @@ button,a,[role="button"] { touch-action:manipulation; }
 @media (prefers-reduced-motion:reduce) {
   .landing-quest-kicker,.landing-quest-kicker::after,.landing-quest-headline::after,.landing-quest-headline span { animation:none!important; }
 }
+
+
+/* A single travelling arcane beam sweeps across the entire landing viewport. */
+.landing-page::after {
+  content:"";
+  position:fixed;
+  z-index:2;
+  pointer-events:none;
+  top:0;
+  bottom:0;
+  left:-34vw;
+  width:30vw;
+  min-width:180px;
+  max-width:440px;
+  background:linear-gradient(105deg,
+    transparent 0%,
+    rgba(112,91,255,.025) 22%,
+    rgba(117,204,255,.10) 43%,
+    rgba(255,244,211,.24) 50%,
+    rgba(132,190,255,.09) 57%,
+    rgba(151,112,255,.025) 78%,
+    transparent 100%);
+  filter:blur(9px);
+  opacity:0;
+  transform:skewX(-17deg);
+  animation:landing-world-sweep 12s cubic-bezier(.42,0,.25,1) infinite;
+  mix-blend-mode:screen;
+}
+@keyframes landing-world-sweep {
+  0%,12% { left:-38vw; opacity:0; }
+  19% { opacity:.72; }
+  47% { opacity:.48; }
+  62%,100% { left:112vw; opacity:0; }
+}
+/* Keep the same page-wide effect gentle on low-power devices. */
+html[data-performance="lite"] .landing-page::after {
+  animation-duration:18s;
+  filter:blur(5px);
+  opacity:.55;
+}
+@media (prefers-reduced-motion:reduce) {
+  .landing-page::after { animation:none!important; display:none!important; }
+}
