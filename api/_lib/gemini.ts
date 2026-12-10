@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 
-export type ApiRequest = { method?: string; body?: Record<string, unknown> };
+export type ApiRequest = { method?: string; headers?: Record<string, string | string[] | undefined>; body?: Record<string, unknown> };
 export type ApiResponse = {
   status: (code: number) => ApiResponse;
   json: (body: unknown) => void;
