@@ -12,7 +12,6 @@ const Gandalf = lazy(() => import('./components/Gandalf'));
 const GuideTip = lazy(() => import('./components/GuideTip'));
 const Header = lazy(() => import('./components/Header'));
 const Landing = lazy(() => import('./components/Landing'));
-const AcademyEntrance = lazy(() => import('./components/AcademyEntrance'));
 const Armory = lazy(() => import('./components/Armory'));
 const ClassHall = lazy(() => import('./components/ClassHall'));
 const Lesson = lazy(() => import('./components/Lesson'));
@@ -25,7 +24,6 @@ const Review = lazy(() => import('./components/Review'));
 const Saved = lazy(() => import('./components/Saved'));
 const Setup = lazy(() => import('./components/Setup'));
 const SignIn = lazy(() => import('./components/SignIn'));
-const Splash = lazy(() => import('./components/Splash'));
 const Squad = lazy(() => import('./components/Squad'));
 const Tutor = lazy(() => import('./components/Tutor'));
 const TrainingGrounds = lazy(() => import('./components/TrainingGrounds'));
@@ -53,10 +51,7 @@ const INTERVALS = [2, 5, 12];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function App() {
-  const [splash, setSplash] = useState(true);
   const [showTutorial, setShowTutorial] = useState(false);
-  const [showAcademyGate, setShowAcademyGate] = useState(false);
-  const entrancePending = useRef(false);
   const [session, setSession] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
@@ -96,7 +91,8 @@ export default function App() {
     const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     const lowPower = device.connection?.saveData === true
       || (typeof device.deviceMemory === 'number' && device.deviceMemory <= 4)
-      || (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4);
+      || (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4)
+      || window.matchMedia('(max-width: 900px)').matches;
     document.documentElement.dataset.performance = lowPower ? 'lite' : 'full';
     return () => { delete document.documentElement.dataset.performance; };
   }, []);
@@ -109,21 +105,6 @@ export default function App() {
     checkAdminAccess().then(value => { if (active) setIsAdmin(value); });
     return () => { active = false; };
   }, [signedIn, cloudReady, userId]);
-
-  useEffect(() => {
-    if (!signedIn || !cloudReady) return;
-    if (entrancePending.current) {
-      entrancePending.current = false;
-      setShowAcademyGate(true);
-    } else if (window.localStorage.getItem('qb_tutorial_seen') !== '1') {
-      setShowTutorial(true);
-    }
-  }, [signedIn, cloudReady]);
-
-  const finishAcademyEntrance = () => {
-    setShowAcademyGate(false);
-    if (window.localStorage.getItem('qb_tutorial_seen') !== '1') setShowTutorial(true);
-  };
 
   const closeTutorial = () => {
     window.localStorage.setItem('qb_tutorial_seen', '1');
@@ -568,11 +549,6 @@ export default function App() {
     setSession(false); setUserId(null); setCloudReady(false); setIsAdmin(false); setAuth('landing'); setView('setup');
   };
   const onSocial = (p: Profile) => {
-    entrancePending.current = true;
-    if (signedIn && cloudReady) {
-      entrancePending.current = false;
-      setShowAcademyGate(true);
-    }
     if (p.name) window.localStorage.setItem('qb_pending_player_name', p.name);
     const keep = email === p.email && player.avatar.startsWith('data:') ? player.avatar : p.picture || player.avatar || diceUrl('adventurer', randomSeeds(1)[0]);
     const next: Player = { name: p.name || p.email.split('@')[0], avatar: keep };
@@ -612,8 +588,6 @@ export default function App() {
     <Suspense fallback={<div className="min-h-screen grid place-items-center bg-night px-6 text-center text-gold" role="status"><div><div className="text-3xl">✦</div><p className="mt-3 font-semibold">Preparing the Academy…</p><p className="mt-1 text-xs text-mute">Loading this chamber</p></div></div>}>
     <>
       <CookieNotice />
-      {splash && <Splash onDone={() => setSplash(false)} />}
-      {showAcademyGate && <AcademyEntrance onDone={finishAcademyEntrance} />}
       {onLanding ? (
         <Landing
           onSignUp={() => setAuth('signup')}
