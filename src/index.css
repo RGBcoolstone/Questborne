@@ -1562,3 +1562,23 @@ html[data-performance="lite"] .atlas-landmark[aria-pressed="true"] .atlas-landma
 @media(prefers-reduced-motion:reduce) {
   .gandalf-quick-action { transition:none; }
 }
+
+/* Academy atlas: course completion is painted directly onto the travel road. */
+.questborne-atlas .atlas-route-progress {
+  stroke: #f7d77f;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset .65s cubic-bezier(.2,.75,.25,1);
+  pointer-events: none;
+}
+.atlas-journey-progress {
+  color: #f3d58f;
+  font-weight: 800;
+  letter-spacing: .035em;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .questborne-atlas .atlas-route-progress { transition: none; }
+}
+html[data-performance="lite"] .questborne-atlas .atlas-route-progress { transition: none; }
