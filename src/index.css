@@ -1701,3 +1701,22 @@ html[data-performance="lite"] .qb-dashboard-action:hover { transform:none; }
 @media (prefers-reduced-motion: reduce) {
   .quest-nav-more-item { transition: none; }
 }
+
+
+/* Fix: the horizontal nav scroller was clipping the expandable More menu. */
+.quest-nav-inner { overflow: visible !important; }
+.quest-nav-more-menu { z-index: 1200; }
+@media (max-width: 767px) {
+  .quest-nav-inner { overflow: visible !important; }
+  .quest-nav-more-menu {
+    position: fixed;
+    right: .75rem;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    top: auto;
+    width: min(25rem, calc(100vw - 1.5rem));
+    max-height: min(65dvh, 28rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 1200;
+  }
+}
