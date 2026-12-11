@@ -38,8 +38,8 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
     const canvas = mapCanvasRef.current;
     if (!viewport || !canvas) return;
     const region = regions.find((item) => item.id === selectedId) ?? regions[0];
-    const left = (region.x / 100) * canvas.scrollWidth - viewport.clientWidth / 2;
-    const top = (region.y / 100) * canvas.scrollHeight - viewport.clientHeight / 2;
+    const left = (region.x / 100) * viewport.scrollWidth - viewport.clientWidth / 2;
+    const top = (region.y / 100) * viewport.scrollHeight - viewport.clientHeight / 2;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     viewport.scrollTo({
       left: Math.max(0, Math.min(left, viewport.scrollWidth - viewport.clientWidth)),
@@ -81,7 +81,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
           </button>)}
         </nav>
         <div ref={mapScrollRef} data-tour="adventure-map" className="questborne-atlas atlas-map-scroll relative isolate min-h-[430px] overflow-auto bg-[#182b2b] sm:min-h-[540px]" role="region" aria-label="Scrollable interactive illustrated fantasy world map" tabIndex={0}>
-          <div ref={mapCanvasRef} className="atlas-map-canvas absolute left-0 top-0" style={{ "--atlas-zoom": zoom } as CSSProperties}>
+          <div ref={mapCanvasRef} className="atlas-map-canvas absolute left-0 top-0 origin-top-left transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
             <svg className={`questborne-atlas-art absolute inset-0 h-full w-full ${isNight ? "atlas-is-night" : "atlas-is-day"}`} viewBox="0 0 1000 600" preserveAspectRatio="none" role="img" aria-hidden="true">
               <defs>
                 <linearGradient id="atlas-paper" x2="0.15" y2="1"><stop stopColor="#e9d9ad"/><stop offset=".52" stopColor="#d5c08e"/><stop offset="1" stopColor="#b99d6c"/></linearGradient>
