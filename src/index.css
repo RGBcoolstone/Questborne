@@ -2020,3 +2020,62 @@ html[data-performance="lite"] .questborne-atlas .atlas-seasonal-details * { anim
   .questborne-atlas .atlas-landmark.is-frontier .atlas-landmark-stone { animation:none!important; }
 }
 html[data-performance="lite"] .questborne-atlas .atlas-landmark.is-frontier .atlas-landmark-stone { animation:none!important; }
+
+
+/* Mobile atlas travel rail: jump to a realm without hunting through a wide map. */
+.atlas-mobile-journey { display:none; }
+@media(max-width:767px) {
+  .atlas-mobile-journey {
+    display:flex;
+    align-items:center;
+    gap:.45rem;
+    overflow-x:auto;
+    padding:.7rem .85rem;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    background:linear-gradient(100deg,rgba(12,17,30,.98),rgba(27,24,42,.98));
+    scrollbar-width:thin;
+    scrollbar-color:rgba(224,184,74,.45) transparent;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+  }
+  .atlas-mobile-journey-label {
+    flex:0 0 auto;
+    margin-right:.15rem;
+    color:#d8b96d;
+    font-size:.53rem;
+    font-weight:1000;
+    letter-spacing:.15em;
+  }
+  .atlas-mobile-stop {
+    display:flex;
+    min-height:38px;
+    flex:0 0 auto;
+    align-items:center;
+    gap:.38rem;
+    padding:.42rem .62rem;
+    border:1px solid rgba(204,192,224,.18);
+    border-radius:999px;
+    background:rgba(255,255,255,.045);
+    color:#ded9ee;
+    font-size:.64rem;
+    font-weight:800;
+    white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease;
+  }
+  .atlas-mobile-stop>span { font-size:.85rem; }
+  .atlas-mobile-stop.is-active {
+    border-color:rgba(255,224,151,.72);
+    background:linear-gradient(110deg,rgba(224,184,74,.2),rgba(116,87,245,.2));
+    color:#fff0c4;
+    box-shadow:inset 0 0 0 1px rgba(255,224,151,.1);
+  }
+  .atlas-mobile-stop.is-sealed:not(.is-active) { color:#9d9bb0; }
+  .atlas-mobile-stop:focus-visible { outline:2px solid #f5df9b; outline-offset:2px; }
+  .questborne-atlas.atlas-map-scroll { scroll-behavior:smooth; scroll-snap-type:x proximity; }
+  .questborne-atlas.atlas-map-scroll:focus-visible { outline:2px solid rgba(245,223,155,.75); outline-offset:-3px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .atlas-mobile-stop { transition:none; }
+  .questborne-atlas.atlas-map-scroll { scroll-behavior:auto; }
+}
+html[data-performance="lite"] .atlas-mobile-stop { transition:none; }
