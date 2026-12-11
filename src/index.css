@@ -1889,3 +1889,57 @@ html[data-performance="lite"] .qb-course-progress-track i { transition:none; }
   .questborne-atlas .atlas-region-glow { transition:none; }
 }
 html[data-performance="lite"] .questborne-atlas .atlas-region-glow { transition:none; }
+
+
+/* Living atlas: motion stays on paint-only properties for budget devices. */
+.questborne-atlas .atlas-route-glints {
+  animation:atlas-road-glimmer 8s linear infinite;
+}
+.questborne-atlas .atlas-water {
+  animation:atlas-water-shimmer 9s ease-in-out infinite alternate;
+}
+.questborne-atlas .atlas-region-glow {
+  animation:atlas-region-breathe 7s ease-in-out infinite alternate;
+}
+.questborne-atlas .atlas-region-academy { animation-delay:-2s; }
+.questborne-atlas .atlas-region-mountains { animation-delay:-4s; }
+.questborne-atlas .atlas-region-citadel { animation-delay:-6s; }
+.questborne-atlas .atlas-landmark[aria-pressed="false"]:not(:disabled) .atlas-landmark-stone {
+  animation:atlas-marker-lantern 4.8s ease-in-out infinite;
+}
+.questborne-atlas .atlas-landmark:nth-of-type(2) .atlas-landmark-stone { animation-delay:-1.2s; }
+.questborne-atlas .atlas-landmark:nth-of-type(3) .atlas-landmark-stone { animation-delay:-2.4s; }
+.questborne-atlas .atlas-landmark:nth-of-type(4) .atlas-landmark-stone { animation-delay:-3.6s; }
+@keyframes atlas-road-glimmer {
+  to { stroke-dashoffset:-92; }
+}
+@keyframes atlas-water-shimmer {
+  from { opacity:.62; }
+  to { opacity:.9; }
+}
+@keyframes atlas-region-breathe {
+  from { opacity:.58; }
+  to { opacity:.88; }
+}
+@keyframes atlas-marker-lantern {
+  0%,100% { filter:brightness(1) drop-shadow(0 0 0 rgba(255,220,145,0)); }
+  50% { filter:brightness(1.12) drop-shadow(0 0 7px rgba(255,220,145,.25)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .questborne-atlas .atlas-route-glints,
+  .questborne-atlas .atlas-water,
+  .questborne-atlas .atlas-region-glow,
+  .questborne-atlas .atlas-landmark[aria-pressed="false"]:not(:disabled) .atlas-landmark-stone {
+    animation:none!important;
+  }
+}
+html[data-performance="lite"] .questborne-atlas .atlas-route-glints,
+html[data-performance="lite"] .questborne-atlas .atlas-water,
+html[data-performance="lite"] .questborne-atlas .atlas-region-glow,
+html[data-performance="lite"] .questborne-atlas .atlas-landmark[aria-pressed="false"]:not(:disabled) .atlas-landmark-stone {
+  animation:none!important;
+}
+@media(max-width:767px) {
+  .questborne-atlas .atlas-route-glints { animation-duration:12s; }
+  .questborne-atlas .atlas-water { animation-duration:12s; }
+}
