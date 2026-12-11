@@ -1868,3 +1868,24 @@ html[data-performance="lite"] .qb-course-progress-track i { transition:none; }
 .atlas-landmark[aria-pressed="true"] .atlas-landmark-stone{border-color:#ffe08b;box-shadow:0 0 0 3px rgba(255,224,139,.18),0 0 22px rgba(224,184,74,.28)}
 .atlas-landmark[aria-pressed="true"]>span:last-child{border-color:rgba(255,224,139,.65);background:rgba(20,17,34,.96)}
 @media(max-width:420px){.atlas-expedition-intel strong{font-size:.7rem}}
+
+
+/* Region identity for the Academy atlas: four distinct, low-cost SVG atmospheres. */
+.questborne-atlas .atlas-region-atmospheres { mix-blend-mode:multiply; }
+.questborne-atlas .atlas-region-glow { opacity:.78; transition:opacity .35s ease; }
+.questborne-atlas .atlas-region-runes { opacity:.62; }
+.questborne-atlas .atlas-region-labels text {
+  paint-order:stroke;
+  stroke:#e4d5af;
+  stroke-width:3px;
+  stroke-linejoin:round;
+  opacity:.88;
+}
+.questborne-atlas .atlas-forest-runes { filter:drop-shadow(0 1px 1px rgba(32,64,38,.18)); }
+.questborne-atlas .atlas-academy-runes { filter:drop-shadow(0 1px 2px rgba(132,91,35,.2)); }
+.questborne-atlas .atlas-mountain-runes { filter:drop-shadow(0 1px 2px rgba(56,76,98,.2)); }
+.questborne-atlas .atlas-citadel-runes { filter:drop-shadow(0 1px 2px rgba(63,39,72,.24)); }
+@media (prefers-reduced-motion:reduce) {
+  .questborne-atlas .atlas-region-glow { transition:none; }
+}
+html[data-performance="lite"] .questborne-atlas .atlas-region-glow { transition:none; }
