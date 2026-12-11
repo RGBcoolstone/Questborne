@@ -1777,3 +1777,60 @@ html[data-performance="lite"] .qb-dashboard-action:hover { transform:none; }
 @media (max-width: 420px) {
   .qb-score-chart-labels { margin-inline: .5rem; font-size: .58rem; }
 }
+
+
+/* Dashboard milestone path and active-course progress */
+.qb-milestones-panel { overflow:hidden; }
+.qb-milestone-total { display:flex; align-items:center; gap:.55rem; color:#c8c3df; font-size:.7rem; font-weight:700; }
+.qb-milestone-total svg { width:48px; height:48px; flex:0 0 48px; }
+.qb-milestone-list { display:grid; gap:.6rem; }
+.qb-milestone-row {
+  display:flex; min-width:0; align-items:center; gap:.85rem;
+  border:1px solid rgba(164,155,208,.16); border-radius:13px;
+  padding:.8rem .9rem; background:rgba(8,12,32,.58);
+}
+.qb-milestone-symbol {
+  display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center;
+  border:1px solid rgba(164,155,208,.28); border-radius:12px;
+  color:#c5bddf; background:rgba(116,87,245,.09); font-size:1rem; font-weight:900;
+}
+.qb-milestone-row.is-complete {
+  border-color:rgba(110,220,174,.32);
+  background:linear-gradient(100deg,rgba(40,112,91,.13),rgba(8,12,32,.58));
+}
+.qb-milestone-row.is-complete .qb-milestone-symbol {
+  border-color:rgba(110,220,174,.48); color:#8de6bd;
+  background:rgba(68,177,133,.12);
+}
+.qb-milestone-state {
+  flex:0 0 auto; border:1px solid rgba(164,155,208,.2);
+  border-radius:999px; padding:.28rem .55rem; color:#aaa5c4;
+  font-size:.62rem; font-weight:800; white-space:nowrap;
+}
+.qb-milestone-row.is-complete .qb-milestone-state {
+  border-color:rgba(110,220,174,.3); color:#8de6bd;
+}
+.qb-course-progress {
+  border:1px solid rgba(224,184,74,.22); border-radius:14px;
+  padding:1rem; background:linear-gradient(135deg,rgba(54,43,96,.3),rgba(8,12,32,.65));
+}
+.qb-course-progress-track {
+  height:11px; overflow:hidden; border:1px solid rgba(255,255,255,.06);
+  border-radius:999px; background:rgba(164,155,208,.13);
+}
+.qb-course-progress-track i {
+  display:block; height:100%; border-radius:inherit;
+  background:linear-gradient(90deg,#7659ed,#b49aff 55%,#e0b84a);
+  box-shadow:0 0 12px rgba(166,139,255,.32);
+  transition:width .55s cubic-bezier(.2,.75,.25,1);
+}
+@media(max-width:480px) {
+  .qb-milestone-row { gap:.65rem; padding:.7rem; }
+  .qb-milestone-symbol { width:34px; height:34px; flex-basis:34px; }
+  .qb-milestone-state { font-size:.58rem; padding:.25rem .45rem; }
+  .qb-course-progress { padding:.85rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .qb-course-progress-track i { transition:none; }
+}
+html[data-performance="lite"] .qb-course-progress-track i { transition:none; }
