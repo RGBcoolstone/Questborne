@@ -1967,3 +1967,21 @@ html[data-performance="lite"] .questborne-atlas-art .atlas-night-sky { transitio
 @media(prefers-reduced-motion:reduce) { .questborne-atlas .atlas-fog { animation:none; opacity:.18; } }
 html[data-performance="lite"] .questborne-atlas .atlas-fog { animation:none; opacity:.14; }
 @media(max-width:767px) { .questborne-atlas .atlas-fog { animation-duration:28s; } }
+
+
+
+/* Seasonal atlas identities: four distinct palettes, static details, no extra UI or heavy effects. */
+.questborne-atlas .atlas-seasonal-details { pointer-events:none; }
+.questborne-atlas .atlas-season-autumn { opacity:.88; filter:drop-shadow(0 1px 1px rgba(105,54,26,.2)); }
+.questborne-atlas .atlas-season-spring { opacity:.9; filter:drop-shadow(0 1px 2px rgba(156,83,125,.22)); }
+.questborne-atlas .atlas-season-frost { opacity:.82; filter:drop-shadow(0 0 4px rgba(174,225,244,.48)); }
+.questborne-atlas .atlas-season-embers { opacity:.72; filter:drop-shadow(0 0 5px rgba(235,130,75,.48)); }
+.questborne-atlas .atlas-citadel-shadow { mix-blend-mode:multiply; }
+.questborne-atlas-art.atlas-is-night .atlas-season-frost { opacity:1; }
+.questborne-atlas-art.atlas-is-night .atlas-season-embers { opacity:.95; filter:drop-shadow(0 0 7px rgba(255,120,66,.72)); }
+.questborne-atlas-art.atlas-is-night .atlas-season-autumn,
+.questborne-atlas-art.atlas-is-night .atlas-season-spring { opacity:.72; }
+@media(prefers-reduced-motion:reduce) {
+  .questborne-atlas .atlas-seasonal-details * { animation:none!important; }
+}
+html[data-performance="lite"] .questborne-atlas .atlas-seasonal-details * { animation:none!important; }
