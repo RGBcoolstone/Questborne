@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { analyseLearningProgress, askTutor, type LearningInsights, type TutorReply } from '../lib/api';
-import type { Course, HistItem } from '../types';
+import type { Course } from '../types';
 import type { Tab } from '../lib/unlock';
 
 type Props = {
@@ -9,7 +9,6 @@ type Props = {
   lang: string;
   view: string;
   playerName: string;
-  history: HistItem[];
   onNavigate: (tab: Tab) => void;
   onStartTour: () => void;
 };
@@ -50,7 +49,7 @@ export default function Gandalf({ course, notes, lang, view, playerName, history
     setInsightBusy(true);
     setInsightError('');
     try {
-      const result = await analyseLearningProgress(history, course?.title ?? 'Your studies');
+      const result = await analyseLearningProgress();
       setInsights(result);
     } catch (e) {
       setInsightError(e instanceof Error ? e.message : 'Gandalf could not analyse your progress.');
@@ -154,6 +153,7 @@ export default function Gandalf({ course, notes, lang, view, playerName, history
                   </div>}
                   {!!insights.strengths.length && <div className="mt-3"><b className="text-xs text-emerald-200">Strengths</b><ul className="mt-1 list-disc pl-4 text-xs leading-5 text-white/75">{insights.strengths.map(item => <li key={item}>{item}</li>)}</ul></div>}
                   {!!insights.weakTopics.length && <div className="mt-3"><b className="text-xs text-amber-200">Topics to strengthen</b><ul className="mt-1 space-y-1 text-xs text-white/75">{insights.weakTopics.map(item => <li key={item.topic}>{item.topic} <span className="text-white/40">· {item.misses} recorded misses</span></li>)}</ul></div>}
+                  {!!insights.recentResults?.length && <div className="mt-3"><b className="text-xs text-sky-200">Recent exam progress</b><ul className="mt-1 space-y-1 text-xs text-white/75">{insights.recentResults.map((item, index) => <li key={`${item.date}-${index}`} className="flex items-center justify-between gap-3"><span className="min-w-0 truncate">{item.title}</span><b className="shrink-0 text-white">{item.percent}%</b></li>)}</ul></div>}
                   <div className="mt-3"><b className="text-xs text-violet-200">Your next study steps</b><ul className="mt-1 space-y-2 text-xs text-white/75">{insights.plan.map((item, index) => <li key={index}><span className="font-semibold text-white">{item.day} · {item.duration}</span><br />{item.focus}</li>)}</ul></div>
                 </section>
               )}
