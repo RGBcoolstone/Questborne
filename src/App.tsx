@@ -548,7 +548,12 @@ export default function App() {
     save('qb_hist', h);
     const rev = [...(ref.current.rev ?? [])];
     weak.forEach((w) => {
-      if (!rev.some((r) => r.topic === w && r.title === course.title)) rev.push({ topic: w, title: course.title, due: Date.now() + INTERVALS[0] * 864e5, step: 0, text: ctx.text.slice(0, 6000) });
+      if (!rev.some((r) => r.topic === w && r.title === course.title)) {
+        const topicStat = topicStats.find((stat) => stat.topic === w);
+        const accuracy = topicStat && topicStat.attempted ? topicStat.correct / topicStat.attempted : 0;
+        const firstDelayDays = accuracy < 0.4 ? 1 : INTERVALS[0];
+        rev.push({ topic: w, title: course.title, due: Date.now() + firstDelayDays * 864e5, step: 0, text: ctx.text.slice(0, 6000) });
+      }
     });
     commit({ ...ref.current, rev });
     if (score === items.length) badge('perfect');
@@ -580,23 +585,28 @@ export default function App() {
   const finishReview = (ans: (number | null)[]) => {
     if (!quick) return;
     const good = ans.filter((a, k) => a === quick.qs[k].answer).length;
+    const accuracy = quick.qs.length ? good / quick.qs.length : 0;
     const reviewItem = ref.current.rev?.[quick.i];
     const reviewKey = `${reviewItem?.title ?? 'review'}::${reviewItem?.topic ?? quick.i}::${reviewItem?.step ?? 0}`;
     const reviewClaims = ref.current.reviewClaims ?? [];
-    if (good >= Math.ceil(quick.qs.length / 2) && !reviewClaims.includes(reviewKey)) {
+    if (accuracy >= 0.6 && !reviewClaims.includes(reviewKey)) {
       commit({ ...ref.current, reviewClaims: [...reviewClaims, reviewKey] });
-      addXP(45 + 8 * good, 'Review mastered');
+      addXP(35 + 6 * good, 'Revision progress');
     }
     const rev = [...(ref.current.rev ?? [])];
-    const r = { ...rev[quick.i] };
-    if (good >= Math.ceil(quick.qs.length / 2)) {
+    const r = { ...rev[quick.i], lastScore: Math.round(accuracy * 100), lastReviewed: Date.now() };
+    if (accuracy >= 0.8) {
       r.step += 1;
       if (r.step >= INTERVALS.length) rev.splice(quick.i, 1);
       else {
         r.due = Date.now() + INTERVALS[r.step] * 864e5;
         rev[quick.i] = r;
       }
+    } else if (accuracy >= 0.6) {
+      r.due = Date.now() + 2 * 864e5;
+      rev[quick.i] = r;
     } else {
+      r.step = 0;
       r.due = Date.now() + 864e5;
       rev[quick.i] = r;
     }
@@ -785,7 +795,7 @@ export default function App() {
           {toasts[0]}
         </div>
       )}
-      {signedIn && <Gandalf course={course} notes={ctx.text} lang={ctx.lang} view={view} playerName={player.name} onNavigate={openTab} onStartTour={() => setShowTutorial(true)} />}
+      {signedIn && <Gandalf course={course} notes={ctx.text} lang={ctx.lang} view={view} playerName={player.name} reviewItems={game.rev ?? []} onNavigate={openTab} onStartTour={() => setShowTutorial(true)} />}
       {signedIn && showTutorial && <Tutorial onClose={closeTutorial} onNavigate={openTab} />}
       {levelUp && <LevelUp n={levelUp.n} title={levelUp.title} avatar={player.avatar} onClose={() => setLevelUp(null)} />}
     </>
