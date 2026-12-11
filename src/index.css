@@ -1985,3 +1985,38 @@ html[data-performance="lite"] .questborne-atlas .atlas-fog { animation:none; opa
   .questborne-atlas .atlas-seasonal-details * { animation:none!important; }
 }
 html[data-performance="lite"] .questborne-atlas .atlas-seasonal-details * { animation:none!important; }
+
+
+/* Active expedition frontier: make the next reachable landmark unmistakable. */
+.questborne-atlas .atlas-landmark.is-frontier .atlas-landmark-stone {
+  border-color:#ffe29a;
+  box-shadow:0 0 0 4px rgba(255,220,139,.2),0 0 24px rgba(255,194,91,.42),inset 0 0 14px rgba(255,230,166,.12);
+}
+.questborne-atlas .atlas-landmark.is-frontier .atlas-frontier-tag {
+  position:absolute;
+  z-index:2;
+  top:-.55rem;
+  left:50%;
+  transform:translateX(-50%);
+  padding:.2rem .48rem;
+  border:1px solid rgba(255,232,175,.8);
+  border-radius:999px;
+  background:linear-gradient(135deg,#f5d98d,#a87935);
+  color:#251b13;
+  font-size:.52rem;
+  font-weight:1000;
+  letter-spacing:.16em;
+  line-height:1.2;
+  box-shadow:0 2px 12px rgba(0,0,0,.35),0 0 13px rgba(255,211,116,.28);
+}
+.questborne-atlas .atlas-landmark.is-frontier[aria-pressed="false"] .atlas-landmark-stone {
+  animation:atlas-frontier-beacon 3.6s ease-in-out infinite;
+}
+@keyframes atlas-frontier-beacon {
+  0%,100% { filter:brightness(1); }
+  50% { filter:brightness(1.2) drop-shadow(0 0 9px rgba(255,213,125,.5)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .questborne-atlas .atlas-landmark.is-frontier .atlas-landmark-stone { animation:none!important; }
+}
+html[data-performance="lite"] .questborne-atlas .atlas-landmark.is-frontier .atlas-landmark-stone { animation:none!important; }
