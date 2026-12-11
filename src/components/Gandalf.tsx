@@ -46,6 +46,9 @@ export default function Gandalf({ course, notes, lang, view, playerName, reviewI
   const [insightError, setInsightError] = useState('');
   const [autoSpeak, setAutoSpeak] = useState(() => window.localStorage.getItem('qb_gandalf_auto_speak') === 'true');
   const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [voiceVolume, setVoiceVolume] = useState(() => Number(window.localStorage.getItem('qb_gandalf_voice_volume') ?? 85));
   const bottom = useRef<HTMLDivElement>(null);
   const guide = GUIDE[view] ?? FALLBACK;
 
@@ -65,10 +68,11 @@ export default function Gandalf({ course, notes, lang, view, playerName, reviewI
   const stopSpeaking = () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setSpeaking(false);
+    setPaused(false);
   };
 
   const speak = (text: string) => {
-    if (!('speechSynthesis' in window) || !text.trim()) return;
+    if (!('speechSynthesis' in window) || !text.trim() || muted) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     const voices = window.speechSynthesis.getVoices();
@@ -77,10 +81,10 @@ export default function Gandalf({ course, notes, lang, view, playerName, reviewI
     utterance.lang = englishVoice?.lang ?? 'en-GB';
     utterance.rate = 0.88;
     utterance.pitch = 0.82;
-    utterance.volume = 1;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    utterance.volume = Math.max(0, Math.min(1, voiceVolume / 100));
+    utterance.onstart = () => { setSpeaking(true); setPaused(false); };
+    utterance.onend = () => { setSpeaking(false); setPaused(false); };
+    utterance.onerror = () => { setSpeaking(false); setPaused(false); };
     window.speechSynthesis.speak(utterance);
   };
 
@@ -151,14 +155,21 @@ export default function Gandalf({ course, notes, lang, view, playerName, reviewI
               <p className="text-[11px] text-violet-100/75">Your academy guide · Study companion</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <button type="button" className="rounded-lg border border-white/15 px-2 py-1.5 text-[10px] text-white/75 hover:bg-white/10" onClick={toggleAutoSpeak} aria-pressed={autoSpeak} title="Automatically read Gandalf's replies">{autoSpeak ? 'Auto voice on' : 'Auto voice off'}</button>
-              <button type="button" className="rounded-lg border border-amber-200/25 px-2 py-1.5 text-[10px] text-amber-100 hover:bg-amber-200/10" onClick={() => speaking ? stopSpeaking() : speak(mode === 'guide' ? `${guide.title}. ${playerName ? playerName + ', ' : ''}${guide.text}` : [...messages].reverse().find(line => line.role === 'wizard')?.text ?? 'Well met, scholar. What shall we unravel today?')} title={speaking ? 'Stop voice playback' : 'Read Gandalf aloud'}>{speaking ? 'Stop' : 'Speak'}</button>
+              <button className="gandalf-close" onClick={() => { stopSpeaking(); setOpen(false); }} aria-label="Close Gandalf">×</button>
               <button className="gandalf-close" onClick={() => { stopSpeaking(); setOpen(false); }} aria-label="Close Gandalf">×</button>
             </div>
           </div>
           <div className="gandalf-tabs">
             <button className={mode === 'guide' ? 'active' : ''} onClick={() => setMode('guide')}>Guide me</button>
             <button className={mode === 'study' ? 'active' : ''} onClick={() => setMode('study')}>Study with me</button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2">
+            <button type="button" className="rounded-lg border border-white/15 px-2 py-1.5 text-[10px] text-white/75 hover:bg-white/10" onClick={toggleAutoSpeak} aria-pressed={autoSpeak}>{autoSpeak ? 'Auto voice on' : 'Auto voice off'}</button>
+            <button type="button" className="rounded-lg border border-amber-200/25 px-2 py-1.5 text-[10px] text-amber-100 hover:bg-amber-200/10" onClick={() => speak(mode === 'guide' ? `${guide.title}. ${playerName ? playerName + ', ' : ''}${guide.text}` : [...messages].reverse().find(line => line.role === 'wizard')?.text ?? 'Well met, scholar. What shall we unravel today?')}>Replay voice</button>
+            <button type="button" disabled={!speaking && !paused} className="rounded-lg border border-white/15 px-2 py-1.5 text-[10px] text-white/75 disabled:opacity-35" onClick={() => { if (!('speechSynthesis' in window)) return; if (paused) { window.speechSynthesis.resume(); setPaused(false); } else { window.speechSynthesis.pause(); setPaused(true); } }}>{paused ? 'Resume' : 'Pause'}</button>
+            <button type="button" disabled={!speaking && !paused} className="rounded-lg border border-white/15 px-2 py-1.5 text-[10px] text-white/75 disabled:opacity-35" onClick={stopSpeaking}>Stop</button>
+            <button type="button" className="rounded-lg border border-white/15 px-2 py-1.5 text-[10px] text-white/75" onClick={() => { setMuted(value => { const next = !value; if (next) stopSpeaking(); return next; }); }}>{muted ? 'Unmute' : 'Mute'}</button>
+            <label className="ml-auto flex items-center gap-2 text-[10px] text-white/55">Volume <input aria-label="Gandalf voice volume" type="range" min="0" max="100" value={voiceVolume} className="w-16 accent-amber-300" onChange={event => { const value = Number(event.target.value); setVoiceVolume(value); window.localStorage.setItem('qb_gandalf_voice_volume', String(value)); }} /></label>
           </div>
           {mode === 'guide' ? (
             <div className="gandalf-body">
