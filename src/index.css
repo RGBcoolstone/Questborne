@@ -2137,3 +2137,5 @@ html[data-performance="lite"] .questborne-atlas .atlas-season-embers,
 html[data-performance="lite"] .questborne-atlas .atlas-selected-route {
   filter:none!important;
 }
+
+html[data-performance="lite"] .questborne-atlas .atlas-map-canvas { transition:none!important; }
