@@ -1610,3 +1610,32 @@ html[data-performance="lite"] .questborne-atlas .atlas-route-progress { transiti
   .landing-menu-toggle { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { .landing-menu-toggle { transition:none; } }
+
+
+/* Dashboard study shortcuts: clear tap targets, restrained rune accents, compact on mobile. */
+.qb-dashboard-actions { min-width:0; }
+.qb-dashboard-action {
+  display:flex; min-width:0; min-height:76px; align-items:center; gap:12px;
+  border:1px solid rgba(224,184,74,.25); border-radius:14px; padding:13px 14px;
+  color:#f4edff; background:linear-gradient(145deg,rgba(48,43,89,.78),rgba(13,18,43,.92));
+  text-align:left; box-shadow:inset 0 1px rgba(255,255,255,.035);
+  transition:border-color .18s ease,transform .18s ease,background .18s ease;
+}
+.qb-dashboard-action:hover { transform:translateY(-2px); border-color:rgba(244,213,143,.72); background:linear-gradient(145deg,rgba(69,56,116,.85),rgba(17,22,50,.96)); }
+.qb-dashboard-action:focus-visible { outline:2px solid #f3d58f; outline-offset:3px; }
+.qb-dashboard-action b { font-size:.86rem; line-height:1.3; }
+.qb-dashboard-action small { margin-top:3px; color:rgba(224,224,240,.68); font-size:.7rem; line-height:1.35; overflow-wrap:anywhere; }
+.qb-dashboard-action-icon {
+  display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center;
+  border:1px solid rgba(224,184,74,.35); border-radius:11px;
+  color:#f5d995; background:rgba(224,184,74,.09); font-size:1.15rem;
+}
+.qb-dashboard-action-primary { border-color:rgba(224,184,74,.5); background:linear-gradient(135deg,rgba(103,77,160,.42),rgba(24,26,58,.96)); }
+@media(max-width:639px) {
+  .qb-dashboard-actions { grid-template-columns:1fr; }
+  .qb-dashboard-action { min-height:64px; }
+  .qb-dashboard-action small { font-size:.72rem; }
+}
+@media(prefers-reduced-motion:reduce) { .qb-dashboard-action { transition:none; } .qb-dashboard-action:hover { transform:none; } }
+html[data-performance="lite"] .qb-dashboard-action { transition:none; }
+html[data-performance="lite"] .qb-dashboard-action:hover { transform:none; }
