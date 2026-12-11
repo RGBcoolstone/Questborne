@@ -29,7 +29,7 @@ export async function buildCourse(p: { text: string; stuck: string; lang: string
   return d;
 }
 export const mockExam = (text: string) => post<Q[]>('/api/mock', { text });
-export const reviewQuiz = (topic: string, text: string) => post<Q[]>('/api/review', { topic, text });
+export const reviewQuiz = (topic: string, text: string, missedQuestions: { question: string; options: string[]; correctAnswer: string; explanation: string; chosenAnswer: string | null }[] = []) => post<Q[]>('/api/review', { topic, text, missedQuestions });
 export const explainBack = (p: { title: string; lesson: string; answer: string; lang: string }) => post<Brief>('/api/explain', p);
 export const careerPaths = (programme: string) => post<CareerMap>('/api/careers', { programme });
 
