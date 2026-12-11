@@ -27,6 +27,46 @@ export function validQuestion(q: any) {
     typeof q.why === 'string';
 }
 
+function parseModelJson(raw: string): any {
+  const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/i, '');
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    // Models sometimes emit regex/LaTeX backslashes inside JSON strings without escaping them.
+    let repaired = '';
+    let inString = false;
+    for (let i = 0; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (!inString) {
+        repaired += ch;
+        if (ch === '"') inString = true;
+        continue;
+      }
+      if (ch === '"') {
+        repaired += ch;
+        inString = false;
+        continue;
+      }
+      if (ch === '\\') {
+        const next = cleaned[i + 1] ?? '';
+        if ('"\\/bfnrt'.includes(next)) {
+          repaired += ch + next;
+          i++;
+        } else if (next === 'u' && /^[0-9a-fA-F]{4}$/.test(cleaned.slice(i + 2, i + 6))) {
+          repaired += cleaned.slice(i, i + 6);
+          i += 5;
+        } else {
+          repaired += '\\\\';
+        }
+        continue;
+      }
+      const code = ch.charCodeAt(0);
+      repaired += code < 0x20 ? (ch === '\n' ? '\\n' : ch === '\r' ? '\\r' : ch === '\t' ? '\\t' : ' ') : ch;
+    }
+    return JSON.parse(repaired);
+  }
+}
+
 export async function generateJson(prompt: string, maxOutputTokens = 6000): Promise<any> {
   const ai = getClient();
   if (!ai) throw new Error('MISSING_GEMINI_KEY');
@@ -44,7 +84,7 @@ export async function generateJson(prompt: string, maxOutputTokens = 6000): Prom
       });
 
       if (!response.text) throw new Error('EMPTY_GEMINI_RESPONSE');
-      return JSON.parse(response.text);
+      return parseModelJson(response.text);
     } catch (error: any) {
       const status = error?.status ?? error?.code;
       const temporary = [429, 500, 502, 503, 504].includes(Number(status));
