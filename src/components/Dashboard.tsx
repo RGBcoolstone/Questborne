@@ -33,6 +33,13 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
   const recent = [...hist].slice(-6);
   const recentHistory = [...hist].reverse().slice(0, 5);
   const earnedBadges = game.badges.filter((id) => BADGES[id]);
+  const milestones = [
+    { label: 'First course generated', done: prog.built, detail: 'Create your learning path', symbol: '✦' },
+    { label: 'First lesson completed', done: prog.lesson, detail: 'Complete a lesson in your course', symbol: '◇' },
+    { label: 'Boss exam defeated', done: prog.boss, detail: 'Put your knowledge to the test', symbol: '♜' },
+  ];
+  const milestonesDone = milestones.filter((item) => item.done).length;
+  const milestonePct = Math.round(milestonesDone / milestones.length * 100);
 
   return (
     <div className="qb-dashboard">
@@ -156,37 +163,53 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
         )}
       </section>
 
-      <section className="card">
-        <h3 className="text-2xl">Learning milestones</h3>
-        <div className="mt-3 space-y-3">
-          {[
-            ['First course generated', prog.built],
-            ['First lesson completed', prog.lesson],
-            ['Boss exam defeated', prog.boss],
-          ].map(([label, done]) => (
-            <div key={String(label)} className="flex items-center gap-3 rounded-lg bg-night p-3">
-              <span className={done ? 'text-mint' : 'text-mute'} aria-hidden="true">{done ? '✓' : '○'}</span>
-              <span className={done ? 'font-semibold' : 'text-mute'}>{label}</span>
-              <span className="ml-auto text-xs text-mute">{done ? 'Completed' : 'Not yet'}</span>
+      <section className="card qb-milestones-panel">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-gold">Your journey</p>
+            <h3 className="mt-1 text-2xl">Learning milestones</h3>
+            <p className="mt-1 text-sm text-mute">Small victories build a powerful scholar.</p>
+          </div>
+          <div className="qb-milestone-total" aria-label={`${milestonesDone} of ${milestones.length} milestones complete`}>
+            <svg viewBox="0 0 48 48" role="img" aria-hidden="true">
+              <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(180,174,215,.2)" strokeWidth="4" />
+              <circle cx="24" cy="24" r="19" fill="none" stroke="#e0b84a" strokeWidth="4" strokeLinecap="round" strokeDasharray="119.38" strokeDashoffset={119.38 * (1 - milestonePct / 100)} transform="rotate(-90 24 24)" />
+              <text x="24" y="28" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="800">{milestonePct}%</text>
+            </svg>
+            <span>{milestonesDone}/{milestones.length} complete</span>
+          </div>
+        </div>
+        <div className="qb-milestone-list mt-5">
+          {milestones.map((item, index) => (
+            <div key={item.label} className={`qb-milestone-row ${item.done ? 'is-complete' : ''}`}>
+              <span className="qb-milestone-symbol" aria-hidden="true">{item.done ? '✓' : item.symbol}</span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-sm">{item.label}</b>
+                <small className="mt-1 block text-xs text-mute">{item.done ? 'Milestone achieved' : item.detail}</small>
+              </span>
+              <span className="qb-milestone-state">{item.done ? 'Earned' : `Step ${index + 1}`}</span>
             </div>
           ))}
         </div>
-        <div className="mt-4 rounded-xl border border-line bg-night p-4">
+        <div className="qb-course-progress mt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs text-mute">Current course progress</p>
-              <p className="mt-1 truncate font-semibold">{course?.title ?? 'No active course yet'}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-gold">Active course</p>
+              <p className="mt-1 truncate font-semibold">{course?.title ?? 'Your next adventure starts here'}</p>
             </div>
-            {course && <p className="font-display text-xl font-extrabold text-gold">{lessonPct}%</p>}
+            {course && <strong className="font-display text-2xl text-gold">{lessonPct}%</strong>}
           </div>
           {course ? (
             <>
-              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-line">
-                <i className="block h-full rounded-full bg-gradient-to-r from-violet to-gold transition-all duration-700" style={{ width: `${lessonPct}%` }} />
+              <div className="qb-course-progress-track mt-3" role="progressbar" aria-label="Course lesson completion" aria-valuemin={0} aria-valuemax={lessonTotal} aria-valuenow={completedLessons}>
+                <i style={{ width: `${lessonPct}%` }} />
               </div>
-              <p className="mt-2 text-xs text-mute">{completedLessons} of {lessonTotal} lessons completed</p>
+              <div className="mt-2 flex items-center justify-between gap-2 text-xs text-mute">
+                <span>{completedLessons} of {lessonTotal} lessons completed</span>
+                <span>{Math.max(0, lessonTotal - completedLessons)} remaining</span>
+              </div>
             </>
-          ) : <p className="mt-2 text-xs text-mute">Generate or open a course to start tracking lesson completion.</p>}
+          ) : <p className="mt-2 text-xs text-mute">Generate or open a course to track your lesson progress here.</p>}
         </div>
       </section>
 
