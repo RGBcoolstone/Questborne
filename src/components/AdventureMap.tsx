@@ -80,8 +80,8 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
             <span>{region.open ? region.icon : '🔒'}</span><b>{index + 1}. {region.name}</b>
           </button>)}
         </nav>
-        <div ref={mapScrollRef} data-tour="adventure-map" className="questborne-atlas atlas-map-scroll relative isolate min-h-[430px] overflow-x-auto overflow-y-hidden bg-[#182b2b] sm:min-h-[540px]" aria-label="Interactive illustrated fantasy world map" tabIndex={0}>
-          <div className="atlas-map-canvas absolute inset-0 origin-center transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
+        <div ref={mapScrollRef} data-tour="adventure-map" className="questborne-atlas atlas-map-scroll relative isolate min-h-[430px] overflow-auto bg-[#182b2b] sm:min-h-[540px]" role="region" aria-label="Scrollable interactive illustrated fantasy world map" tabIndex={0}>
+          <div ref={mapCanvasRef} className="atlas-map-canvas absolute left-0 top-0" style={{ "--atlas-zoom": zoom } as CSSProperties}>
             <svg className={`questborne-atlas-art absolute inset-0 h-full w-full ${isNight ? "atlas-is-night" : "atlas-is-day"}`} viewBox="0 0 1000 600" preserveAspectRatio="none" role="img" aria-hidden="true">
               <defs>
                 <linearGradient id="atlas-paper" x2="0.15" y2="1"><stop stopColor="#e9d9ad"/><stop offset=".52" stopColor="#d5c08e"/><stop offset="1" stopColor="#b99d6c"/></linearGradient>
