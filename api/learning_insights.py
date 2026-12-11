@@ -162,6 +162,8 @@ class handler(BaseHTTPRequestHandler):
             return self._send(200, _analyse(history, "Your studies"))
         except (ValueError, TypeError, json.JSONDecodeError):
             return self._send(400, {"error": "The learning history could not be read."})
+        except Exception:
+            return self._send(503, {"error": "Your cloud learning profile is temporarily unavailable. Please try again."})
 
     def do_GET(self):
         return self._send(405, {"error": "Method not allowed."})
