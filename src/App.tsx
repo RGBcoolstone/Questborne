@@ -48,6 +48,25 @@ type Stored = { course: Course; ctx: CourseContext };
 const EMPTY: Game = { xp: 0, streak: 0, last: '', badges: [] };
 const NOBODY: Player = { name: '', avatar: diceUrl('adventurer', 'questborne') };
 const INTERVALS = [2, 5, 12];
+
+type Misconception = { question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number; lastSeen: number };
+const questionSimilarity = (a: string, b: string) => {
+  const words = (value: string) => new Set(value.toLowerCase().replace(/[^\\p{L}\\p{N} ]/gu, ' ').split(/\\s+/).filter(word => word.length > 3));
+  const left = words(a), right = words(b);
+  if (!left.size || !right.size) return 0;
+  const overlap = [...left].filter(word => right.has(word)).length;
+  return overlap / (left.size + right.size - overlap);
+};
+const updateMisconceptions = (history: Misconception[] = [], misses: Omit<Misconception, 'occurrences' | 'lastSeen'>[]) => {
+  const next = [...history];
+  misses.forEach(miss => {
+    const match = next.find(item => questionSimilarity(item.question, miss.question) >= 0.38);
+    if (match) { match.occurrences += 1; match.lastSeen = Date.now(); match.chosenAnswer = miss.chosenAnswer; match.correctAnswer = miss.correctAnswer; match.explanation = miss.explanation; match.question = miss.question; }
+    else next.push({ ...miss, occurrences: 1, lastSeen: Date.now() });
+  });
+  return next.sort((a, b) => b.occurrences - a.occurrences || b.lastSeen - a.lastSeen).slice(0, 8);
+};
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function App() {
@@ -584,7 +603,7 @@ export default function App() {
     setBusy({ msg: 'Preparing your reviewâ€¦' });
     setView('busy');
     try {
-      setQuick({ i, qs: await reviewQuiz(r.topic, r.text || ctx.text, r.missedQuestions ?? []) });
+      setQuick({ i, qs: await reviewQuiz(r.topic, r.text || ctx.text, r.missedQuestions ?? [], r.misconceptions ?? []) });
       setView('quick');
     } catch (e) {
       fail(e, 'Couldnâ€™t prepare the review.');
@@ -604,6 +623,7 @@ export default function App() {
     const rev = [...(ref.current.rev ?? [])];
     const r = { ...rev[quick.i], lastScore: Math.round(accuracy * 100), lastReviewed: Date.now() };
     const newlyMissed = quick.qs.map((question, index) => ({ question: question.q, options: question.options, correctAnswer: question.options[question.answer] ?? '', explanation: question.why, chosenAnswer: ans[index] === null || ans[index] === undefined ? null : question.options[ans[index]!] ?? null })).filter((_, index) => ans[index] !== quick.qs[index].answer).slice(0, 8);
+    r.misconceptions = updateMisconceptions(r.misconceptions ?? [], newlyMissed.map(({ question, chosenAnswer, correctAnswer, explanation }) => ({ question, chosenAnswer, correctAnswer, explanation })));
     r.missedQuestions = newlyMissed.length ? newlyMissed : accuracy >= 0.8 ? [] : (r.missedQuestions ?? []);
     if (accuracy >= 0.8) {
       r.step += 1;
