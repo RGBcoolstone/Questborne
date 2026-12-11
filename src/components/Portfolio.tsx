@@ -33,6 +33,23 @@ export default function Portfolio({ game, hist, course }: { game: Game; hist: Hi
     <>
       <PageHead title="Career and portfolio" sub="See where your course can take you, and keep proof of what you’ve done." />
       <GuideTip>Career paths are ideas to explore, not promises. Check real job listings too.</GuideTip>
+      <section className="qb-trophy-vault" aria-labelledby="qb-trophy-title">
+        <div className="qb-trophy-heading">
+          <div><p className="qb-trophy-kicker">THE HALL OF HONOUR</p><h2 id="qb-trophy-title">Achievements &amp; trophies</h2><p>Every badge marks a milestone in your academy journey.</p></div>
+          <div className="qb-trophy-count"><strong>{game.badges.length}</strong><span>/{Object.keys(BADGES).length} earned</span></div>
+        </div>
+        <div className="qb-trophy-grid">
+          {Object.entries(BADGES).map(([id, title], index) => {
+            const earned = game.badges.includes(id);
+            const symbols: Record<string, string> = { first: '✦', perfect: '♛', streak3: '🔥', scholar: '✧', combo5: '⚡', quests: '⚔', boss: '🏆' };
+            return <article key={id} className={`qb-trophy-card ${earned ? 'is-earned' : 'is-locked'}`}>
+              <div className="qb-trophy-medal" aria-hidden="true"><span>{symbols[id] ?? '✧'}</span></div>
+              <div className="qb-trophy-info"><span className="qb-trophy-number">RELIC {String(index + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{earned ? 'Milestone achieved' : 'Yet to be claimed'}</p></div>
+              <span className="qb-trophy-status" aria-label={earned ? 'Earned' : 'Locked'}>{earned ? '✓' : '◈'}</span>
+            </article>;
+          })}
+        </div>
+      </section>
       <div className="card">
         <h3 className="text-2xl">Career paths</h3>
         <input className="input mt-2" aria-label="Programme" placeholder="Your course or programme" value={programme} onChange={(e) => setProgramme(e.target.value)} />
