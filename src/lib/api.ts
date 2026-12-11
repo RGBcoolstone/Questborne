@@ -36,7 +36,7 @@ export const careerPaths = (programme: string) => post<CareerMap>('/api/careers'
 export type TutorReply = { answer: string; followUp: string };
 export type TutorTurn = { role: 'user' | 'assistant'; text: string };
 export type TutorMode = 'chat' | 'explain' | 'example' | 'quiz' | 'summary';
-export const askTutor = (p: { title: string; notes: string; question: string; mode?: TutorMode; history?: TutorTurn[]; lang: string }) => post<TutorReply>('/api/tutor', p);
+export const askTutor = (p: { title: string; notes: string; question: string; mode?: TutorMode; history?: TutorTurn[]; lang: string; learningContext?: { accuracy: number | null; trend: string; weakTopics: string[]; strengths: string[] } }) => post<TutorReply>('/api/tutor', p);
 export async function extractOfficeText(file: File): Promise<{ text: string; truncated: boolean }> {
   if (file.size > 3 * 1024 * 1024) throw new Error('Keep Word and PowerPoint files under 3 MB.');
   const bytes = new Uint8Array(await file.arrayBuffer());
