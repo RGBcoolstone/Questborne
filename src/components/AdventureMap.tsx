@@ -246,7 +246,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
             <button type="button" onClick={() => setZoom((z) => Math.max(.9, +(z - .1).toFixed(1)))} className="atlas-zoom-control h-7 w-7 rounded-full text-white hover:bg-white/15" aria-label="Zoom out">−</button>
             <span className="min-w-10 text-center text-[9px] font-bold text-white">{Math.round(zoom * 100)}%</span>
             <button type="button" onClick={() => setZoom((z) => Math.min(1.3, +(z + .1).toFixed(1)))} className="h-7 w-7 rounded-full text-white hover:bg-white/15" aria-label="Zoom in">+</button>
-            <button type="button" onClick={() => { setZoom(1); setSelectedId('gate'); }} className="atlas-zoom-reset rounded-full px-2 py-1 text-[9px] font-bold text-amber-200 hover:bg-white/15">Reset</button>
+            <button type="button" onClick={() => { setZoom(1); focusLandmark(regions[0]); }} className="atlas-zoom-reset rounded-full px-2 py-1 text-[9px] font-bold text-amber-200 hover:bg-white/15">Reset</button>
           </div>
           <div className="absolute left-3 top-3 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 text-[9px] font-bold tracking-wider text-white/80 backdrop-blur sm:left-5 sm:top-5">MAP 01 / 05</div>
         </div>
@@ -265,7 +265,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => onNavigate(selected.destination)} disabled={!selected.open && selected.id !== 'gate'} className="btn atlas-travel-button disabled:cursor-not-allowed disabled:opacity-40">{selected.open || selected.id === 'gate' ? selected.action : 'Complete earlier missions to unlock'}</button>
-          <button type="button" onClick={() => setSelectedId('gate')} className="btn-alt atlas-return-button">Back to starting point</button>
+          <button type="button" onClick={() => focusLandmark(regions[0])} className="btn-alt atlas-return-button">Back to starting point</button>
         </div>
       </section>
 
