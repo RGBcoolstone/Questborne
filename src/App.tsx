@@ -51,7 +51,7 @@ const INTERVALS = [2, 5, 12];
 
 type Misconception = { question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number; lastSeen: number };
 const questionSimilarity = (a: string, b: string) => {
-  const words = (value: string) => new Set(value.toLowerCase().replace(/[^\\p{L}\\p{N} ]/gu, ' ').split(/\\s+/).filter(word => word.length > 3));
+  const words = (value: string) => new Set(value.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(word => word.length > 3));
   const left = words(a), right = words(b);
   if (!left.size || !right.size) return 0;
   const overlap = [...left].filter(word => right.has(word)).length;
