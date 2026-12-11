@@ -52,6 +52,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function App() {
   const [showTutorial, setShowTutorial] = useState(false);
+  const [showMoreNav, setShowMoreNav] = useState(false);
   const [session, setSession] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -621,16 +622,35 @@ export default function App() {
               )
             ) : (
               <>
-                <nav data-tour="academy-navigation" className="quest-nav lg:col-span-2" aria-label="Sections">
+                <nav data-tour="academy-navigation" className="quest-nav lg:col-span-2" aria-label="Main navigation">
                   <div className="quest-nav-inner">
-                    {TAB_ORDER.filter((t) => un[t]).map((t) => (
-                      <button key={t} aria-current={shown === t} onClick={() => openTab(t)} className={`quest-nav-item relative rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${shown === t ? 'is-active' : ''}`}>
-                        {TAB_LABEL[t]}
-                        {t !== 'setup' && !visited.includes(t) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_10px_#e0b84a]" aria-label="New" />}
+                    {([
+                      ['setup', 'Learn'],
+                      ['dashboard', 'Progress'],
+                      ['adventure', 'Adventure'],
+                      ['tutor', 'Gandalf'],
+                    ] as const).map(([tab, label]) => (
+                      <button key={tab} type="button" aria-current={shown === tab ? 'page' : undefined} onClick={() => { setShowMoreNav(false); openTab(tab); }} className={`quest-nav-item relative rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${shown === tab ? 'is-active' : ''}`}>
+                        {label}
+                        {tab !== 'setup' && !visited.includes(tab) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_10px_#e0b84a]" aria-label="New" />}
                       </button>
                     ))}
-                    <button type="button" onClick={() => setShowTutorial(true)} className="quest-nav-item rounded-full border border-gold/50 px-3 py-2 text-xs font-bold text-gold sm:px-4 sm:text-sm">? Take the tour</button>
-                    <button type="button" aria-current={shown === 'settings'} onClick={() => setView('settings')} className={`quest-nav-item rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${shown === 'settings' ? 'is-active' : 'border-gold/50 text-gold'}`}>⚙ Settings</button>
+                    <button type="button" aria-expanded={showMoreNav} aria-haspopup="true" aria-current={showMoreNav || (shown !== 'setup' && shown !== 'dashboard' && shown !== 'adventure' && shown !== 'tutor') ? 'page' : undefined} onClick={() => setShowMoreNav((open) => !open)} className={`quest-nav-item quest-nav-more-trigger rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${showMoreNav || (shown !== 'setup' && shown !== 'dashboard' && shown !== 'adventure' && shown !== 'tutor') ? 'is-active' : ''}`}>
+                      <span aria-hidden="true">☰</span> More
+                    </button>
+                    {showMoreNav && (
+                      <div className="quest-nav-more-menu" role="menu" aria-label="More destinations">
+                        {TAB_ORDER.filter((t) => !(['setup', 'dashboard', 'adventure', 'tutor'] as Tab[]).includes(t) && un[t]).map((t) => (
+                          <button key={t} type="button" role="menuitem" onClick={() => { setShowMoreNav(false); openTab(t); }} className={`quest-nav-more-item ${shown === t ? 'is-active' : ''}`}>
+                            <span>{TAB_LABEL[t]}</span>
+                            {t !== 'setup' && !visited.includes(t) && <span className="quest-nav-new-dot" aria-label="New" />}
+                          </button>
+                        ))}
+                        <button type="button" role="menuitem" onClick={() => { setShowMoreNav(false); setShowTutorial(true); }} className="quest-nav-more-item">? Take the tour</button>
+                        <button type="button" role="menuitem" aria-current={shown === 'settings' ? 'page' : undefined} onClick={() => { setShowMoreNav(false); setView('settings'); }} className={`quest-nav-more-item ${shown === 'settings' ? 'is-active' : ''}`}>⚙ Settings</button>
+                        {isAdmin && <button type="button" role="menuitem" onClick={() => { setShowMoreNav(false); setView('admin'); }} className={`quest-nav-more-item ${shown === 'admin' ? 'is-active' : ''}`}>Academy Command Centre</button>}
+                      </div>
+                    )}
                     {nextLocked && <span className="quest-nav-unlock">🔒 {TAB_LABEL[nextLocked]} · {UNLOCK_HINT[nextLocked]}</span>}
                   </div>
                 </nav>
