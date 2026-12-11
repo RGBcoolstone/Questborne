@@ -130,6 +130,13 @@ export default function Gandalf({ course, notes, lang, view, playerName, history
                 <button type="button" className="gandalf-quick-action" disabled={busy} onClick={() => void ask('Create concise revision notes from my current study material.', 'summary')}>
                   <span aria-hidden="true">▤</span> Summarise
                 </button>
+                <button type="button" className="gandalf-quick-action" disabled={busy} onClick={() => {
+                  const topics = insights?.weakTopics.map(item => item.topic) ?? [];
+                  const target = topics.length ? topics.join(', ') : 'the most important concepts in my current course';
+                  void ask(`Give me an adaptive practice question focused on ${target}. Ask one question at a time, wait for my answer, then explain any mistake and adjust the next question's difficulty.`, 'quiz');
+                }}>
+                  <span aria-hidden="true">✦</span> Adaptive practice
+                </button>
               </div>
               <button type="button" className="gandalf-action secondary mt-3 w-full" disabled={insightBusy} onClick={() => void analyseProgress()}>
                 {insightBusy ? 'Reading your learning record…' : '✦ Analyse my learning progress'}
