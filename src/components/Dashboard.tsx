@@ -105,21 +105,47 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
         </div>
         {recent.length ? (
           <>
-            <div className="mt-5 flex h-36 items-end gap-2 sm:gap-3" aria-label="Recent exam scores">
-              {recent.map((item, index) => {
-                const pct = item.total ? Math.round(item.score / item.total * 100) : 0;
-                return (
-                  <div key={`${item.title}-${item.date}-${index}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-                    <span className="text-xs font-bold">{pct}%</span>
-                    <div className="flex h-24 w-full items-end overflow-hidden rounded-t-md bg-line">
-                      <i className="block w-full rounded-t-md bg-gradient-to-t from-violet to-gold transition-all duration-700" style={{ height: `${Math.max(pct, 3)}%` }} />
-                    </div>
-                    <span className="w-full truncate text-center text-[10px] text-mute">{item.date}</span>
-                  </div>
-                );
-              })}
+            <div className="qb-score-chart mt-5" role="img" aria-label={`Exam score trend: ${recent.map((item) => `${item.date}, ${item.total ? Math.round(item.score / item.total * 100) : 0} percent`).join('; ')}`}>
+              <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="qb-score-line" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#8b75ff" />
+                    <stop offset="100%" stopColor="#e0b84a" />
+                  </linearGradient>
+                  <linearGradient id="qb-score-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#8b75ff" stopOpacity=".24" />
+                    <stop offset="100%" stopColor="#8b75ff" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {[20, 80, 140].map((y) => <line key={y} x1="24" y1={y} x2="576" y2={y} stroke="rgba(180,174,215,.18)" strokeDasharray="4 7" />)}
+                {[100, 50, 0].map((value, index) => <text key={value} x="2" y={24 + index * 60} fill="#aaa5c4" fontSize="10">{value}</text>)}
+                {(() => {
+                  const points = recent.map((item, index) => ({
+                    x: recent.length === 1 ? 300 : 30 + index * (540 / (recent.length - 1)),
+                    y: 140 - (item.total ? item.score / item.total * 120 : 0),
+                    pct: item.total ? Math.round(item.score / item.total * 100) : 0,
+                  }));
+                  const line = points.map((point) => `${point.x},${point.y}`).join(' ');
+                  const area = `30,140 ${line} 570,140`;
+                  return (
+                    <>
+                      <polygon points={area} fill="url(#qb-score-fill)" />
+                      <polyline points={line} fill="none" stroke="url(#qb-score-line)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                      {points.map((point, index) => (
+                        <g key={index}>
+                          <circle cx={point.x} cy={point.y} r="7" fill="#17152f" stroke="#e0b84a" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+                          <text x={point.x} y={Math.max(13, point.y - 13)} textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700">{point.pct}%</text>
+                        </g>
+                      ))}
+                    </>
+                  );
+                })()}
+              </svg>
             </div>
-            <p className="mt-3 text-xs text-mute">Showing your latest {recent.length} attempts, oldest to newest.</p>
+            <div className="qb-score-chart-labels" aria-hidden="true">
+              {recent.map((item, index) => <span key={`${item.date}-${index}`}>{item.date}</span>)}
+            </div>
+            <p className="mt-3 text-xs text-mute">Showing your latest {recent.length} attempts, oldest to newest. The line tracks your score percentage.</p>
           </>
         ) : (
           <div className="mt-4 rounded-xl bg-night p-5 text-center">
