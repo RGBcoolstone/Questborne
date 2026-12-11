@@ -3,6 +3,8 @@ import { QUESTS, questsFor } from '../lib/game';
 import type { Course, Game, Progress } from '../types';
 import type { Tab } from '../lib/unlock';
 
+const ROUTE_PATH = "M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402";
+
 type Region = { id: string; icon: string; name: string; detail: string; x: number; y: number; open: boolean; done: boolean; description: string; destination: Tab; action: string };
 
 export default function AdventureMap({ game, course, prog, onNavigate }: { game: Game; course: Course | null; prog: Progress; onNavigate: (tab: Tab) => void }) {
@@ -11,6 +13,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
     ? [...new Set((prog.completedLessons?.[course.title] ?? []).filter((index) => index >= 0 && index < course.lessons.length))].length
     : 0;
   const total = course?.lessons.length ?? 0;
+  const routeProgress = total > 0 ? Math.round((completed / total) * 100) : 0;
   const allLessonsDone = total > 0 && completed >= total;
   const regions: Region[] = [
     { id: 'gate', icon: '🏰', name: 'Academy Gate', detail: 'Your journey begins', x: 12, y: 72, open: true, done: true, description: 'Return to the Academy entrance to create a new course, upload your notes, and choose your next learning campaign.', destination: 'setup', action: 'Enter the Academy' },
@@ -87,10 +90,11 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
                 <path d="M40 75q40-25 80 0t80 0M50 92q40-25 80 0t80 0M650 420q42-28 84 0t84 0M665 440q42-28 84 0t84 0"/>
                 <path d="M350 440q38-22 76 0t76 0M355 457q38-22 76 0t76 0"/>
               </g>
-              <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#59452f" strokeWidth="27" strokeLinecap="round" strokeLinejoin="round" opacity=".5"/>
-              <path className="atlas-travel-road" d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#b78b53" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#f0d8a2" strokeWidth="2" strokeDasharray="4 13" strokeLinecap="round"/>
-              <path className="atlas-route-glints" d="M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402" fill="none" stroke="#fff0c8" strokeWidth="1.2" strokeDasharray="1 22" strokeLinecap="round" opacity=".72"/>
+              <path d={ROUTE_PATH} fill="none" stroke="#59452f" strokeWidth="27" strokeLinecap="round" strokeLinejoin="round" opacity=".5"/>
+              <path className="atlas-travel-road" d={ROUTE_PATH} fill="none" stroke="#b78b53" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round"/>
+              <path className="atlas-route-progress" d={ROUTE_PATH} pathLength="100" fill="none" stroke="#f7d77f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="100" strokeDashoffset={100 - routeProgress} aria-hidden="true"/>
+              <path d={ROUTE_PATH} fill="none" stroke="#f0d8a2" strokeWidth="2" strokeDasharray="4 13" strokeLinecap="round"/>
+              <path className="atlas-route-glints" d={ROUTE_PATH} fill="none" stroke="#fff0c8" strokeWidth="1.2" strokeDasharray="1 22" strokeLinecap="round" opacity=".72"/>
               <g fill="#67583c" fontFamily="Georgia,serif" fontStyle="italic" opacity=".82">
                 <text x="75" y="105" fontSize="20" letterSpacing="3">WHISPERING WOOD</text>
                 <text x="480" y="42" fontSize="17" letterSpacing="3">THE HIGH SPINES</text>
@@ -133,7 +137,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
           </div>
           <div className="absolute left-3 top-3 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 text-[9px] font-bold tracking-wider text-white/80 backdrop-blur sm:left-5 sm:top-5">MAP 01 / 05</div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-black/20 px-4 py-3 text-[10px] text-slate-400 sm:px-6"><span>✦ Gold = cleared · Violet = accessible · Grey = sealed</span><span>Tap a landmark to explore it.</span></div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-black/20 px-4 py-3 text-[10px] text-slate-400 sm:px-6"><span>✦ Gold = cleared · Violet = accessible · Grey = sealed</span><span className="atlas-journey-progress" aria-live="polite">Journey progress: {routeProgress}%</span></div>
       </section>
 
       <section className="atlas-selected-panel rounded-2xl border border-amber-300/25 bg-gradient-to-br from-[#211d27] to-[#11151b] p-4 shadow-xl sm:p-5" aria-live="polite">
