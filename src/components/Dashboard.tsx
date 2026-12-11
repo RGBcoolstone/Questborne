@@ -60,6 +60,24 @@ export default function Dashboard({ game, hist, course, prog, player, onNavigate
         </div>
       </section>
 
+      <section className="qb-dashboard-actions mt-4 grid gap-3 sm:grid-cols-3" aria-label="Study shortcuts">
+        <button type="button" className="qb-dashboard-action qb-dashboard-action-primary" onClick={() => onNavigate('setup')}>
+          <span className="qb-dashboard-action-icon" aria-hidden="true">✦</span>
+          <span className="min-w-0 text-left"><b className="block">Continue learning</b><small className="block">{course ? course.title : 'Build your first course'}</small></span>
+          <span className="ml-auto" aria-hidden="true">›</span>
+        </button>
+        <button type="button" className="qb-dashboard-action" onClick={() => onNavigate('tutor')}>
+          <span className="qb-dashboard-action-icon" aria-hidden="true">☼</span>
+          <span className="min-w-0 text-left"><b className="block">Ask Gandalf</b><small className="block">Get help with a difficult topic</small></span>
+          <span className="ml-auto" aria-hidden="true">›</span>
+        </button>
+        <button type="button" className="qb-dashboard-action" onClick={() => onNavigate('quests')}>
+          <span className="qb-dashboard-action-icon" aria-hidden="true">⚑</span>
+          <span className="min-w-0 text-left"><b className="block">View daily quests</b><small className="block">Keep your study momentum</small></span>
+          <span className="ml-auto" aria-hidden="true">›</span>
+        </button>
+      </section>
+
       <AdventureMap game={game} course={course} prog={prog} onNavigate={onNavigate} />
 
       <section className="qb-dashboard-stats mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Learning statistics">
