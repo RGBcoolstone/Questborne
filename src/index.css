@@ -1953,3 +1953,17 @@ html[data-performance="lite"] .questborne-atlas .atlas-landmark[aria-pressed="fa
 .questborne-atlas-art .atlas-night-sky { transition:opacity .25s ease; }
 @media(prefers-reduced-motion:reduce) { .questborne-atlas-art .atlas-night-sky { transition:none; } }
 html[data-performance="lite"] .questborne-atlas-art .atlas-night-sky { transition:none; }
+
+
+/* Atmospheric atlas mist: restrained opacity and short translations only. */
+.questborne-atlas .atlas-fog { transform-box:fill-box; transform-origin:center; animation:atlas-fog-drift 18s ease-in-out infinite alternate; }
+.questborne-atlas .atlas-forest-mist { animation-duration:21s; }
+.questborne-atlas .atlas-mountain-mist { animation-duration:25s; animation-delay:-8s; }
+.questborne-atlas .atlas-fog-high { animation-delay:-11s; }
+@keyframes atlas-fog-drift {
+  from { opacity:.12; transform:translateX(-12px) scaleX(.96); }
+  to { opacity:.3; transform:translateX(14px) scaleX(1.04); }
+}
+@media(prefers-reduced-motion:reduce) { .questborne-atlas .atlas-fog { animation:none; opacity:.18; } }
+html[data-performance="lite"] .questborne-atlas .atlas-fog { animation:none; opacity:.14; }
+@media(max-width:767px) { .questborne-atlas .atlas-fog { animation-duration:28s; } }
