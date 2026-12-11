@@ -548,19 +548,20 @@ export default function App() {
     save('qb_hist', h);
     const rev = [...(ref.current.rev ?? [])];
     weak.forEach((w) => {
-      if (!rev.some((r) => r.topic === w && r.title === course.title)) {
-        const topicStat = topicStats.find((stat) => stat.topic === w);
-        const accuracy = topicStat && topicStat.attempted ? topicStat.correct / topicStat.attempted : 0;
-        const firstDelayDays = accuracy < 0.4 ? 1 : INTERVALS[0];
-        const missedQuestions = wrong.filter((item) => (item.q.topic || 'General') === w).slice(0, 8).map((item) => ({
-          question: item.q.q,
-          options: item.q.options,
-          correctAnswer: item.q.options[item.q.answer] ?? '',
-          explanation: item.q.why,
-          chosenAnswer: item.a === null ? null : item.q.options[item.a] ?? null,
-        }));
-        rev.push({ topic: w, title: course.title, due: Date.now() + firstDelayDays * 864e5, step: 0, text: ctx.text.slice(0, 6000), missedQuestions });
-      }
+      const topicStat = topicStats.find((stat) => stat.topic === w);
+      const accuracy = topicStat && topicStat.attempted ? topicStat.correct / topicStat.attempted : 0;
+      const firstDelayDays = accuracy < 0.4 ? 1 : INTERVALS[0];
+      const missedQuestions = wrong.filter((item) => (item.q.topic || 'General') === w).slice(0, 8).map((item) => ({
+        question: item.q.q,
+        options: item.q.options,
+        correctAnswer: item.q.options[item.q.answer] ?? '',
+        explanation: item.q.why,
+        chosenAnswer: item.a === null ? null : item.q.options[item.a] ?? null,
+      }));
+      const existingIndex = rev.findIndex((item) => item.topic === w && item.title === course.title);
+      const updatedReview = { topic: w, title: course.title, due: Date.now() + firstDelayDays * 864e5, step: 0, text: ctx.text.slice(0, 6000), missedQuestions };
+      if (existingIndex >= 0) rev[existingIndex] = { ...rev[existingIndex], ...updatedReview, lastScore: undefined, lastReviewed: undefined };
+      else rev.push(updatedReview);
     });
     commit({ ...ref.current, rev });
     if (score === items.length) badge('perfect');
