@@ -28,6 +28,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
   const selected = regions.find((r) => r.id === selectedId) ?? regions[0];
   const finished = QUESTS.filter((quest) => daily.done.includes(quest.k)).length;
   const selectedIndex = regions.findIndex((region) => region.id === selected.id);
+  const frontierId = !course ? 'gate' : !allLessonsDone ? (completed > 0 ? 'hall' : 'forest') : !prog.boss ? 'training' : 'citadel';
   const requirements: Record<string, string> = {
     gate: 'Always open · choose your next campaign',
     forest: course ? 'Campaign created · lessons are ready' : 'Create your first course to reveal this region',
@@ -189,11 +190,12 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               {isNight && <g className="atlas-night-sky" pointerEvents="none"><rect width="1000" height="600" fill="#111b3b" opacity=".42"/><circle cx="780" cy="105" r="36" fill="#f2e9c8" opacity=".86"/><circle cx="795" cy="91" r="34" fill="#263452"/><g fill="#fff4cf" opacity=".8"><circle cx="145" cy="82" r="2"/><circle cx="295" cy="72" r="2.4"/><circle cx="475" cy="82" r="1.8"/><circle cx="690" cy="58" r="2"/><circle cx="875" cy="265" r="2.2"/><circle cx="560" cy="390" r="1.8"/><circle cx="250" cy="430" r="2"/></g></g>}
             </svg>
             {regions.map((region) => (
-              <button key={region.id} type="button" aria-pressed={selectedId === region.id} aria-label={`Select ${region.name}, ${region.done ? "cleared" : region.open ? "available" : "locked"}` } onClick={() => setSelectedId(region.id)} className="atlas-landmark absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80 rounded-xl" style={{ left: `${region.x}%`, top: `${region.y}%` }}>
+              <button key={region.id} type="button" aria-pressed={selectedId === region.id} aria-label={`Select ${region.name}, ${region.done ? "cleared" : region.open ? "available" : "locked"}` } onClick={() => setSelectedId(region.id)} className={`atlas-landmark absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80 rounded-xl ${frontierId === region.id ? "is-frontier" : ""}`} style={{ left: `${region.x}%`, top: `${region.y}%` }}>
                 <span className={`atlas-landmark-stone relative mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border-2 text-2xl shadow-xl transition-all duration-200 sm:h-16 sm:w-16 sm:text-3xl ${selectedId === region.id ? 'scale-110 ring-4 ring-amber-300/40' : 'hover:scale-105'} ${region.done ? 'border-amber-300 bg-[#49391f] shadow-amber-400/20' : region.open ? 'border-violet-300 bg-[#30294a] shadow-violet-400/20' : 'border-slate-500/70 bg-slate-900/90'}`}>
                   {region.open ? region.icon : '🔒'}
                   {region.done && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-amber-200 bg-amber-400 text-[10px] text-black">✓</span>}
                 </span>
+                {frontierId === region.id && <span className="atlas-frontier-tag">NEXT</span>}
                 <span className="mt-1.5 block w-24 rounded-lg border border-black/30 bg-[#10151c]/90 px-1.5 py-1 shadow-lg sm:w-32 sm:px-2">
                   <span className="block text-[10px] font-black leading-tight text-white sm:text-xs">{region.name}</span>
                   <span className="mt-0.5 line-clamp-2 block text-[8px] leading-tight text-slate-300 sm:text-[10px]">{region.detail}</span>
