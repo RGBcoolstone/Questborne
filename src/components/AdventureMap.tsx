@@ -94,6 +94,30 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
                   <path d="M730 440Q820 365 910 440M750 460Q820 395 890 460M770 480Q820 425 870 480"/>
                   <path d="M820 335v-35m-12 35v-22m24 22v-22M805 300l15-18 15 18"/>
                 </g>
+                {/* Seasonal landmarks: amber autumn canopy, spring blossoms, glacial runes and citadel embers. */}
+                <g className="atlas-seasonal-details" pointerEvents="none">
+                  <g className="atlas-season-autumn" fill="#c87938" stroke="#9b542d" strokeWidth="1">
+                    <path d="M105 125q-13-14-3-25 13 5 8 18 12-9 19 1-5 14-21 10l-5 10-3-2z"/>
+                    <path d="M245 115q-10-12-2-22 12 4 9 15 10-7 16 2-4 12-18 9l-4 9-3-2z"/>
+                    <path d="M305 245q-12-12-3-23 13 5 9 16 11-8 17 2-5 13-19 9l-4 9-3-2z"/>
+                    <path d="M155 345q-10-12-2-21 12 4 9 14 10-7 15 2-4 12-17 9l-4 8-3-2z"/>
+                  </g>
+                  <g className="atlas-season-spring" stroke="#a65e83" strokeWidth="2" fill="#f3c6d7">
+                    <g transform="translate(320 125)"><circle r="5"/><path d="M0-13v-5M12-5l5-3M8 10l3 5M-8 10l-3 5M-12-5l-5-3" fill="none"/><circle r="2" fill="#e9b84e" stroke="none"/></g>
+                    <g transform="translate(405 225) scale(.8)"><circle r="5"/><path d="M0-13v-5M12-5l5-3M8 10l3 5M-8 10l-3 5M-12-5l-5-3" fill="none"/><circle r="2" fill="#e9b84e" stroke="none"/></g>
+                    <g transform="translate(285 260) scale(.7)"><circle r="5"/><path d="M0-13v-5M12-5l5-3M8 10l3 5M-8 10l-3 5M-12-5l-5-3" fill="none"/><circle r="2" fill="#e9b84e" stroke="none"/></g>
+                  </g>
+                  <g className="atlas-season-frost" fill="none" stroke="#d8eff5" strokeWidth="2" strokeLinecap="round">
+                    <path d="M720 65v28m-12-21l24 14m0-14l-24 14m-6-14l-6-5m6 5l-1 8m31-8l6-5m-6 5l1 8"/>
+                    <path d="M790 155v22m-10-16l20 11m0-11l-20 11m-5-11l-5-4m5 4-1 7m26-7l5-4m-5 4 1 7"/>
+                    <path d="M570 45v18m-8-13l16 9m0-9l-16 9"/>
+                  </g>
+                  <g className="atlas-season-embers" fill="#f0a15a">
+                    <circle cx="770" cy="350" r="3"/><circle cx="905" cy="385" r="2.5"/><circle cx="875" cy="455" r="3"/>
+                    <circle cx="795" cy="485" r="2"/><circle cx="930" cy="430" r="2"/>
+                  </g>
+                  <path className="atlas-citadel-shadow" d="M755 300Q850 260 945 325L965 485Q860 535 755 485Z" fill="#32263f" opacity=".1"/>
+                </g>
                 <g className="atlas-region-labels" fontFamily="Georgia,serif" fontWeight="bold" letterSpacing="2" textAnchor="middle">
                   <text x="215" y="365" fill="#426447" fontSize="13">THE GREEN VEIL</text>
                   <text x="365" y="265" fill="#936b37" fontSize="12">ACADEMY SANCTUM</text>
