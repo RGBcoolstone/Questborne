@@ -25,7 +25,7 @@ export default function Review({ items, onStart }: { items: R[]; onStart: (i: nu
                   {r.misconceptions.slice(0, 3).map((pattern, index) => (
                     <li key={`${pattern.question}-${index}`} className="rounded-md bg-black/20 p-2">
                       <p className="text-sm text-white/90">{pattern.question}</p>
-                      <p className="mt-1 text-xs text-mute">Repeated {pattern.occurrences} {pattern.occurrences === 1 ? 'time' : 'times'}</p>
+                      <p className="mt-1 text-xs text-mute">{pattern.masteredAt ? 'Mastered · confirmed in 2 successful review rounds' : `Repeated ${pattern.occurrences} ${pattern.occurrences === 1 ? 'time' : 'times'} · ${pattern.masterySessions ?? 0}/2 mastery rounds`}</p>
                       {pattern.chosenAnswer && <p className="mt-1 text-xs text-rose-200">Previous choice: {pattern.chosenAnswer}</p>}
                       <p className="mt-1 text-xs text-emerald-200">Correct idea: {pattern.correctAnswer}</p>
                     </li>
