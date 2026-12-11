@@ -156,6 +156,12 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               <g transform="translate(510 160)" opacity=".55"><circle r="3" fill="#6d5737"/><path d="M-15 0H15M0-15V15" stroke="#6d5737" strokeWidth="1"/></g>
               <rect x="8" y="8" width="984" height="584" rx="8" fill="none" stroke="#6f5839" strokeWidth="5" opacity=".8"/>
               <rect x="17" y="17" width="966" height="566" rx="5" fill="none" stroke="#f3e3bd" strokeWidth="2" strokeDasharray="3 7" opacity=".9"/>
+              <g className="atlas-weather-mist" pointerEvents="none">
+                <ellipse className="atlas-fog atlas-forest-mist" cx="205" cy="255" rx="190" ry="48" fill="#e8eadb" opacity=".22"/>
+                <ellipse className="atlas-fog atlas-forest-mist atlas-fog-high" cx="285" cy="205" rx="145" ry="30" fill="#f0ead6" opacity=".16"/>
+                <ellipse className="atlas-fog atlas-mountain-mist" cx="650" cy="160" rx="230" ry="42" fill="#e4eaf0" opacity=".24"/>
+                <ellipse className="atlas-fog atlas-mountain-mist atlas-fog-high" cx="735" cy="205" rx="170" ry="28" fill="#eef0f5" opacity=".16"/>
+              </g>
               {isNight && <g className="atlas-night-sky" pointerEvents="none"><rect width="1000" height="600" fill="#111b3b" opacity=".42"/><circle cx="780" cy="105" r="36" fill="#f2e9c8" opacity=".86"/><circle cx="795" cy="91" r="34" fill="#263452"/><g fill="#fff4cf" opacity=".8"><circle cx="145" cy="82" r="2"/><circle cx="295" cy="72" r="2.4"/><circle cx="475" cy="82" r="1.8"/><circle cx="690" cy="58" r="2"/><circle cx="875" cy="265" r="2.2"/><circle cx="560" cy="390" r="1.8"/><circle cx="250" cy="430" r="2"/></g></g>}/>
             </svg>
             {regions.map((region) => (
