@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { QUESTS, questsFor } from '../lib/game';
 import type { Course, Game, Progress } from '../types';
 import type { Tab } from '../lib/unlock';
