@@ -598,6 +598,20 @@ export default function App() {
     setMock(null);
     setView('result');
   };
+  const startRecommendedTopic = async (topic: string) => {
+    const existing = (ref.current.rev ?? []).findIndex(item => item.topic.toLowerCase() === topic.toLowerCase() && item.title === (course?.title ?? 'Recommended study'));
+    let index = existing;
+    if (index < 0) {
+      const matchingLessons = course?.lessons.filter(lesson => lesson.title.toLowerCase().includes(topic.toLowerCase()) || topic.toLowerCase().includes(lesson.title.toLowerCase())) ?? [];
+      const lessonText = matchingLessons.map(lesson => `${lesson.title}\n${lesson.explain}\nExample: ${lesson.example}\n${lesson.analogy}`).join('\n\n');
+      const sourceText = (lessonText || ctx.text || course?.lessons.map(lesson => `${lesson.title}\n${lesson.explain}\nExample: ${lesson.example}`).join('\n\n') || '').slice(0, 6000);
+      if (!sourceText.trim()) { toast('Add course notes before starting a topic session.'); return; }
+      const rev = [...(ref.current.rev ?? []), { topic, title: course?.title ?? 'Recommended study', due: Date.now(), step: 0, text: sourceText, missedQuestions: [] }];
+      index = rev.length - 1;
+      commit({ ...ref.current, rev });
+    }
+    await startReview(index);
+  };
   const startReview = async (i: number) => {
     const r = ref.current.rev?.[i];
     if (!r) return;
@@ -842,7 +856,7 @@ export default function App() {
           {toasts[0]}
         </div>
       )}
-      {signedIn && <Gandalf course={course} notes={ctx.text} lang={ctx.lang} view={view} playerName={player.name} reviewItems={game.rev ?? []} onNavigate={openTab} onStartTour={() => setShowTutorial(true)} />}
+      {signedIn && <Gandalf course={course} notes={ctx.text} lang={ctx.lang} view={view} playerName={player.name} reviewItems={game.rev ?? []} onNavigate={openTab} onStartTopic={startRecommendedTopic} onStartTour={() => setShowTutorial(true)} />}
       {signedIn && showTutorial && <Tutorial onClose={closeTutorial} onNavigate={openTab} />}
       {levelUp && <LevelUp n={levelUp.n} title={levelUp.title} avatar={player.avatar} onClose={() => setLevelUp(null)} />}
     </>
