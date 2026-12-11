@@ -63,6 +63,7 @@ export type LearningInsights = {
   plan: { day: string; focus: string; duration: string }[];
   recentResults?: { title: string; date: string; percent: number }[];
   topicMastery?: { topic: string; accuracy: number; attempted: number; sessions: number; change: number; level: string }[];
+  recommendations?: { topic: string; reason: string; priority: string }[];
 };
 export const analyseLearningProgress = () =>
   post<LearningInsights>('/api/learning_insights', {});
