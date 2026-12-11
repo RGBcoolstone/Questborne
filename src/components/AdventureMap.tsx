@@ -24,6 +24,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
   ];
   const [selectedId, setSelectedId] = useState('gate');
   const [zoom, setZoom] = useState(1);
+  const [isNight, setIsNight] = useState(false);
   const selected = regions.find((r) => r.id === selectedId) ?? regions[0];
   const finished = QUESTS.filter((quest) => daily.done.includes(quest.k)).length;
   const selectedIndex = regions.findIndex((region) => region.id === selected.id);
@@ -45,12 +46,12 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
             <h3 className="mt-1 font-display text-2xl text-white sm:text-3xl">The Academy Realms</h3>
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">Select a landmark to inspect it, reveal its mission, and travel there.</p>
           </div>
-          <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-xs font-bold text-amber-200">{regions.filter((r) => r.done).length}/{regions.length} landmarks cleared</span>
+          <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={() => setIsNight((night) => !night)} aria-pressed={isNight} className="atlas-time-toggle rounded-full border border-sky-200/30 bg-sky-200/10 px-3 py-1.5 text-xs font-bold text-sky-100 transition hover:border-amber-200/60">{isNight ? "☀️ Daylight" : "🌙 Nightfall"}</button><span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-xs font-bold text-amber-200">{regions.filter((r) => r.done).length}/{regions.length} landmarks cleared</span></div>
         </div>
 
         <div data-tour="adventure-map" className="questborne-atlas atlas-map-scroll relative isolate min-h-[430px] overflow-x-auto overflow-y-hidden bg-[#182b2b] sm:min-h-[540px]" aria-label="Interactive illustrated fantasy world map">
           <div className="atlas-map-canvas absolute inset-0 origin-center transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
-            <svg className="questborne-atlas-art absolute inset-0 h-full w-full" viewBox="0 0 1000 600" preserveAspectRatio="none" role="img" aria-hidden="true">
+            <svg className={`questborne-atlas-art absolute inset-0 h-full w-full ${isNight ? "atlas-is-night" : "atlas-is-day"}`} viewBox="0 0 1000 600" preserveAspectRatio="none" role="img" aria-hidden="true">
               <defs>
                 <linearGradient id="atlas-paper" x2="0.15" y2="1"><stop stopColor="#e9d9ad"/><stop offset=".52" stopColor="#d5c08e"/><stop offset="1" stopColor="#b99d6c"/></linearGradient>
                 <linearGradient id="atlas-sea" x2="1" y2="1"><stop stopColor="#648b89"/><stop offset="1" stopColor="#315d61"/></linearGradient>
@@ -155,6 +156,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               <g transform="translate(510 160)" opacity=".55"><circle r="3" fill="#6d5737"/><path d="M-15 0H15M0-15V15" stroke="#6d5737" strokeWidth="1"/></g>
               <rect x="8" y="8" width="984" height="584" rx="8" fill="none" stroke="#6f5839" strokeWidth="5" opacity=".8"/>
               <rect x="17" y="17" width="966" height="566" rx="5" fill="none" stroke="#f3e3bd" strokeWidth="2" strokeDasharray="3 7" opacity=".9"/>
+              {isNight && <g className="atlas-night-sky" pointerEvents="none"><rect width="1000" height="600" fill="#111b3b" opacity=".42"/><circle cx="780" cy="105" r="36" fill="#f2e9c8" opacity=".86"/><circle cx="795" cy="91" r="34" fill="#263452"/><g fill="#fff4cf" opacity=".8"><circle cx="145" cy="82" r="2"/><circle cx="295" cy="72" r="2.4"/><circle cx="475" cy="82" r="1.8"/><circle cx="690" cy="58" r="2"/><circle cx="875" cy="265" r="2.2"/><circle cx="560" cy="390" r="1.8"/><circle cx="250" cy="430" r="2"/></g></g>}/>
             </svg>
             {regions.map((region) => (
               <button key={region.id} type="button" aria-pressed={selectedId === region.id} aria-label={`Select ${region.name}, ${region.done ? "cleared" : region.open ? "available" : "locked"}` } onClick={() => setSelectedId(region.id)} className="atlas-landmark absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80 rounded-xl" style={{ left: `${region.x}%`, top: `${region.y}%` }}>
