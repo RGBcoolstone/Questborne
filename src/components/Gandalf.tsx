@@ -8,7 +8,8 @@ type Props = {
   notes: string;
   lang: string;
   view: string;
-  playerName: string;\n  history: HistItem[];
+  playerName: string;
+  history: HistItem[];
   onNavigate: (tab: Tab) => void;
   onStartTour: () => void;
 };
@@ -74,6 +75,7 @@ export default function Gandalf({ course, notes, lang, view, playerName, history
         mode,
         history: messages.slice(-8).map(line => ({ role: line.role === 'you' ? 'user' as const : 'assistant' as const, text: line.text })),
         lang,
+        learningContext: insights ? { accuracy: insights.overallPercent, trend: insights.trend, weakTopics: insights.weakTopics.map(item => item.topic), strengths: insights.strengths } : undefined,
       });
       setMessages(current => [...current, { role: 'wizard', text: reply.answer }]);
       setFollowUp(reply.followUp || '');
