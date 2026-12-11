@@ -26,6 +26,15 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
   const [zoom, setZoom] = useState(1);
   const selected = regions.find((r) => r.id === selectedId) ?? regions[0];
   const finished = QUESTS.filter((quest) => daily.done.includes(quest.k)).length;
+  const selectedIndex = regions.findIndex((region) => region.id === selected.id);
+  const requirements: Record<string, string> = {
+    gate: 'Always open · choose your next campaign',
+    forest: course ? 'Campaign created · lessons are ready' : 'Create your first course to reveal this region',
+    hall: completed > 0 ? 'First lesson complete · study hall revealed' : 'Complete your first lesson to unlock',
+    training: allLessonsDone ? 'All campaign lessons complete · trials available' : 'Complete every lesson in the active campaign',
+    citadel: prog.boss ? 'Guardian defeated · campaign victory recorded' : 'Complete all lessons, then defeat the final guardian',
+  };
+
 
   return (
     <div className="mt-5 space-y-5">
@@ -146,6 +155,10 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
           <span className={`rounded-full border px-3 py-1 text-[9px] font-black tracking-wider ${selected.done ? 'border-amber-300/30 bg-amber-300/10 text-amber-200' : selected.open ? 'border-violet-300/30 bg-violet-300/10 text-violet-200' : 'border-slate-500/30 bg-slate-500/10 text-slate-300'}`}>{selected.done ? 'CLEARED' : selected.open ? 'AVAILABLE' : 'SEALED'}</span>
         </div>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">{selected.description}</p>
+        <div className="atlas-expedition-intel mt-4 grid gap-2 sm:grid-cols-2">
+          <div><span>EXPEDITION SECTOR</span><strong>Realm I · Landmark {String(selectedIndex + 1).padStart(2, '0')} of {regions.length}</strong></div>
+          <div><span>ACCESS CONDITION</span><strong>{requirements[selected.id]}</strong></div>
+        </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => onNavigate(selected.destination)} disabled={!selected.open && selected.id !== 'gate'} className="btn atlas-travel-button disabled:cursor-not-allowed disabled:opacity-40">{selected.open || selected.id === 'gate' ? selected.action : 'Complete earlier missions to unlock'}</button>
           <button type="button" onClick={() => setSelectedId('gate')} className="btn-alt atlas-return-button">Back to starting point</button>
