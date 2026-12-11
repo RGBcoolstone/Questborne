@@ -191,7 +191,14 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               <path d={ROUTE_PATH} fill="none" stroke="#59452f" strokeWidth="27" strokeLinecap="round" strokeLinejoin="round" opacity=".5"/>
               <path className="atlas-travel-road" d={ROUTE_PATH} fill="none" stroke="#b78b53" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round"/>
               <path className="atlas-route-progress" d={ROUTE_PATH} pathLength="100" fill="none" stroke="#f7d77f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="100" strokeDashoffset={100 - routeProgress} aria-hidden="true"/>
+              {selectedRoute && <path className="atlas-selected-route" d={selectedRoute} fill="none" stroke="#fff0b6" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"/>}
               <path d={ROUTE_PATH} fill="none" stroke="#f0d8a2" strokeWidth="2" strokeDasharray="4 13" strokeLinecap="round"/>
+              <g className="atlas-route-waypoints" pointerEvents="none">
+                {regions.map((region, index) => <g key={region.id} transform={"translate(" + (region.x * 10) + " " + (region.y * 6) + ")"}>
+                  <circle r="11" fill="#392b1d" fillOpacity=".58" stroke="#f3d58f" strokeWidth="2"/>
+                  <circle r="5" fill={index <= selectedIndex ? "#f5d98d" : "#9d8a69"} stroke="#5a452c" strokeWidth="1"/>
+                </g>)}
+              </g>
               <path className="atlas-route-glints" d={ROUTE_PATH} fill="none" stroke="#fff0c8" strokeWidth="1.2" strokeDasharray="1 22" strokeLinecap="round" opacity=".72"/>
               <g fill="#67583c" fontFamily="Georgia,serif" fontStyle="italic" opacity=".82">
                 <text x="75" y="105" fontSize="20" letterSpacing="3">WHISPERING WOOD</text>
