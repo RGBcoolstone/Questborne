@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { QUESTS, questsFor } from '../lib/game';
 import type { Course, Game, Progress } from '../types';
 import type { Tab } from '../lib/unlock';
@@ -23,6 +23,15 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
     { id: 'citadel', icon: '👑', name: 'Boss Citadel', detail: prog.boss ? 'The guardian is defeated' : 'Prove your mastery', x: 88, y: 67, open: !!course && allLessonsDone, done: !!prog.boss, description: prog.boss ? 'The guardian has fallen. Your campaign victory is recorded. Start another course to conquer a new realm.' : 'The final guardian awaits. Complete every lesson, then take on the boss exam to prove your mastery.', destination: 'dashboard', action: 'View campaign' },
   ];
   const [selectedId, setSelectedId] = useState('gate');
+  const mapScrollRef = useRef<HTMLDivElement>(null);
+  const focusLandmark = (region: Region) => {
+    setSelectedId(region.id);
+    const viewport = mapScrollRef.current;
+    if (viewport && viewport.scrollWidth > viewport.clientWidth) {
+      const target = (region.x / 100) * viewport.scrollWidth - viewport.clientWidth / 2;
+      viewport.scrollTo({ left: Math.max(0, Math.min(target, viewport.scrollWidth - viewport.clientWidth)), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  };
   const [zoom, setZoom] = useState(1);
   const [isNight, setIsNight] = useState(false);
   const selected = regions.find((r) => r.id === selectedId) ?? regions[0];
@@ -50,7 +59,13 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
           <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={() => setIsNight((night) => !night)} aria-pressed={isNight} className="atlas-time-toggle rounded-full border border-sky-200/30 bg-sky-200/10 px-3 py-1.5 text-xs font-bold text-sky-100 transition hover:border-amber-200/60">{isNight ? "☀️ Daylight" : "🌙 Nightfall"}</button><span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-xs font-bold text-amber-200">{regions.filter((r) => r.done).length}/{regions.length} landmarks cleared</span></div>
         </div>
 
-        <div data-tour="adventure-map" className="questborne-atlas atlas-map-scroll relative isolate min-h-[430px] overflow-x-auto overflow-y-hidden bg-[#182b2b] sm:min-h-[540px]" aria-label="Interactive illustrated fantasy world map">
+        <nav className="atlas-mobile-journey" aria-label="Quick travel between map landmarks">
+          <span className="atlas-mobile-journey-label">EXPLORE REALMS</span>
+          {regions.map((region, index) => <button key={region.id} type="button" aria-current={selectedId === region.id ? 'location' : undefined} onClick={() => focusLandmark(region)} className={`atlas-mobile-stop ${selectedId === region.id ? 'is-active' : ''} ${region.open ? '' : 'is-sealed'}`}>
+            <span>{region.open ? region.icon : '🔒'}</span><b>{index + 1}. {region.name}</b>
+          </button>)}
+        </nav>
+        <div ref={mapScrollRef} data-tour="adventure-map" className="questborne-atlas atlas-map-scroll relative isolate min-h-[430px] overflow-x-auto overflow-y-hidden bg-[#182b2b] sm:min-h-[540px]" aria-label="Interactive illustrated fantasy world map" tabIndex={0}>
           <div className="atlas-map-canvas absolute inset-0 origin-center transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
             <svg className={`questborne-atlas-art absolute inset-0 h-full w-full ${isNight ? "atlas-is-night" : "atlas-is-day"}`} viewBox="0 0 1000 600" preserveAspectRatio="none" role="img" aria-hidden="true">
               <defs>
@@ -190,7 +205,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               {isNight && <g className="atlas-night-sky" pointerEvents="none"><rect width="1000" height="600" fill="#111b3b" opacity=".42"/><circle cx="780" cy="105" r="36" fill="#f2e9c8" opacity=".86"/><circle cx="795" cy="91" r="34" fill="#263452"/><g fill="#fff4cf" opacity=".8"><circle cx="145" cy="82" r="2"/><circle cx="295" cy="72" r="2.4"/><circle cx="475" cy="82" r="1.8"/><circle cx="690" cy="58" r="2"/><circle cx="875" cy="265" r="2.2"/><circle cx="560" cy="390" r="1.8"/><circle cx="250" cy="430" r="2"/></g></g>}
             </svg>
             {regions.map((region) => (
-              <button key={region.id} type="button" aria-pressed={selectedId === region.id} aria-label={`Select ${region.name}, ${region.done ? "cleared" : region.open ? "available" : "locked"}` } onClick={() => setSelectedId(region.id)} className={`atlas-landmark absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80 rounded-xl ${frontierId === region.id ? "is-frontier" : ""}`} style={{ left: `${region.x}%`, top: `${region.y}%` }}>
+              <button key={region.id} type="button" aria-pressed={selectedId === region.id} aria-label={`Select ${region.name}, ${region.done ? "cleared" : region.open ? "available" : "locked"}` } onClick={() => focusLandmark(region)} className={`atlas-landmark absolute z-10 -translate-x-1/2 -translate-y-1/2 text-center outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80 rounded-xl ${frontierId === region.id ? "is-frontier" : ""}`} style={{ left: `${region.x}%`, top: `${region.y}%` }}>
                 <span className={`atlas-landmark-stone relative mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border-2 text-2xl shadow-xl transition-all duration-200 sm:h-16 sm:w-16 sm:text-3xl ${selectedId === region.id ? 'scale-110 ring-4 ring-amber-300/40' : 'hover:scale-105'} ${region.done ? 'border-amber-300 bg-[#49391f] shadow-amber-400/20' : region.open ? 'border-violet-300 bg-[#30294a] shadow-violet-400/20' : 'border-slate-500/70 bg-slate-900/90'}`}>
                   {region.open ? region.icon : '🔒'}
                   {region.done && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-amber-200 bg-amber-400 text-[10px] text-black">✓</span>}
