@@ -552,7 +552,14 @@ export default function App() {
         const topicStat = topicStats.find((stat) => stat.topic === w);
         const accuracy = topicStat && topicStat.attempted ? topicStat.correct / topicStat.attempted : 0;
         const firstDelayDays = accuracy < 0.4 ? 1 : INTERVALS[0];
-        rev.push({ topic: w, title: course.title, due: Date.now() + firstDelayDays * 864e5, step: 0, text: ctx.text.slice(0, 6000) });
+        const missedQuestions = wrong.filter((item) => (item.q.topic || 'General') === w).slice(0, 8).map((item) => ({
+          question: item.q.q,
+          options: item.q.options,
+          correctAnswer: item.q.options[item.q.answer] ?? '',
+          explanation: item.q.why,
+          chosenAnswer: item.a === null ? null : item.q.options[item.a] ?? null,
+        }));
+        rev.push({ topic: w, title: course.title, due: Date.now() + firstDelayDays * 864e5, step: 0, text: ctx.text.slice(0, 6000), missedQuestions });
       }
     });
     commit({ ...ref.current, rev });
@@ -576,7 +583,7 @@ export default function App() {
     setBusy({ msg: 'Preparing your reviewâ€¦' });
     setView('busy');
     try {
-      setQuick({ i, qs: await reviewQuiz(r.topic, r.text || ctx.text) });
+      setQuick({ i, qs: await reviewQuiz(r.topic, r.text || ctx.text, r.missedQuestions ?? []) });
       setView('quick');
     } catch (e) {
       fail(e, 'Couldnâ€™t prepare the review.');
@@ -595,6 +602,8 @@ export default function App() {
     }
     const rev = [...(ref.current.rev ?? [])];
     const r = { ...rev[quick.i], lastScore: Math.round(accuracy * 100), lastReviewed: Date.now() };
+    const newlyMissed = quick.qs.map((question, index) => ({ question: question.q, options: question.options, correctAnswer: question.options[question.answer] ?? '', explanation: question.why, chosenAnswer: ans[index] === null || ans[index] === undefined ? null : question.options[ans[index]!] ?? null })).filter((_, index) => ans[index] !== quick.qs[index].answer).slice(0, 8);
+    r.missedQuestions = newlyMissed.length ? newlyMissed : accuracy >= 0.8 ? [] : (r.missedQuestions ?? []);
     if (accuracy >= 0.8) {
       r.step += 1;
       if (r.step >= INTERVALS.length) rev.splice(quick.i, 1);
