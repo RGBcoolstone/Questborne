@@ -1744,3 +1744,36 @@ html[data-performance="lite"] .qb-dashboard-action:hover { transform:none; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Lightweight SVG exam trend chart */
+.qb-score-chart {
+  width: 100%;
+  height: clamp(145px, 24vw, 190px);
+  overflow: visible;
+}
+.qb-score-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.qb-score-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: .35rem 1.5rem 0;
+  color: #aaa5c4;
+  font-size: .65rem;
+  white-space: nowrap;
+}
+.qb-score-chart-labels span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+@media (max-width: 420px) {
+  .qb-score-chart-labels { margin-inline: .5rem; font-size: .58rem; }
+}
