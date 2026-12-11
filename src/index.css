@@ -1582,3 +1582,31 @@ html[data-performance="lite"] .atlas-landmark[aria-pressed="true"] .atlas-landma
   .questborne-atlas .atlas-route-progress { transition: none; }
 }
 html[data-performance="lite"] .questborne-atlas .atlas-route-progress { transition: none; }
+
+
+/* Compact responsive landing navigation for phones and tablets. */
+.landing-nav { position:relative; flex-wrap:wrap; }
+.landing-menu-toggle {
+  display:none; min-width:42px; min-height:42px; align-items:center; justify-content:center;
+  border:1px solid rgba(224,184,74,.42); border-radius:10px; color:#f5dfaa;
+  background:linear-gradient(145deg,rgba(75,58,116,.72),rgba(19,22,49,.92));
+  font-size:1.15rem; font-weight:900;
+}
+.landing-menu-toggle:focus-visible { outline:2px solid #f3d58c; outline-offset:3px; }
+@media (max-width:1023px) {
+  .landing-menu-toggle { display:inline-flex; }
+  .landing-nav-links {
+    display:none; order:3; width:100%; flex-basis:100%; gap:.35rem;
+    padding:.55rem; border:1px solid rgba(224,184,74,.25); border-radius:12px;
+    background:linear-gradient(145deg,rgba(24,22,55,.98),rgba(8,13,31,.98));
+    box-shadow:0 14px 30px rgba(0,0,0,.28);
+  }
+  .landing-nav-links.is-open { display:grid; }
+  .landing-nav-links a { display:flex; min-height:44px; align-items:center; padding:.65rem .8rem; border-radius:8px; }
+  .landing-nav-links a:hover,.landing-nav-links a:focus-visible { color:#ffe7a4; background:rgba(224,184,74,.09); }
+}
+@media (min-width:1024px) {
+  .landing-nav-links { display:flex; align-items:center; }
+  .landing-menu-toggle { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { .landing-menu-toggle { transition:none; } }
