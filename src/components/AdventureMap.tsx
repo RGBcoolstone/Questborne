@@ -55,6 +55,10 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
                 <linearGradient id="atlas-paper" x2="0.15" y2="1"><stop stopColor="#e9d9ad"/><stop offset=".52" stopColor="#d5c08e"/><stop offset="1" stopColor="#b99d6c"/></linearGradient>
                 <linearGradient id="atlas-sea" x2="1" y2="1"><stop stopColor="#648b89"/><stop offset="1" stopColor="#315d61"/></linearGradient>
                 <linearGradient id="atlas-hill" x2="0" y2="1"><stop stopColor="#a6a879"/><stop offset="1" stopColor="#697957"/></linearGradient>
+                <radialGradient id="atlas-forest-glow"><stop stopColor="#315d3f" stopOpacity=".58"/><stop offset="1" stopColor="#315d3f" stopOpacity="0"/></radialGradient>
+                <radialGradient id="atlas-academy-glow"><stop stopColor="#f4d48b" stopOpacity=".5"/><stop offset="1" stopColor="#c28a42" stopOpacity="0"/></radialGradient>
+                <radialGradient id="atlas-mountain-glow"><stop stopColor="#71849a" stopOpacity=".48"/><stop offset="1" stopColor="#52657d" stopOpacity="0"/></radialGradient>
+                <radialGradient id="atlas-citadel-glow"><stop stopColor="#59385f" stopOpacity=".56"/><stop offset="1" stopColor="#3d315b" stopOpacity="0"/></radialGradient>
                 <pattern id="atlas-fibres" width="37" height="31" patternUnits="userSpaceOnUse"><path d="M2 7l7-1M21 22l9-2M11 29l3-1" stroke="#735c39" strokeOpacity=".13" strokeWidth="1"/><circle cx="31" cy="6" r=".8" fill="#725b37" fillOpacity=".2"/></pattern>
                 <pattern id="atlas-contours" width="170" height="130" patternUnits="userSpaceOnUse"><path d="M-25 65Q20 5 85 30T195 42M-20 88Q28 25 91 52T190 66M-10 110Q40 50 100 76T185 92" fill="none" stroke="#81764e" strokeOpacity=".22" strokeWidth="1.5"/></pattern>
                 <filter id="atlas-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#302719" floodOpacity=".35"/></filter>
@@ -67,6 +71,35 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
               <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-paper)" stroke="#806b48" strokeWidth="7"/>
               <path className="atlas-paper-texture" d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-fibres)"/>
               <path className="atlas-paper-contours" d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="url(#atlas-contours)" opacity=".7"/>
+              {/* Distinct regional atmospheres: woodland, academy, highlands and the sealed citadel. */}
+              <g className="atlas-region-atmospheres" pointerEvents="none">
+                <ellipse className="atlas-region-glow atlas-region-forest" cx="225" cy="225" rx="205" ry="190" fill="url(#atlas-forest-glow)"/>
+                <ellipse className="atlas-region-glow atlas-region-academy" cx="365" cy="180" rx="150" ry="130" fill="url(#atlas-academy-glow)"/>
+                <ellipse className="atlas-region-glow atlas-region-mountains" cx="670" cy="125" rx="235" ry="145" fill="url(#atlas-mountain-glow)"/>
+                <ellipse className="atlas-region-glow atlas-region-citadel" cx="850" cy="390" rx="190" ry="170" fill="url(#atlas-citadel-glow)"/>
+                <g className="atlas-region-runes atlas-forest-runes" fill="none" stroke="#47724d" strokeWidth="2" opacity=".48">
+                  <path d="M55 275Q120 230 185 275T315 275M75 295Q140 250 205 295T335 295M95 315Q160 270 225 315T355 315"/>
+                  <circle cx="95" cy="115" r="22"/><circle cx="95" cy="115" r="15"/><path d="M95 85v60M65 115h60"/>
+                </g>
+                <g className="atlas-region-runes atlas-academy-runes" fill="none" stroke="#a77a3e" strokeWidth="2" opacity=".55">
+                  <circle cx="365" cy="180" r="68" strokeDasharray="3 8"/><circle cx="365" cy="180" r="57" strokeDasharray="18 7"/>
+                  <path d="M365 96v18M365 246v18M281 180h18M431 180h18"/>
+                </g>
+                <g className="atlas-region-runes atlas-mountain-runes" fill="none" stroke="#647b91" strokeWidth="2" opacity=".62">
+                  <path d="M475 165l75-48 48 35 65-72 68 81M490 188l63-40 48 29 63-62 65 69"/>
+                  <path d="M520 65l10-18 10 18M610 55l10-18 10 18M705 75l10-18 10 18"/>
+                </g>
+                <g className="atlas-region-runes atlas-citadel-runes" fill="none" stroke="#76517b" strokeWidth="2" opacity=".58">
+                  <path d="M730 440Q820 365 910 440M750 460Q820 395 890 460M770 480Q820 425 870 480"/>
+                  <path d="M820 335v-35m-12 35v-22m24 22v-22M805 300l15-18 15 18"/>
+                </g>
+                <g className="atlas-region-labels" fontFamily="Georgia,serif" fontWeight="bold" letterSpacing="2" textAnchor="middle">
+                  <text x="215" y="365" fill="#426447" fontSize="13">THE GREEN VEIL</text>
+                  <text x="365" y="265" fill="#936b37" fontSize="12">ACADEMY SANCTUM</text>
+                  <text x="650" y="215" fill="#536b82" fontSize="12">FROSTBOUND HEIGHTS</text>
+                  <text x="835" y="520" fill="#68476f" fontSize="12">THE VEILED CITADEL</text>
+                </g>
+              </g>
               <path d="M0 0H1000V65Q940 82 927 135T965 230Q920 276 951 331T1000 390V600H0Z" fill="none" stroke="#f0dfb5" strokeWidth="2" strokeDasharray="4 8"/>
               <path className="atlas-water" d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#6e9994" strokeWidth="34" opacity=".82"/>
               <path d="M0 485Q115 447 215 488T420 505Q555 475 650 520T860 510L1000 485" fill="none" stroke="#b8d0bd" strokeWidth="2" strokeDasharray="8 10" opacity=".8"/>
