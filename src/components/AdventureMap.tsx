@@ -3,7 +3,13 @@ import { QUESTS, questsFor } from '../lib/game';
 import type { Course, Game, Progress } from '../types';
 import type { Tab } from '../lib/unlock';
 
-const ROUTE_PATH = "M120 432C165 410 205 350 270 310S300 260 310 234C350 250 380 325 445 355S480 390 510 402C570 385 635 300 700 210C760 230 800 325 880 402";
+const ROUTE_SEGMENTS = [
+  "M120 432C165 410 205 350 270 310S300 260 310 234",
+  "M310 234C350 250 380 325 445 355S480 390 510 402",
+  "M510 402C570 385 635 300 700 210",
+  "M700 210C760 230 800 325 880 402",
+];
+const ROUTE_PATH = ROUTE_SEGMENTS.join(" ");
 
 type Region = { id: string; icon: string; name: string; detail: string; x: number; y: number; open: boolean; done: boolean; description: string; destination: Tab; action: string };
 
