@@ -1523,3 +1523,42 @@ html[data-performance="lite"] .quest-nav-item.is-active { animation:none!importa
   .atlas-landmark[aria-pressed="true"] .atlas-landmark-stone::after { animation:none; opacity:.7; }
 }
 html[data-performance="lite"] .atlas-landmark[aria-pressed="true"] .atlas-landmark-stone::after { animation:none; opacity:.62; }
+
+
+/* Gandalf quick-study actions */
+.gandalf-quick-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:0 0 12px;
+}
+.gandalf-quick-action {
+  display:flex;
+  min-width:0;
+  min-height:42px;
+  align-items:center;
+  gap:8px;
+  border:1px solid rgba(224,184,74,.28);
+  border-radius:10px;
+  padding:9px 10px;
+  color:#f5edff;
+  background:linear-gradient(135deg,rgba(116,91,184,.2),rgba(27,25,65,.55));
+  text-align:left;
+  font-size:11px;
+  font-weight:800;
+  transition:border-color .18s ease,background .18s ease,transform .18s ease;
+}
+.gandalf-quick-action span { color:#f0d28d; font-size:14px; }
+.gandalf-quick-action:hover:not(:disabled) {
+  transform:translateY(-1px);
+  border-color:rgba(255,220,145,.72);
+  background:linear-gradient(135deg,rgba(116,91,184,.32),rgba(55,43,91,.7));
+}
+.gandalf-quick-action:disabled { opacity:.45; cursor:not-allowed; }
+@media(max-width:380px) {
+  .gandalf-quick-actions { gap:6px; }
+  .gandalf-quick-action { padding:8px; font-size:10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gandalf-quick-action { transition:none; }
+}
