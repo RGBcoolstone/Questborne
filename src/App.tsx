@@ -532,8 +532,17 @@ export default function App() {
     const wrong = items.map((q, i) => ({ q, a: ans[i] ?? null })).filter((x) => x.a !== x.q.answer);
     const score = items.length - wrong.length;
     const weak: string[] = [...new Set(wrong.map((x) => x.q.topic ?? 'General'))];
+    const topicBuckets = new Map<string, { attempted: number; correct: number }>();
+    items.forEach((question, index) => {
+      const topic = (question.topic || 'General').trim().slice(0, 100);
+      const bucket = topicBuckets.get(topic) ?? { attempted: 0, correct: 0 };
+      bucket.attempted += 1;
+      if (ans[index] === question.answer) bucket.correct += 1;
+      topicBuckets.set(topic, bucket);
+    });
+    const topicStats = Array.from(topicBuckets, ([topic, stats]) => ({ topic, ...stats }));
     setRes({ score, total: items.length, wrong, weak });
-    const item: HistItem = { title: course.title, date: new Date().toLocaleDateString('en-GB'), score, total: items.length, weak, mock: !!mock };
+    const item: HistItem = { title: course.title, date: new Date().toLocaleDateString('en-GB'), score, total: items.length, weak, topicStats, mock: !!mock };
     const h = [...hist, item].slice(-30);
     setHist(h);
     save('qb_hist', h);
