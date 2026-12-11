@@ -45,7 +45,21 @@ def _clean_history(value):
         weak = item.get("weak", [])
         weak = [str(topic).strip()[:100] for topic in weak[:12] if isinstance(topic, str) and topic.strip()] if isinstance(weak, list) else []
         date_value = str(item.get("date", ""))[:40]
-        cleaned.append({"title": title, "score": min(score, total), "total": total, "weak": weak, "date": date_value})
+        raw_stats = item.get("topicStats", [])
+        topic_stats = []
+        if isinstance(raw_stats, list):
+            for stat in raw_stats[:30]:
+                if not isinstance(stat, dict):
+                    continue
+                topic = str(stat.get("topic", "")).strip()[:100]
+                try:
+                    attempted = max(0, min(500, int(stat.get("attempted", 0))))
+                    correct = max(0, min(attempted, int(stat.get("correct", 0))))
+                except (TypeError, ValueError):
+                    continue
+                if topic and attempted:
+                    topic_stats.append({"topic": topic, "attempted": attempted, "correct": correct})
+        cleaned.append({"title": title, "score": min(score, total), "total": total, "weak": weak, "date": date_value, "topicStats": topic_stats})
     return cleaned
 
 
@@ -59,6 +73,7 @@ def _analyse(history, course_title):
             "trend": "not enough data",
             "strengths": [],
             "weakTopics": [],
+            "topicMastery": [],
             "plan": [
                 {"day": "Today", "focus": "Complete your first course exam", "duration": "15–25 min"},
                 {"day": "Next session", "focus": "Review the questions you missed", "duration": "10–15 min"},
@@ -69,6 +84,30 @@ def _analyse(history, course_title):
     total_questions = sum(item["total"] for item in history)
     percent = round(100 * total_score / total_questions) if total_questions else 0
     weak_counts = Counter(topic for item in history for topic in item["weak"])
+    topic_totals = {}
+    for item in history:
+        for stat in item["topicStats"]:
+            bucket = topic_totals.setdefault(stat["topic"], {"attempted": 0, "correct": 0, "sessions": 0, "first": None, "last": None})
+            bucket["attempted"] += stat["attempted"]
+            bucket["correct"] += stat["correct"]
+            bucket["sessions"] += 1
+            accuracy = stat["correct"] / stat["attempted"]
+            if bucket["first"] is None:
+                bucket["first"] = accuracy
+            bucket["last"] = accuracy
+    topic_mastery = []
+    for topic, bucket in topic_totals.items():
+        accuracy = round(100 * bucket["correct"] / bucket["attempted"])
+        delta = round(100 * (bucket["last"] - bucket["first"]))
+        topic_mastery.append({
+            "topic": topic,
+            "accuracy": accuracy,
+            "attempted": bucket["attempted"],
+            "sessions": bucket["sessions"],
+            "change": delta,
+            "level": "mastered" if accuracy >= 85 and bucket["sessions"] >= 2 else "strong" if accuracy >= 75 else "developing" if accuracy >= 55 else "needs work",
+        })
+    topic_mastery.sort(key=lambda item: (item["accuracy"], -item["attempted"]))
     weak_topics = [
         {"topic": topic, "misses": count, "priority": "high" if count >= 3 else "medium"}
         for topic, count in weak_counts.most_common(5)
@@ -111,6 +150,7 @@ def _analyse(history, course_title):
         "trend": trend,
         "strengths": strengths,
         "weakTopics": weak_topics,
+        "topicMastery": topic_mastery[:12],
         "plan": plan[:5],
         "recentResults": [
             {"title": item["title"], "date": item["date"], "percent": round(100 * item["score"] / item["total"])}
