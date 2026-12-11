@@ -101,6 +101,7 @@ type Props = { onSignUp: () => void; onSignIn: () => void; onReturnToAcademy?: (
 /** Public landing page shown before sign up or sign in. */
 export default function Landing({ onSignUp, onSignIn, onReturnToAcademy, music }: Props) {
   const registeredStudents = useAcademyStats();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   useEffect(() => {
     document.body.classList.add('qb-landing-active');
     return () => document.body.classList.remove('qb-landing-active');
@@ -118,10 +119,11 @@ export default function Landing({ onSignUp, onSignIn, onReturnToAcademy, music }
           <Logo />
           <span className="truncate leading-none">Questborne<small className="ml-2 hidden align-middle text-[10px] font-bold tracking-[.35em] text-gold sm:inline">ACADEMY</small></span>
         </a>
-        <div className="landing-nav-links hidden items-center gap-6 text-sm font-semibold text-mute lg:flex">
+        <div id="landing-navigation" className={`landing-nav-links text-sm font-semibold text-mute ${mobileNavOpen ? 'is-open' : ''}`} onClick={() => setMobileNavOpen(false)}>
           <a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a>
         </div>
         <div className="landing-nav-actions flex shrink-0 items-center gap-2">
+          <button type="button" className="landing-menu-toggle" aria-controls="landing-navigation" aria-expanded={mobileNavOpen} aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMobileNavOpen(open => !open)}><span aria-hidden="true">{mobileNavOpen ? '✕' : '☰'}</span><span className="sr-only">{mobileNavOpen ? 'Close menu' : 'Menu'}</span></button>
           <MusicToggle on={music.on} onToggle={music.toggle} />
           <button className="btn-alt px-3 py-2 text-sm" onClick={onSignIn}>Sign in</button>
           <button className="btn whitespace-nowrap px-3 py-2 text-sm" onClick={onSignUp}>Get started</button>
