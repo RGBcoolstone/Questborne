@@ -1943,3 +1943,13 @@ html[data-performance="lite"] .questborne-atlas .atlas-landmark[aria-pressed="fa
   .questborne-atlas .atlas-route-glints { animation-duration:12s; }
   .questborne-atlas .atlas-water { animation-duration:12s; }
 }
+
+
+/* Atlas day/night toggle: static SVG tint and moon, no extra animation workload. */
+.atlas-time-toggle:focus-visible { outline:2px solid #f5df9b; outline-offset:3px; }
+.questborne-atlas-art.atlas-is-night .atlas-paper-texture { opacity:.48; }
+.questborne-atlas-art.atlas-is-night .atlas-paper-contours { opacity:.36; }
+.questborne-atlas-art.atlas-is-night .atlas-region-labels text { stroke:#27304b; fill:#d5d8e8; }
+.questborne-atlas-art .atlas-night-sky { transition:opacity .25s ease; }
+@media(prefers-reduced-motion:reduce) { .questborne-atlas-art .atlas-night-sky { transition:none; } }
+html[data-performance="lite"] .questborne-atlas-art .atlas-night-sky { transition:none; }
