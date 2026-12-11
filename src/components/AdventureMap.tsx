@@ -40,7 +40,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
     const region = regions.find((item) => item.id === selectedId) ?? regions[0];
     const left = (region.x / 100) * viewport.scrollWidth - viewport.clientWidth / 2;
     const top = (region.y / 100) * viewport.scrollHeight - viewport.clientHeight / 2;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.performance === 'lite';
     viewport.scrollTo({
       left: Math.max(0, Math.min(left, viewport.scrollWidth - viewport.clientWidth)),
       top: Math.max(0, Math.min(top, viewport.scrollHeight - viewport.clientHeight)),
