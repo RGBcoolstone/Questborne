@@ -88,6 +88,62 @@ export default function App() {
   const answers = useRef<(number | null)[]>([]);
   const finishing = useRef(false);
 
+  // Reveal meaningful content as it enters the viewport on every device.
+  useEffect(() => {
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+    const selector = [
+      'main > section',
+      'main > article',
+      'main section',
+      'main article',
+      '.landing-page > section',
+      '.landing-page > div',
+      '.landing-page section',
+      '.landing-page article',
+      '[data-scroll-reveal]'
+    ].join(',');
+
+    const reveal = (scope: ParentNode) => {
+      const candidates = scope.querySelectorAll<HTMLElement>(selector);
+      candidates.forEach((element, index) => {
+        if (element.dataset.revealReady || element.closest('.questborne-atlas')) return;
+        element.dataset.revealReady = 'true';
+        element.classList.add('qb-scroll-reveal');
+        if (element.parentElement && element.parentElement.children.length <= 6) {
+          element.style.setProperty('--qb-reveal-delay', `${Math.min(index % 4, 3) * 65}ms`);
+        }
+        observer.observe(element);
+      });
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        (entry.target as HTMLElement).classList.add('is-revealed');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
+
+    reveal(document);
+    const mutations = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach((node) => {
+        if (node instanceof HTMLElement) {
+          if (node.matches(selector)) reveal(node.parentElement ?? node);
+          else reveal(node);
+        }
+      }));
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      mutations.disconnect();
+      observer.disconnect();
+    };
+  }, []);
+
   // ---------- auth / derived ----------
   useEffect(() => {
     const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
