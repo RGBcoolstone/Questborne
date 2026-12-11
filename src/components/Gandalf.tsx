@@ -39,7 +39,10 @@ export default function Gandalf({ course, notes, lang, view, playerName, reviewI
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [followUp, setFollowUp] = useState('');\n  const [insights, setInsights] = useState<LearningInsights | null>(null);\n  const [insightBusy, setInsightBusy] = useState(false);\n  const [insightError, setInsightError] = useState('');
+  const [followUp, setFollowUp] = useState('');
+  const [insights, setInsights] = useState<LearningInsights | null>(null);
+  const [insightBusy, setInsightBusy] = useState(false);
+  const [insightError, setInsightError] = useState('');
   const bottom = useRef<HTMLDivElement>(null);
   const guide = GUIDE[view] ?? FALLBACK;
 
