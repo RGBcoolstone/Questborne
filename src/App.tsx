@@ -62,7 +62,7 @@ const updateMisconceptions = (history: Misconception[] = [], misses: Omit<Miscon
   const next = [...history];
   misses.forEach(miss => {
     const match = next.find(item => questionSimilarity(item.question, miss.question) >= 0.38);
-    if (match) { match.occurrences += 1; match.lastSeen = Date.now(); match.chosenAnswer = miss.chosenAnswer; match.correctAnswer = miss.correctAnswer; match.explanation = miss.explanation; match.question = miss.question; }
+    if (match) { match.id ||= misconceptionId(match.question); match.occurrences += 1; match.lastSeen = Date.now(); match.chosenAnswer = miss.chosenAnswer; match.correctAnswer = miss.correctAnswer; match.explanation = miss.explanation; match.question = miss.question; match.masterySessions = 0; delete match.masteredAt; }
     else next.push({ ...miss, id: misconceptionId(miss.question), occurrences: 1, lastSeen: Date.now(), masterySessions: 0 });
   });
   return next.sort((a, b) => b.occurrences - a.occurrences || b.lastSeen - a.lastSeen).slice(0, 8);
