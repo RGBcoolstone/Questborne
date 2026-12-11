@@ -1,10 +1,10 @@
-export type Q = { q: string; options: string[]; answer: number; why: string; topic?: string };
+export type Q = { q: string; options: string[]; answer: number; why: string; topic?: string; misconceptionId?: string };
 export type Lesson = { title: string; explain: string; example: string; analogy: string; source?: string; quiz: Q[] };
 export type Course = { title: string; lessons: Lesson[]; exam: Q[] };
 export type Quests = { d: string; l: number; c: number; e: number; done: string[] };
 export type WeeklyQuests = { w: string; l: number; c: number; e: number; done: string[]; bonusClaimed?: boolean };
 export type ReviewMiss = { question: string; options: string[]; correctAnswer: string; explanation: string; chosenAnswer: string | null };
-export type Misconception = { question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number; lastSeen: number };
+export type Misconception = { id?: string; question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number; lastSeen: number; masterySessions?: number; masteredAt?: number };
 export type Review = { misconceptions?: Misconception[]; topic: string; title: string; due: number; step: number; text: string; lastScore?: number; lastReviewed?: number; missedQuestions?: ReviewMiss[] };
 export type Game = { xp: number; streak: number; last: string; badges: string[]; q?: Quests; weekly?: WeeklyQuests; rev?: Review[]; training?: { d: string; claimed: string[] }; coins?: number; inventory?: string[]; equipped?: string; classId?: string; skillPoints?: number; skills?: string[]; answerClaims?: string[]; examClaims?: string[]; courseClaims?: string[]; reviewClaims?: string[]; explainClaims?: string[] };
 export type Player = { name: string; avatar: string };
