@@ -11,6 +11,7 @@ type Props = {
   playerName: string;
   reviewItems: Review[];
   onNavigate: (tab: Tab) => void;
+  onStartTopic: (topic: string) => void;
   onStartTour: () => void;
 };
 
@@ -32,7 +33,7 @@ const GUIDE: Record<string, { title: string; text: string; actions: { label: str
 
 const FALLBACK = { title: 'Welcome to Questborne', text: 'I am Gandalf, your academy guide and study companion. I can show you around, explain how features work, and help you understand your course material.', actions: [{ label: 'Start learning', tab: 'setup' as Tab }, { label: 'Explore the map', tab: 'adventure' as Tab }] };
 
-export default function Gandalf({ course, notes, lang, view, playerName, reviewItems, onNavigate, onStartTour }: Props) {
+export default function Gandalf({ course, notes, lang, view, playerName, reviewItems, onNavigate, onStartTopic, onStartTour }: Props) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<'guide' | 'study'>('guide');
   const [messages, setMessages] = useState<Line[]>([]);
@@ -161,7 +162,7 @@ export default function Gandalf({ course, notes, lang, view, playerName, reviewI
                   {!insights.topicMastery?.length && <p className="mt-3 rounded-lg bg-white/5 p-2 text-xs leading-5 text-white/55">Topic mastery tracking starts with your next exam. Older records contain overall scores but not the per-topic breakdown needed for a fair mastery estimate.</p>}
                   {!!insights.topicMastery?.length && <div className="mt-3"><b className="text-xs text-cyan-200">Topic mastery over time</b><ul className="mt-2 space-y-2">{insights.topicMastery.map(item => <li key={item.topic} className="rounded-lg bg-white/5 p-2"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-xs text-white/85">{item.topic}</span><b className="shrink-0 text-xs text-white">{item.accuracy}% · {item.level}</b></div><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-cyan-300" style={{ width: `${item.accuracy}%` }} /></div><p className="mt-1 text-[10px] text-white/45">{item.attempted} questions · {item.sessions} sessions · {item.change > 0 ? '+' : ''}{item.change} pts across recorded sessions</p></li>)}</ul></div>}
                   {!!insights.recentResults?.length && <div className="mt-3"><b className="text-xs text-sky-200">Recent exam progress</b><ul className="mt-1 space-y-1 text-xs text-white/75">{insights.recentResults.map((item, index) => <li key={`${item.date}-${index}`} className="flex items-center justify-between gap-3"><span className="min-w-0 truncate">{item.title}</span><b className="shrink-0 text-white">{item.percent}%</b></li>)}</ul></div>}
-                  {!!insights.recommendations?.length && <div className="mt-3 rounded-lg border border-amber-200/15 bg-amber-200/5 p-2.5"><b className="text-xs text-amber-100">Your next best study targets</b><ul className="mt-2 space-y-2">{insights.recommendations.map((item, index) => <li key={item.topic} className="flex items-start gap-2"><span className="mt-0.5 text-amber-200">{index + 1}.</span><span className="min-w-0 flex-1"><b className="text-xs text-white">{item.topic}</b><span className="block text-[10px] leading-4 text-white/55">{item.reason}</span></span><span className={item.priority === 'high' ? 'shrink-0 text-[9px] uppercase text-rose-200' : 'shrink-0 text-[9px] uppercase text-white/40'}>{item.priority}</span></li>)}</ul><button type="button" className="gandalf-action secondary mt-3 w-full" onClick={() => onNavigate('review')}>Work on scheduled weak areas</button></div>}
+                  {!!insights.recommendations?.length && <div className="mt-3 rounded-lg border border-amber-200/15 bg-amber-200/5 p-2.5"><b className="text-xs text-amber-100">Your next best study targets</b><ul className="mt-2 space-y-2">{insights.recommendations.map((item, index) => <li key={item.topic} className="flex items-start gap-2"><span className="mt-0.5 text-amber-200">{index + 1}.</span><span className="min-w-0 flex-1"><b className="text-xs text-white">{item.topic}</b><span className="block text-[10px] leading-4 text-white/55">{item.reason}</span></span><span className={item.priority === 'high' ? 'shrink-0 text-[9px] uppercase text-rose-200' : 'shrink-0 text-[9px] uppercase text-white/40'}>{item.priority}</span><button type="button" className="shrink-0 rounded-lg border border-amber-200/30 px-2 py-1 text-[10px] font-semibold text-amber-100 hover:bg-amber-200/10" onClick={() => onStartTopic(item.topic)}>Study topic</button></li>)}</ul><button type="button" className="gandalf-action secondary mt-3 w-full" onClick={() => onNavigate('review')}>Work on scheduled weak areas</button></div>}
                   <div className="mt-3"><b className="text-xs text-violet-200">Suggested study rhythm</b><ul className="mt-1 space-y-2 text-xs text-white/75">{insights.plan.map((item, index) => <li key={index}><span className="font-semibold text-white">{item.day} · {item.duration}</span><br />{item.focus}</li>)}</ul></div>
                 </section>
               )}
