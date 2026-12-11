@@ -1,4 +1,4 @@
-import type { Brief, CareerMap, Course, HistItem, Q } from '../types';
+import type { Brief, CareerMap, Course, Q } from '../types';
 import { auth } from './firebase';
 
 async function ensureServerSession() {
@@ -61,6 +61,7 @@ export type LearningInsights = {
   strengths: string[];
   weakTopics: { topic: string; misses: number; priority: string }[];
   plan: { day: string; focus: string; duration: string }[];
+  recentResults?: { title: string; date: string; percent: number }[];
 };
-export const analyseLearningProgress = (history: HistItem[], courseTitle: string) =>
-  post<LearningInsights>('/api/learning_insights', { history, courseTitle });
+export const analyseLearningProgress = () =>
+  post<LearningInsights>('/api/learning_insights', {});
