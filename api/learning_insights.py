@@ -6,7 +6,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler
 
 import firebase_admin
-from firebase_admin import auth, credentials
+from firebase_admin import auth, credentials, firestore
 
 
 def _verify_session(headers):
@@ -44,7 +44,8 @@ def _clean_history(value):
             continue
         weak = item.get("weak", [])
         weak = [str(topic).strip()[:100] for topic in weak[:12] if isinstance(topic, str) and topic.strip()] if isinstance(weak, list) else []
-        cleaned.append({"title": title, "score": min(score, total), "total": total, "weak": weak})
+        date_value = str(item.get("date", ""))[:40]
+        cleaned.append({"title": title, "score": min(score, total), "total": total, "weak": weak, "date": date_value})
     return cleaned
 
 
@@ -68,7 +69,6 @@ def _analyse(history, course_title):
     total_questions = sum(item["total"] for item in history)
     percent = round(100 * total_score / total_questions) if total_questions else 0
     weak_counts = Counter(topic for item in history for topic in item["weak"])
-    topic_attempts = Counter(topic for item in history for topic in item["weak"])
     weak_topics = [
         {"topic": topic, "misses": count, "priority": "high" if count >= 3 else "medium"}
         for topic, count in weak_counts.most_common(5)
@@ -112,6 +112,10 @@ def _analyse(history, course_title):
         "strengths": strengths,
         "weakTopics": weak_topics,
         "plan": plan[:5],
+        "recentResults": [
+            {"title": item["title"], "date": item["date"], "percent": round(100 * item["score"] / item["total"])}
+            for item in history[-6:]
+        ],
     }
 
 
@@ -135,7 +139,7 @@ class handler(BaseHTTPRequestHandler):
         if parsed.netloc.lower() != host.lower() or (os.environ.get("VERCEL") == "1" and parsed.scheme != "https"):
             return self._send(403, {"error": "Cross-origin request blocked."})
         try:
-            _verify_session(self.headers)
+            claims = _verify_session(self.headers)
         except ValueError:
             return self._send(401, {"error": "Your secure session has expired. Sign in again."})
         except Exception:
@@ -146,9 +150,16 @@ class handler(BaseHTTPRequestHandler):
             if length <= 0 or length > 24000:
                 return self._send(413, {"error": "The learning history is too large."})
             body = json.loads(self.rfile.read(length))
-            history = _clean_history(body.get("history", []))
-            title = str(body.get("courseTitle", "Your studies"))[:100]
-            return self._send(200, _analyse(history, title))
+            # Read the canonical exam history from this authenticated player's
+            # existing cloud profile. Never trust browser-supplied scores.
+            uid = claims.get("uid")
+            if not isinstance(uid, str) or not uid:
+                return self._send(401, {"error": "Your player identity could not be verified."})
+            snapshot = firestore.client().document(f"users/{uid}").get()
+            stored = snapshot.to_dict() or {}
+            state = stored.get("state") if isinstance(stored.get("state"), dict) else {}
+            history = _clean_history(state.get("hist", []))
+            return self._send(200, _analyse(history, "Your studies"))
         except (ValueError, TypeError, json.JSONDecodeError):
             return self._send(400, {"error": "The learning history could not be read."})
 
