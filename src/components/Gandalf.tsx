@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { askTutor, type TutorReply } from '../lib/api';
-import type { Course } from '../types';
+import { analyseLearningProgress, askTutor, type LearningInsights, type TutorReply } from '../lib/api';
+import type { Course, HistItem } from '../types';
 import type { Tab } from '../lib/unlock';
 
 type Props = {
@@ -8,7 +8,7 @@ type Props = {
   notes: string;
   lang: string;
   view: string;
-  playerName: string;
+  playerName: string;\n  history: HistItem[];
   onNavigate: (tab: Tab) => void;
   onStartTour: () => void;
 };
@@ -31,18 +31,32 @@ const GUIDE: Record<string, { title: string; text: string; actions: { label: str
 
 const FALLBACK = { title: 'Welcome to Questborne', text: 'I am Gandalf, your academy guide and study companion. I can show you around, explain how features work, and help you understand your course material.', actions: [{ label: 'Start learning', tab: 'setup' as Tab }, { label: 'Explore the map', tab: 'adventure' as Tab }] };
 
-export default function Gandalf({ course, notes, lang, view, playerName, onNavigate, onStartTour }: Props) {
+export default function Gandalf({ course, notes, lang, view, playerName, history, onNavigate, onStartTour }: Props) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<'guide' | 'study'>('guide');
   const [messages, setMessages] = useState<Line[]>([]);
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [followUp, setFollowUp] = useState('');
+  const [followUp, setFollowUp] = useState('');\n  const [insights, setInsights] = useState<LearningInsights | null>(null);\n  const [insightBusy, setInsightBusy] = useState(false);\n  const [insightError, setInsightError] = useState('');
   const bottom = useRef<HTMLDivElement>(null);
   const guide = GUIDE[view] ?? FALLBACK;
 
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, busy]);
+
+  const analyseProgress = async () => {
+    if (insightBusy) return;
+    setInsightBusy(true);
+    setInsightError('');
+    try {
+      const result = await analyseLearningProgress(history, course?.title ?? 'Your studies');
+      setInsights(result);
+    } catch (e) {
+      setInsightError(e instanceof Error ? e.message : 'Gandalf could not analyse your progress.');
+    } finally {
+      setInsightBusy(false);
+    }
+  };
 
   const ask = async (value = question, mode: TutorMode = 'chat') => {
     const prompt = value.trim();
@@ -117,6 +131,23 @@ export default function Gandalf({ course, notes, lang, view, playerName, onNavig
                   <span aria-hidden="true">▤</span> Summarise
                 </button>
               </div>
+              <button type="button" className="gandalf-action secondary mt-3 w-full" disabled={insightBusy} onClick={() => void analyseProgress()}>
+                {insightBusy ? 'Reading your learning record…' : '✦ Analyse my learning progress'}
+              </button>
+              {insightError && <p role="alert" className="mt-2 text-xs text-rose-300">{insightError}</p>}
+              {insights && (
+                <section className="mt-3 rounded-xl border border-gold/25 bg-black/25 p-3" aria-live="polite">
+                  <p className="text-xs font-bold uppercase tracking-wider text-gold">Gandalf’s learning report</p>
+                  <p className="mt-1 text-xs leading-5 text-white/65">{insights.message}</p>
+                  {insights.hasData && <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="rounded-lg bg-white/5 p-2"><b className="text-xl text-white">{insights.overallPercent}%</b><p className="text-[10px] text-white/55">Overall accuracy</p></div>
+                    <div className="rounded-lg bg-white/5 p-2"><b className="text-sm capitalize text-white">{insights.trend}</b><p className="text-[10px] text-white/55">{insights.attempts} exam attempts</p></div>
+                  </div>}
+                  {!!insights.strengths.length && <div className="mt-3"><b className="text-xs text-emerald-200">Strengths</b><ul className="mt-1 list-disc pl-4 text-xs leading-5 text-white/75">{insights.strengths.map(item => <li key={item}>{item}</li>)}</ul></div>}
+                  {!!insights.weakTopics.length && <div className="mt-3"><b className="text-xs text-amber-200">Topics to strengthen</b><ul className="mt-1 space-y-1 text-xs text-white/75">{insights.weakTopics.map(item => <li key={item.topic}>{item.topic} <span className="text-white/40">· {item.misses} recorded misses</span></li>)}</ul></div>}
+                  <div className="mt-3"><b className="text-xs text-violet-200">Your next study steps</b><ul className="mt-1 space-y-2 text-xs text-white/75">{insights.plan.map((item, index) => <li key={index}><span className="font-semibold text-white">{item.day} · {item.duration}</span><br />{item.focus}</li>)}</ul></div>
+                </section>
+              )}
               <div className="gandalf-messages" aria-live="polite">
                 {messages.length === 0 && <div className="rounded-xl bg-white/5 p-3 text-sm text-white/70">Well met, scholar. What shall we unravel today?</div>}
                 {messages.map((line, index) => <div key={index} className={line.role === 'you' ? 'gandalf-user-line' : 'gandalf-answer-line'}><b>{line.role === 'you' ? 'You' : 'Gandalf'}</b><p>{line.text}</p></div>)}
