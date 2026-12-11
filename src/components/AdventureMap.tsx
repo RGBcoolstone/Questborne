@@ -29,16 +29,24 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
     { id: 'citadel', icon: '👑', name: 'Boss Citadel', detail: prog.boss ? 'The guardian is defeated' : 'Prove your mastery', x: 88, y: 67, open: !!course && allLessonsDone, done: !!prog.boss, description: prog.boss ? 'The guardian has fallen. Your campaign victory is recorded. Start another course to conquer a new realm.' : 'The final guardian awaits. Complete every lesson, then take on the boss exam to prove your mastery.', destination: 'dashboard', action: 'View campaign' },
   ];
   const [selectedId, setSelectedId] = useState('gate');
-  const mapScrollRef = useRef<HTMLDivElement>(null);
-  const focusLandmark = (region: Region) => {
-    setSelectedId(region.id);
-    const viewport = mapScrollRef.current;
-    if (viewport && viewport.scrollWidth > viewport.clientWidth) {
-      const target = (region.x / 100) * viewport.scrollWidth - viewport.clientWidth / 2;
-      viewport.scrollTo({ left: Math.max(0, Math.min(target, viewport.scrollWidth - viewport.clientWidth)), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }
-  };
   const [zoom, setZoom] = useState(1);
+  const mapScrollRef = useRef<HTMLDivElement>(null);
+  const mapCanvasRef = useRef<HTMLDivElement>(null);
+  const focusLandmark = (region: Region) => setSelectedId(region.id);
+  useEffect(() => {
+    const viewport = mapScrollRef.current;
+    const canvas = mapCanvasRef.current;
+    if (!viewport || !canvas) return;
+    const region = regions.find((item) => item.id === selectedId) ?? regions[0];
+    const left = (region.x / 100) * canvas.scrollWidth - viewport.clientWidth / 2;
+    const top = (region.y / 100) * canvas.scrollHeight - viewport.clientHeight / 2;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    viewport.scrollTo({
+      left: Math.max(0, Math.min(left, viewport.scrollWidth - viewport.clientWidth)),
+      top: Math.max(0, Math.min(top, viewport.scrollHeight - viewport.clientHeight)),
+      behavior: reduced ? 'auto' : 'smooth',
+    });
+  }, [selectedId, zoom]);
   const [isNight, setIsNight] = useState(false);
   const selected = regions.find((r) => r.id === selectedId) ?? regions[0];
   const finished = QUESTS.filter((quest) => daily.done.includes(quest.k)).length;
