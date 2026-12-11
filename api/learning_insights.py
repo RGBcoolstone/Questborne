@@ -144,7 +144,11 @@ def _analyse(history, course_title, review_queue=None):
         active_patterns = [item for item in review.get("misconceptions", []) if isinstance(item, dict) and not item.get("masteredAt")] if isinstance(review.get("misconceptions"), list) else []
         due = isinstance(review.get("due"), (int, float)) and review.get("due") <= now_ms
         repeat_count = sum(max(1, min(20, int(item.get("occurrences", 1) or 1))) for item in active_patterns)
-        priority = (100 if due else 0) + min(repeat_count, 30) + max(0, 3 - int(review.get("step", 0))) * 3
+        try:
+            review_step = max(0, min(3, int(review.get("step", 0))))
+        except (TypeError, ValueError):
+            review_step = 0
+        priority = (100 if due else 0) + min(repeat_count, 30) + max(0, 3 - review_step) * 3
         reason = "Scheduled review is due" if due else "Revisit a scheduled topic"
         if active_patterns:
             reason = f"{len(active_patterns)} active recurring learning trap{'s' if len(active_patterns) != 1 else ''}"
