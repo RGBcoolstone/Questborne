@@ -101,6 +101,20 @@ export default function Gandalf({ course, notes, lang, view, playerName, onNavig
                 <p className="font-semibold text-white">The study chamber</p>
                 <p className="mt-1 text-xs leading-5 text-white/65">{course ? `Studying: ${course.title}` : 'General study mode — create a course to give me your notes.'} Ask for a clear explanation, examples, revision questions or feedback.</p>
               </div>
+              <div className="gandalf-quick-actions" aria-label="Quick study actions">
+                <button type="button" className="gandalf-quick-action" disabled={busy} onClick={() => void ask('Explain the most important concept in my current study material in very simple terms, step by step. Define any difficult words.')}>
+                  <span aria-hidden="true">✧</span> Explain simply
+                </button>
+                <button type="button" className="gandalf-quick-action" disabled={busy} onClick={() => void ask('Give me a clear, practical worked example from my current study material. Show each step and explain why it works.')}>
+                  <span aria-hidden="true">◇</span> Give an example
+                </button>
+                <button type="button" className="gandalf-quick-action" disabled={busy} onClick={() => void ask('Quiz me on my current study material with one question at a time. Wait for my answer before revealing the solution, then explain my result.')}>
+                  <span aria-hidden="true">⚔</span> Quiz me
+                </button>
+                <button type="button" className="gandalf-quick-action" disabled={busy} onClick={() => void ask('Summarise my current study material into concise revision notes. Include the key ideas, important terms and formulas where relevant.')}>
+                  <span aria-hidden="true">▤</span> Summarise
+                </button>
+              </div>
               <div className="gandalf-messages" aria-live="polite">
                 {messages.length === 0 && <div className="rounded-xl bg-white/5 p-3 text-sm text-white/70">Well met, scholar. What shall we unravel today?</div>}
                 {messages.map((line, index) => <div key={index} className={line.role === 'you' ? 'gandalf-user-line' : 'gandalf-answer-line'}><b>{line.role === 'you' ? 'You' : 'Gandalf'}</b><p>{line.text}</p></div>)}
