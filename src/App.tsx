@@ -776,7 +776,7 @@ export default function App() {
           {toasts[0]}
         </div>
       )}
-      {signedIn && <Gandalf course={course} notes={ctx.text} lang={ctx.lang} view={view} playerName={player.name} history={hist} onNavigate={openTab} onStartTour={() => setShowTutorial(true)} />}
+      {signedIn && <Gandalf course={course} notes={ctx.text} lang={ctx.lang} view={view} playerName={player.name} onNavigate={openTab} onStartTour={() => setShowTutorial(true)} />}
       {signedIn && showTutorial && <Tutorial onClose={closeTutorial} onNavigate={openTab} />}
       {levelUp && <LevelUp n={levelUp.n} title={levelUp.title} avatar={player.avatar} onClose={() => setLevelUp(null)} />}
     </>
