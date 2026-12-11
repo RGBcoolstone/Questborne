@@ -63,7 +63,8 @@ def _clean_history(value):
     return cleaned
 
 
-def _analyse(history, course_title):
+def _analyse(history, course_title, review_queue=None):
+    review_queue = review_queue if isinstance(review_queue, list) else []
     if not history:
         return {
             "hasData": False,
@@ -78,6 +79,7 @@ def _analyse(history, course_title):
                 {"day": "Today", "focus": "Complete your first course exam", "duration": "15–25 min"},
                 {"day": "Next session", "focus": "Review the questions you missed", "duration": "10–15 min"},
             ],
+            "recommendations": [],
         }
 
     total_score = sum(item["score"] for item in history)
@@ -129,6 +131,45 @@ def _analyse(history, course_title):
     else:
         trend = "one attempt recorded"
 
+    # Build evidence-based next steps from the player's persisted spaced-review queue.
+    recommendations = []
+    now_ms = __import__("time").time() * 1000
+    ranked_reviews = []
+    for review in review_queue[:30]:
+        if not isinstance(review, dict):
+            continue
+        topic = str(review.get("topic", "")).strip()[:100]
+        if not topic:
+            continue
+        active_patterns = [item for item in review.get("misconceptions", []) if isinstance(item, dict) and not item.get("masteredAt")] if isinstance(review.get("misconceptions"), list) else []
+        due = isinstance(review.get("due"), (int, float)) and review.get("due") <= now_ms
+        repeat_count = sum(max(1, min(20, int(item.get("occurrences", 1) or 1))) for item in active_patterns)
+        priority = (100 if due else 0) + min(repeat_count, 30) + max(0, 3 - int(review.get("step", 0))) * 3
+        reason = "Scheduled review is due" if due else "Revisit a scheduled topic"
+        if active_patterns:
+            reason = f"{len(active_patterns)} active recurring learning trap{'s' if len(active_patterns) != 1 else ''}"
+        ranked_reviews.append((priority, topic, reason))
+    seen_topics = set()
+    for _, topic, reason in sorted(ranked_reviews, reverse=True):
+        if topic.lower() in seen_topics:
+            continue
+        seen_topics.add(topic.lower())
+        recommendations.append({"topic": topic, "reason": reason, "priority": "high" if "due" in reason.lower() or "recurring" in reason.lower() else "medium"})
+        if len(recommendations) == 3:
+            break
+    for item in topic_mastery:
+        if len(recommendations) >= 3:
+            break
+        if item["accuracy"] < 75 and item["topic"].lower() not in seen_topics:
+            recommendations.append({"topic": item["topic"], "reason": f"Recorded accuracy is {item['accuracy']}% across {item['sessions']} session(s)", "priority": "high" if item["accuracy"] < 55 else "medium"})
+            seen_topics.add(item["topic"].lower())
+    for item in weak_topics:
+        if len(recommendations) >= 3:
+            break
+        if item["topic"].lower() not in seen_topics:
+            recommendations.append({"topic": item["topic"], "reason": f"{item['misses']} recorded weak-topic flags", "priority": item["priority"]})
+            seen_topics.add(item["topic"].lower())
+
     plan = []
     topics = [item["topic"] for item in weak_topics]
     if topics:
@@ -152,6 +193,7 @@ def _analyse(history, course_title):
         "weakTopics": weak_topics,
         "topicMastery": topic_mastery[:12],
         "plan": plan[:5],
+        "recommendations": recommendations,
         "recentResults": [
             {"title": item["title"], "date": item["date"], "percent": round(100 * item["score"] / item["total"])}
             for item in history[-6:]
@@ -199,7 +241,9 @@ class handler(BaseHTTPRequestHandler):
             stored = snapshot.to_dict() or {}
             state = stored.get("state") if isinstance(stored.get("state"), dict) else {}
             history = _clean_history(state.get("hist", []))
-            return self._send(200, _analyse(history, "Your studies"))
+            game = state.get("game") if isinstance(state.get("game"), dict) else {}
+            review_queue = game.get("rev", []) if isinstance(game.get("rev"), list) else []
+            return self._send(200, _analyse(history, "Your studies", review_queue))
         except (ValueError, TypeError, json.JSONDecodeError):
             return self._send(400, {"error": "The learning history could not be read."})
         except Exception:
