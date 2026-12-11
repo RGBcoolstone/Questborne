@@ -1834,3 +1834,27 @@ html[data-performance="lite"] .qb-dashboard-action:hover { transform:none; }
   .qb-course-progress-track i { transition:none; }
 }
 html[data-performance="lite"] .qb-course-progress-track i { transition:none; }
+
+
+/* Achievement trophy vault */
+.qb-trophy-vault{position:relative;margin:1.5rem 0 2rem;padding:clamp(1rem,3vw,1.6rem);overflow:hidden;border:1px solid rgba(224,184,74,.42);border-radius:1.25rem;background:linear-gradient(145deg,rgba(35,30,72,.96),rgba(10,13,34,.98));box-shadow:inset 0 1px rgba(255,255,255,.06),0 18px 44px -32px #000}
+.qb-trophy-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.qb-trophy-kicker{margin:0 0 .35rem;color:#e0b84a;font-size:.62rem;font-weight:900;letter-spacing:.22em}
+.qb-trophy-heading h2{margin:0;color:#fff;font-family:Georgia,serif;font-size:clamp(1.45rem,4vw,2rem);font-weight:800}
+.qb-trophy-heading p{margin:.35rem 0 0;color:#aaa9c6;font-size:.82rem}
+.qb-trophy-count{display:grid;min-width:76px;place-items:center;padding:.55rem .7rem;border:1px solid rgba(224,184,74,.45);border-radius:.85rem;background:rgba(224,184,74,.08);color:#f4d47d}
+.qb-trophy-count strong{font-family:Georgia,serif;font-size:1.55rem;line-height:1}
+.qb-trophy-count span{margin-top:.2rem;color:#c5bddc;font-size:.58rem;font-weight:800;white-space:nowrap}
+.qb-trophy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.qb-trophy-card{position:relative;display:flex;min-width:0;align-items:center;gap:.8rem;padding:.85rem;border:1px solid rgba(255,255,255,.1);border-radius:.9rem;background:rgba(6,9,27,.58)}
+.qb-trophy-card.is-earned{border-color:rgba(224,184,74,.48);background:linear-gradient(110deg,rgba(224,184,74,.1),rgba(116,87,245,.08))}
+.qb-trophy-card.is-locked{opacity:.58}
+.qb-trophy-medal{display:grid;width:44px;height:44px;flex:none;place-items:center;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:linear-gradient(145deg,#39345d,#17172e);color:#aaa8c6;font-size:1.35rem}
+.qb-trophy-card.is-earned .qb-trophy-medal{border-color:#e0b84a;background:radial-gradient(circle at 35% 25%,#ffe8a4,#a8792d 54%,#3b2856);color:#24172b;box-shadow:0 0 18px rgba(224,184,74,.2)}
+.qb-trophy-info{min-width:0;flex:1}
+.qb-trophy-number{color:#a9a2ca;font-size:.52rem;font-weight:900;letter-spacing:.16em}
+.qb-trophy-info h3{margin:.12rem 0;color:#fff;font-size:.88rem;font-weight:800;overflow-wrap:anywhere}
+.qb-trophy-info p{margin:0;color:#aaa9c6;font-size:.68rem}
+.qb-trophy-status{display:grid;width:22px;height:22px;flex:none;place-items:center;border-radius:50%;background:rgba(255,255,255,.08);color:#aaa9c6;font-size:.75rem}
+.qb-trophy-card.is-earned .qb-trophy-status{background:rgba(224,184,74,.16);color:#f4d47d}
+@media(max-width:560px){.qb-trophy-heading{align-items:flex-start}.qb-trophy-grid{grid-template-columns:1fr}.qb-trophy-count{min-width:68px}.qb-trophy-card{padding:.75rem}}
