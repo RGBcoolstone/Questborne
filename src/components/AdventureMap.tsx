@@ -200,6 +200,12 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
                 </g>)}
               </g>
               <path className="atlas-route-glints" d={ROUTE_PATH} fill="none" stroke="#fff0c8" strokeWidth="1.2" strokeDasharray="1 22" strokeLinecap="round" opacity=".72"/>
+              <g className="atlas-branch-trails" fill="none" stroke="#876b43" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity=".78">
+                <path d="M310 234Q337 190 360 170"/><path d="M510 402Q552 350 600 300"/><path d="M700 210Q765 175 830 190"/><path d="M510 402Q475 445 448 493"/>
+              </g>
+              <g className="atlas-branch-trails atlas-branch-trails-highlight" fill="none" stroke="#d9bb83" strokeWidth="1.5" strokeDasharray="3 7" strokeLinecap="round">
+                <path d="M310 234Q337 190 360 170"/><path d="M510 402Q552 350 600 300"/><path d="M700 210Q765 175 830 190"/><path d="M510 402Q475 445 448 493"/>
+              </g>
               <g fill="#67583c" fontFamily="Georgia,serif" fontStyle="italic" opacity=".82">
                 <text x="75" y="105" fontSize="20" letterSpacing="3">WHISPERING WOOD</text>
                 <text x="480" y="42" fontSize="17" letterSpacing="3">THE HIGH SPINES</text>
