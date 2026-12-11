@@ -1858,3 +1858,13 @@ html[data-performance="lite"] .qb-course-progress-track i { transition:none; }
 .qb-trophy-status{display:grid;width:22px;height:22px;flex:none;place-items:center;border-radius:50%;background:rgba(255,255,255,.08);color:#aaa9c6;font-size:.75rem}
 .qb-trophy-card.is-earned .qb-trophy-status{background:rgba(224,184,74,.16);color:#f4d47d}
 @media(max-width:560px){.qb-trophy-heading{align-items:flex-start}.qb-trophy-grid{grid-template-columns:1fr}.qb-trophy-count{min-width:68px}.qb-trophy-card{padding:.75rem}}
+
+
+/* Adventure map expedition intel panel */
+.atlas-expedition-intel>div{min-width:0;padding:.7rem .85rem;border:1px solid rgba(224,184,74,.2);border-radius:.75rem;background:linear-gradient(120deg,rgba(224,184,74,.07),rgba(116,87,245,.06))}
+.atlas-expedition-intel span{display:block;margin-bottom:.25rem;color:#d9b968;font-size:.56rem;font-weight:900;letter-spacing:.17em}
+.atlas-expedition-intel strong{display:block;color:#eeeafc;font-size:.76rem;line-height:1.45;font-weight:700}
+.atlas-landmark:focus-visible .atlas-landmark-stone{outline:2px solid #f6d77e;outline-offset:4px}
+.atlas-landmark[aria-pressed="true"] .atlas-landmark-stone{border-color:#ffe08b;box-shadow:0 0 0 3px rgba(255,224,139,.18),0 0 22px rgba(224,184,74,.28)}
+.atlas-landmark[aria-pressed="true"]>span:last-child{border-color:rgba(255,224,139,.65);background:rgba(20,17,34,.96)}
+@media(max-width:420px){.atlas-expedition-intel strong{font-size:.7rem}}
