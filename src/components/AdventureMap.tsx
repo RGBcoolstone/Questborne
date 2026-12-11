@@ -51,6 +51,7 @@ export default function AdventureMap({ game, course, prog, onNavigate }: { game:
   const selected = regions.find((r) => r.id === selectedId) ?? regions[0];
   const finished = QUESTS.filter((quest) => daily.done.includes(quest.k)).length;
   const selectedIndex = regions.findIndex((region) => region.id === selected.id);
+  const selectedRoute = selectedIndex > 0 ? ROUTE_SEGMENTS[selectedIndex - 1] : '';
   const frontierId = !course ? 'gate' : !allLessonsDone ? (completed > 0 ? 'hall' : 'forest') : !prog.boss ? 'training' : 'citadel';
   const requirements: Record<string, string> = {
     gate: 'Always open · choose your next campaign',
