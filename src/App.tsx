@@ -785,7 +785,7 @@ export default function App() {
                 {shown === 'quick' && quick && (
                   <div className="card mt-8">
                     <h2 className="text-3xl">Review: {game.rev?.[quick.i]?.topic}</h2>
-                    <Quiz key={quick.i} items={quick.qs} instant onDone={finishReview} doneLabel="Finish review" />
+                    <Quiz key={quick.i} items={quick.qs} instant sequential onDone={finishReview} doneLabel="Finish review" />
                   </div>
                 )}
                 {shown === 'result' && res && <Result res={res} earned={earned} onAgain={() => setView('setup')} onMock={startMock} />}
