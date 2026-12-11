@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { analyseLearningProgress, askTutor, type LearningInsights, type TutorReply } from '../lib/api';
-import type { Course } from '../types';
+import type { Course, Review } from '../types';
 import type { Tab } from '../lib/unlock';
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
   lang: string;
   view: string;
   playerName: string;
+  reviewItems: Review[];
   onNavigate: (tab: Tab) => void;
   onStartTour: () => void;
 };
@@ -31,7 +32,7 @@ const GUIDE: Record<string, { title: string; text: string; actions: { label: str
 
 const FALLBACK = { title: 'Welcome to Questborne', text: 'I am Gandalf, your academy guide and study companion. I can show you around, explain how features work, and help you understand your course material.', actions: [{ label: 'Start learning', tab: 'setup' as Tab }, { label: 'Explore the map', tab: 'adventure' as Tab }] };
 
-export default function Gandalf({ course, notes, lang, view, playerName, onNavigate, onStartTour }: Props) {
+export default function Gandalf({ course, notes, lang, view, playerName, reviewItems, onNavigate, onStartTour }: Props) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<'guide' | 'study'>('guide');
   const [messages, setMessages] = useState<Line[]>([]);
@@ -139,6 +140,7 @@ export default function Gandalf({ course, notes, lang, view, playerName, onNavig
                   <span aria-hidden="true">✦</span> Adaptive practice
                 </button>
               </div>
+              {!!reviewItems.length && <section className="mt-3 rounded-xl border border-cyan-300/20 bg-cyan-950/20 p-3"><div className="flex items-center justify-between gap-2"><b className="text-xs uppercase tracking-wider text-cyan-100">Revision schedule</b><span className="text-[10px] text-white/55">{reviewItems.filter(item => item.due <= Date.now()).length} due now</span></div><ul className="mt-2 space-y-1.5">{[...reviewItems].sort((a,b) => a.due-b.due).slice(0,3).map(item => <li key={`${item.title}-${item.topic}`} className="flex items-center justify-between gap-2 text-xs"><span className="min-w-0 truncate text-white/80">{item.topic}</span><span className={item.due <= Date.now() ? "shrink-0 text-amber-200" : "shrink-0 text-white/45"}>{item.due <= Date.now() ? "Due now" : new Date(item.due).toLocaleDateString()}</span></li>)}</ul><button type="button" className="gandalf-action secondary mt-3 w-full" onClick={() => onNavigate('review')}>Open revision chamber</button></section>}
               <button type="button" className="gandalf-action secondary mt-3 w-full" disabled={insightBusy} onClick={() => void analyseProgress()}>
                 {insightBusy ? 'Reading your learning record…' : '✦ Analyse my learning progress'}
               </button>
