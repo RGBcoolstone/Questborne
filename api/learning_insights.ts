@@ -1,4 +1,5 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+type Request = { method?: string; headers: Record<string, string | string[] | undefined>; body?: unknown };
+type Response = { setHeader(name: string, value: string): void; status(code: number): Response; json(value: unknown): void };
 import { adminServices, requireUser } from './_lib/admin.js';
 
 type HistoryItem = { title: string; score: number; total: number; weak: string[]; date: string; topicStats: { topic: string; attempted: number; correct: number }[] };
@@ -48,7 +49,7 @@ function analyse(history: HistoryItem[], reviewQueue: any[]) {
   plan.push({day:'Next session',focus:'Retest the topics you reviewed without looking at your notes',duration:'10–15 min'});
   return {hasData:true,message:'Based on '+history.length+' recorded exam result'+(history.length===1?'':'s')+'. This is a learning aid, not a diagnosis of ability.',overallPercent:percent,attempts:history.length,trend,strengths,weakTopics,topicMastery:topicMastery.slice(0,12),plan:plan.slice(0,5),recommendations,recentResults:history.slice(-6).map(x=>({title:x.title,date:x.date,percent:Math.round(100*x.score/x.total)}))};
 }
-export default async function handler(req:VercelRequest,res:VercelResponse){
+export default async function handler(req:Request,res:Response){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST')return res.status(405).json({error:'Method not allowed.'});
   const origin=req.headers.origin,host=req.headers['x-forwarded-host']||req.headers.host;
