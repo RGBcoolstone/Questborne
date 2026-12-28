@@ -67,10 +67,17 @@ export default function MivaXPanel() {
   }, [refresh]);
 
   useEffect(() => {
+    let active = true;
     setReady(true);
-    const sdk = window.MivaXConnect?.sessionFromUrl();
-    if (sdk) void saveSession(sdk).catch(e => setError(e instanceof Error ? e.message : 'Connection failed.'));
-    else void refresh();
+    void loadSdk().then(sdk => {
+      if (!active) return;
+      const sessionId = sdk.sessionFromUrl();
+      if (sessionId) return saveSession(sessionId);
+      return refresh();
+    }).catch(e => {
+      if (active) setError(e instanceof Error ? e.message : 'Could not initialise MivaX connection.');
+    });
+    return () => { active = false; };
   }, [refresh, saveSession]);
 
   const connect = async () => {
