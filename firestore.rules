@@ -81,6 +81,10 @@ service cloud.firestore {
       }
     }
 
+    // MivaX session ciphertext is written only by the authenticated server using Admin SDK.
+    // Browser clients must never read or write the private connection collection.
+    match /_privateMivaXConnections/{connectionId} { allow read, write: if false; }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
