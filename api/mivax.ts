@@ -122,6 +122,12 @@ export default async function handler(req: Req, res: Res) {
         })),
       })),
     }));
+    const completionCourses = list(completion).slice(0, 30).map((course: any) => ({
+      id: String(course.id ?? course.courseId ?? ''),
+      title: safeText(course.fullname || course.fullName || course.name || course.title, 180),
+      completed: typeof course.completed === 'boolean' ? course.completed : (typeof course.progress === 'number' ? course.progress >= 100 : null),
+      progress: typeof course.progress === 'number' ? Math.max(0, Math.min(100, course.progress)) : null,
+    })).filter((course: any) => course.title || course.id);
     const moodleCourses = lmsCourses.slice(0, 30).map((course: any) => ({
       id: String(course.id ?? course.courseId ?? ''),
       title: safeText(course.fullname || course.fullName || course.name || course.title, 180),
@@ -152,6 +158,7 @@ export default async function handler(req: Req, res: Res) {
       },
       moodle: {
         courses: moodleCourses,
+        completion: completionCourses,
         completionAvailable: completion !== null,
       },
     });
