@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import MivaXPanel from './MivaXPanel';
 import { EmailAuthProvider, GoogleAuthProvider, OAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, updatePassword, updateProfile } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import type { Player } from '../types';
@@ -103,6 +104,8 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
       <label className="qb-settings-label mt-5">Music volume <span className="float-right">{music.musicVolume}%</span><input className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.musicVolume} onChange={e=>music.onMusicVolume(Number(e.target.value))}/></label>
       <label className="qb-settings-label mt-5">Sound effects <span className="float-right">{music.sfxVolume}%</span><input className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.sfxVolume} onChange={e=>music.onSfxVolume(Number(e.target.value))}/></label>
     </section>
+
+    <MivaXPanel />
 
     <section className="qb-settings-panel">
       <h2 className="text-xl font-bold text-white">Account security</h2>
