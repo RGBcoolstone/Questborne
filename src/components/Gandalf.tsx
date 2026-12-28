@@ -35,6 +35,7 @@ const FALLBACK = { title: 'Welcome to Questborne', text: 'I am Gandalf, your aca
 
 export default function Gandalf({ course, notes, lang, view, playerName, reviewItems, onNavigate, onStartTopic, onStartTour }: Props) {
   const [open, setOpen] = useState(false);
+  const [mivaContext, setMivaContext] = useState<{ summary?: { cgpa?: number | string | null; gpa?: number | string | null; level?: string; programme?: string }; semester?: string; courses?: { code: string; name: string }[]; moodleCourses?: string[] } | null>(null);
   const [mode, setMode] = useState<'guide' | 'study'>('guide');
   const [messages, setMessages] = useState<Line[]>([]);
   const [question, setQuestion] = useState('');
@@ -117,6 +118,15 @@ export default function Gandalf({ course, notes, lang, view, playerName, reviewI
     }
   };
 
+  useEffect(() => {
+    let active = true;
+    fetch('/api/mivax', { credentials: 'same-origin', cache: 'no-store' }).then(response => response.ok ? response.json() : null).then(result => {
+      if (!active || !result?.connected) return;
+      setMivaContext({ summary: result.academic?.summary, semester: result.academic?.currentSemester, courses: result.academic?.currentCourses?.slice(0, 12) ?? [], moodleCourses: result.moodle?.courses?.slice(0, 12).map((item: { title: string }) => item.title) ?? [] });
+    }).catch(() => { /* MivaX is optional; Gandalf remains usable without it. */ });
+    return () => { active = false; };
+  }, []);
+
   const ask = async (value = question, mode: TutorMode = 'chat') => {
     const prompt = value.trim();
     if (!prompt || busy) return;
@@ -134,6 +144,7 @@ export default function Gandalf({ course, notes, lang, view, playerName, reviewI
         history: messages.slice(-8).map(line => ({ role: line.role === 'you' ? 'user' as const : 'assistant' as const, text: line.text })),
         lang,
         learningContext: insights ? { accuracy: insights.overallPercent, trend: insights.trend, weakTopics: insights.weakTopics.map(item => item.topic), strengths: insights.strengths } : undefined,
+        mivaContext: mivaContext ? { programme: mivaContext.summary?.programme, level: mivaContext.summary?.level, cgpa: mivaContext.summary?.cgpa, currentGpa: mivaContext.summary?.gpa, semester: mivaContext.semester, courses: mivaContext.courses?.map(item => ({ code: item.code, name: item.name })), moodleCourses: mivaContext.moodleCourses } : undefined,
       });
       setMessages(current => [...current, { role: 'wizard', text: reply.answer }]);
       setFollowUp(reply.followUp || '');
