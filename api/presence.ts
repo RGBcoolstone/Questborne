@@ -1,10 +1,9 @@
 import { adminServices, requireUser } from './_lib/admin.js';
+import { PRESENCE_STATUSES, PRESENCE_VISIBILITIES, type PresenceRecord, type PresenceStatus, type PresenceVisibility } from '../packages/contracts/src/presence.js';
 
 type Req = { method?: string; headers?: Record<string, string | string[] | undefined>; body?: unknown };
 type Res = { status(code: number): Res; setHeader(name: string, value: string): void; json(body: unknown): void };
 const COLLECTION = '_privateQuestbornePresence';
-const STATUSES = ['online', 'studying', 'gaming', 'away', 'invisible'] as const;
-const VISIBILITY = ['private', 'friends', 'public'] as const;
 
 function sameOrigin(req: Req) {
   const origin = req.headers?.origin;
@@ -41,16 +40,17 @@ export default async function handler(req: Req, res: Res) {
   const status = body.status;
   const visibility = body.visibility;
   const game = body.game;
-  if (typeof status !== 'string' || !STATUSES.includes(status as typeof STATUSES[number])) return res.status(400).json({ error: 'Choose a valid Presence status.' });
-  if (typeof visibility !== 'string' || !VISIBILITY.includes(visibility as typeof VISIBILITY[number])) return res.status(400).json({ error: 'Choose a valid Presence privacy setting.' });
+  if (typeof status !== 'string' || !PRESENCE_STATUSES.includes(status as PresenceStatus)) return res.status(400).json({ error: 'Choose a valid Presence status.' });
+  if (typeof visibility !== 'string' || !PRESENCE_VISIBILITIES.includes(visibility as PresenceVisibility)) return res.status(400).json({ error: 'Choose a valid Presence privacy setting.' });
   if (game !== undefined && (typeof game !== 'string' || game.length > 80)) return res.status(400).json({ error: 'Game name must be 80 characters or fewer.' });
 
   const now = new Date().toISOString();
-  const record = {
-    status, visibility,
+  const record: PresenceRecord = {
+    status: status as PresenceStatus,
+    visibility: visibility as PresenceVisibility,
     activity: status === 'gaming' && typeof game === 'string' && game.trim()
-      ? { type: 'game', title: game.trim(), platform: 'manual' }
-      : status === 'studying' ? { type: 'study', title: 'Studying', platform: 'manual' } : null,
+      ? { type: 'game', title: game.trim(), platform: 'web' }
+      : status === 'studying' ? { type: 'study', title: 'Studying', platform: 'web' } : null,
     source: 'manual', startedAt: now, updatedAt: now,
   };
   await ref.set(record);
