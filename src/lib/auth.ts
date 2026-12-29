@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOut, onIdTokenChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, type User } from 'firebase/auth';
+import { GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut as firebaseSignOut, onIdTokenChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, type User } from 'firebase/auth';
 import { auth, authPersistenceReady } from './firebase';
 
 export type Profile = { uid: string; email: string; name: string; picture?: string };
