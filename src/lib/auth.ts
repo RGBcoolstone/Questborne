@@ -37,6 +37,21 @@ export async function signInWithGoogle(): Promise<Profile> {
   return profileFromUser((await signInWithPopup(auth, provider)).user);
 }
 
+/**
+ * Discord is configured as a Firebase OpenID Connect provider with provider ID
+ * oidc.discord. Client credentials stay in Firebase Authentication settings and
+ * are never shipped to the browser.
+ */
+export async function signInWithDiscord(): Promise<Profile> {
+  await authPersistenceReady;
+  const provider = new OAuthProvider('oidc.discord');
+  provider.addScope('openid');
+  provider.addScope('identify');
+  provider.addScope('email');
+  provider.setCustomParameters({ prompt: 'consent' });
+  return profileFromUser((await signInWithPopup(auth, provider)).user);
+}
+
 export async function signInWithApple(): Promise<Profile> {
   await authPersistenceReady;
   const provider = new OAuthProvider('apple.com');
