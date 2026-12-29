@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.coolstone.questborne",
   "build": {
-    "beforeDevCommand": "npm --prefix ../.. run dev",
-    "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "npm --prefix ../.. run build",
-    "frontendDist": "../../../dist"
+    "beforeDevCommand": "npm run dev --prefix apps/desktop",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build --prefix apps/desktop",
+    "frontendDist": "../dist"
   },
   "app": {
     "windows": [
@@ -22,11 +22,17 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": null,
+      "capabilities": [
+        "main-capability"
+      ]
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"]
+    "targets": [
+      "nsis",
+      "msi"
+    ]
   }
 }
