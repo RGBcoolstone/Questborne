@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { EmailAuthProvider, GoogleAuthProvider, OAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, updatePassword, updateProfile } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import type { Player } from '../types';
+import type { AmbientThemeId } from '../lib/music';
 
 type Props = {
   email: string;
   player: Player;
-  music: { on: boolean; toggle: () => void; musicVolume: number; sfxVolume: number; onMusicVolume: (v:number)=>void; onSfxVolume:(v:number)=>void };
+  music: { on: boolean; toggle: () => void; musicVolume: number; sfxVolume: number; ambientStyle: AmbientThemeId; onAmbientStyle: (v:AmbientThemeId)=>void; onMusicVolume: (v:number)=>void; onSfxVolume:(v:number)=>void };
   onName: (name:string)=>void;
   onDelete: (idToken:string)=>Promise<void>;
   onBack: ()=>void;
@@ -99,6 +100,7 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
 
     <section className="qb-settings-panel">
       <div className="mb-4"><h2 className="text-xl font-bold text-white">Sound & ambience</h2><p className="text-sm text-mute">Tune the Academy audio to your environment.</p></div>
+      <label className="qb-settings-label mt-4 block">Ambient atmosphere<select className="input mt-2 w-full" value={music.ambientStyle} onChange={e=>music.onAmbientStyle(e.target.value as AmbientThemeId)}><option value="auto">Adaptive — changes with your Academy activity</option><option value="stillwater">Stillwater — quiet, solemn and spacious</option><option value="deepwood">Deepwood — dark, slow fantasy ambience</option><option value="academy">Academy — warm magical study music</option><option value="archives">Archives — reflective library atmosphere</option><option value="wilderness">Wilderness — open-world adventure</option><option value="sanctuary">Sanctuary — calm and restorative</option><option value="training">Training — focused and rhythmic</option><option value="boss">Boss — dramatic encounters</option></select></label>
       <div className="flex items-center justify-between gap-3"><div><b className="text-white">Background music</b><p className="text-xs text-mute">Ambient music between Academy chambers.</p></div><button className="btn-alt" onClick={music.toggle}>{music.on?'Turn off':'Turn on'}</button></div>
       <label className="qb-settings-label mt-5">Music volume <span className="float-right">{music.musicVolume}%</span><input className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.musicVolume} onChange={e=>music.onMusicVolume(Number(e.target.value))}/></label>
       <label className="qb-settings-label mt-5">Sound effects <span className="float-right">{music.sfxVolume}%</span><input className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.sfxVolume} onChange={e=>music.onSfxVolume(Number(e.target.value))}/></label>
