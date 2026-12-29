@@ -30,6 +30,7 @@ const TrainingGrounds = lazy(() => import('./components/TrainingGrounds'));
 const Tutorial = lazy(() => import('./components/Tutorial'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const Settings = lazy(() => import('./components/Settings'));
+const MivaXPanel = lazy(() => import('./components/MivaXPanel'));
 import { mockExam, reviewQuiz } from './lib/api';
 import { checkAdminAccess } from './lib/admin';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
@@ -42,7 +43,7 @@ import { load, save } from './lib/storage';
 import { TAB_LABEL, TAB_ORDER, UNLOCK_HINT, unlockedTabs, type Tab } from './lib/unlock';
 import type { Course, CourseContext, ExamResult, Game, HistItem, Player, Progress, Q, SavedCourse } from './types';
 
-type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick' | 'admin' | 'settings';
+type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick' | 'admin' | 'settings' | 'mivax';
 type Stored = { course: Course; ctx: CourseContext };
 
 const EMPTY: Game = { xp: 0, streak: 0, last: '', badges: [] };
@@ -771,6 +772,7 @@ export default function App() {
                         {tab !== 'setup' && !visited.includes(tab) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_10px_#e0b84a]" aria-label="New" />}
                       </button>
                     ))}
+                    <button key="mivax" type="button" aria-current={shown === 'mivax' ? 'page' : undefined} onClick={() => { setShowMoreNav(false); setView('mivax'); }} className={`quest-nav-item rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${shown === 'mivax' ? 'is-active' : ''}`}>MivaX</button>
                     <button type="button" aria-expanded={showMoreNav} aria-haspopup="true" aria-current={showMoreNav || (shown !== 'setup' && shown !== 'dashboard' && shown !== 'adventure' && shown !== 'tutor') ? 'page' : undefined} onClick={() => setShowMoreNav((open) => !open)} className={`quest-nav-item quest-nav-more-trigger rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${showMoreNav || (shown !== 'setup' && shown !== 'dashboard' && shown !== 'adventure' && shown !== 'tutor') ? 'is-active' : ''}`}>
                       <span aria-hidden="true">☰</span> More
                     </button>
@@ -792,6 +794,7 @@ export default function App() {
                 )}
                 <div className="min-w-0">
                 {shown === 'admin' && isAdmin && <AdminDashboard />}
+                {shown === 'mivax' && <div className="pt-5"><div className="mb-5"><p className="text-xs font-black uppercase tracking-[.2em] text-gold">Your academic companion</p><h1 className="mt-2 font-display text-3xl text-white sm:text-4xl">MivaX Academic Bridge</h1><p className="mt-2 max-w-2xl text-sm text-mute">Connect your Miva account to bring approved academic records and Moodle learning activity into Questborne.</p></div><MivaXPanel /></div>}
                 {shown === 'settings' && <Settings email={email} player={player} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); }} onDelete={deleteAccount} onBack={() => setView('setup')} />}
                 {shown === 'setup' && <><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} onNavigate={openTab} />}
