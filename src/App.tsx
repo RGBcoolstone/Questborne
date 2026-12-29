@@ -38,7 +38,7 @@ import { readPlayerData, writePlayerData } from './lib/cloud';
 import { diceUrl, randomSeeds } from './lib/avatars';
 import { BADGES, QUESTS, WEEKLY_QUESTS, applyXP, level, tickQuest, tickWeekly, type QKey } from './lib/game';
 import { resizeToAvatar } from './lib/image';
-import { playSfx, setMusicVolume, setSfxVolume, startMusic, stopMusic, type AudioCueId } from './lib/music';
+import { playSfx, setMusicVolume, setSfxVolume, startMusic, stopMusic, type AudioCueId, type AmbientThemeId } from './lib/music';
 import { load, save } from './lib/storage';
 import { TAB_LABEL, TAB_ORDER, UNLOCK_HINT, unlockedTabs, type Tab } from './lib/unlock';
 import type { Course, CourseContext, ExamResult, Game, HistItem, Player, Progress, Q, SavedCourse } from './types';
@@ -104,6 +104,7 @@ export default function App() {
   const [appMusic, setAppMusic] = useState(false);
   const [musicVolume, setMusicVolumeState] = useState<number>(() => load('qb_music_volume', 65));
   const [sfxVolume, setSfxVolumeState] = useState<number>(() => load('qb_sfx_volume', 80));
+  const [ambientStyle, setAmbientStyle] = useState<AmbientThemeId>(() => load('qb_ambient_style', 'auto'));
   const ref = useRef(game);
   const combo = useRef(0);
   const answers = useRef<(number | null)[]>([]);
@@ -238,12 +239,14 @@ export default function App() {
     setMusicVolume(musicVolume / 100);
     setSfxVolume(sfxVolume / 100);
   }, [musicVolume, sfxVolume]);
-  const musicTheme = view === 'adventure' ? 'wilderness'
+  const contextualMusicTheme: Exclude<AmbientThemeId, 'auto'> = view === 'adventure' ? 'wilderness'
     : view === 'review' || view === 'saved' || view === 'tutor' || view === 'explain' ? 'archives'
     : view === 'training' || view === 'quick' ? 'training'
     : view === 'exam' || view === 'result' ? 'boss'
     : view === 'armory' || view === 'classes' || view === 'portfolio' ? 'sanctuary'
     : 'academy';
+  const musicTheme: Exclude<AmbientThemeId, 'auto'> = ambientStyle === 'auto' ? contextualMusicTheme : ambientStyle;
+  const changeAmbientStyle = (value: AmbientThemeId) => { setAmbientStyle(value); save('qb_ambient_style', value); };
   useEffect(() => {
     if (wantMusic && musicVolume > 0) startMusic(musicTheme);
     else stopMusic();
@@ -795,7 +798,7 @@ export default function App() {
                 <div className="min-w-0">
                 {shown === 'admin' && isAdmin && <AdminDashboard />}
                 {shown === 'mivax' && <div className="pt-5"><div className="mb-5"><p className="text-xs font-black uppercase tracking-[.2em] text-gold">Your academic companion</p><h1 className="mt-2 font-display text-3xl text-white sm:text-4xl">MivaX Academic Bridge</h1><p className="mt-2 max-w-2xl text-sm text-mute">Connect your Miva account to bring approved academic records and Moodle learning activity into Questborne.</p></div><MivaXPanel /></div>}
-                {shown === 'settings' && <Settings email={email} player={player} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); }} onDelete={deleteAccount} onBack={() => setView('setup')} />}
+                {shown === 'settings' && <Settings email={email} player={player} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, ambientStyle, onAmbientStyle: changeAmbientStyle, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); }} onDelete={deleteAccount} onBack={() => setView('setup')} />}
                 {shown === 'setup' && <><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} onNavigate={openTab} />}
                 {shown === 'adventure' && <><div className="pt-5"><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Explore the world</p><h2 className="mt-1 text-3xl sm:text-4xl">Adventure Map</h2><p className="mt-2 text-sm text-mute">Your learning journey, regions, campaign progress and daily missions.</p></div><AdventureMap game={game} course={course} prog={prog} onNavigate={openTab} /></>}
