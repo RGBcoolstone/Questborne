@@ -29,4 +29,4 @@ Build Windows installers:
 npm --prefix apps/desktop run build
 ```
 
-The first milestone packages the existing Questborne experience in a native Tauri application and exposes a minimal Rust runtime bridge. It is a foundation, not the finished desktop product: game detection, Spotify OAuth, desktop notifications, device pairing, native settings and a dedicated desktop layout remain future implementation work. Game detection must be opt-in and allowlist-based.
+The first milestone is a native Tauri shell with a minimal Rust runtime bridge. It is not yet a shippable standalone client: the current web API authenticates with same-origin HttpOnly cookies, so native API transport and device authentication must be implemented and tested before a production package can sign in reliably. Do not put server secrets in the desktop bundle. Game detection, Spotify OAuth, desktop notifications, device pairing, native settings and a dedicated desktop layout are also future implementation work. Game detection must be opt-in and allowlist-based.
