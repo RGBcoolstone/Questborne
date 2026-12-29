@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { signInWithApple, signInWithEmail, signInWithGoogle, signUpWithEmail, type Profile } from '../lib/auth';
+import { signInWithEmail, signInWithGoogle, signUpWithEmail, type Profile } from '../lib/auth';
 import { GoogleIcon } from './BrandIcons';
 
 type Props={onProfile:(p:Profile)=>void;mode:'signin'|'signup';playerName?:string};
