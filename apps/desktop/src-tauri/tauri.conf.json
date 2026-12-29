@@ -33,6 +33,7 @@
     "targets": [
       "nsis",
       "msi"
-    ]
+    ],
+    "icon": []
   }
 }
