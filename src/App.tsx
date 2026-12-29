@@ -32,6 +32,7 @@ const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const Settings = lazy(() => import('./components/Settings'));
 const MivaXPanel = lazy(() => import('./components/MivaXPanel'));
 const PresencePanel = lazy(() => import('./components/PresencePanel'));
+const DesktopPairingApproval = lazy(() => import('./components/DesktopPairingApproval'));
 import { mockExam, reviewQuiz } from './lib/api';
 import { checkAdminAccess } from './lib/admin';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
@@ -726,6 +727,13 @@ export default function App() {
   // Guided tour may visit locked destinations so every spotlight can show its real page.
   const shown: View = isTab && !un[view as Tab] && !showTutorial ? 'setup' : view;
   const examItems = mock ? mock.items : course?.exam ?? [];
+
+  const desktopPairingId = new URLSearchParams(window.location.search).get('desktop-pair');
+  if (authReady && signedIn && desktopPairingId) {
+    return <Suspense fallback={<div className="min-h-screen grid place-items-center bg-night text-gold">Opening secure device approval…</div>}>
+      <DesktopPairingApproval pairingId={desktopPairingId} onDone={() => { const url = new URL(window.location.href); url.searchParams.delete('desktop-pair'); window.history.replaceState({}, '', url); setPreviewLanding(false); }} />
+    </Suspense>;
+  }
 
   // Wait for Firebase to restore the persisted session before choosing the public or academy screen.
   if (!authReady) {
