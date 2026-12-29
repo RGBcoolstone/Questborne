@@ -1,6 +1,20 @@
+use serde::Serialize;
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DesktopRuntime {
+    app_version: &'static str,
+    operating_system: &'static str,
+    architecture: &'static str,
+}
+
 #[tauri::command]
-fn desktop_runtime() -> String {
-    format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+fn desktop_runtime() -> DesktopRuntime {
+    DesktopRuntime {
+        app_version: env!("CARGO_PKG_VERSION"),
+        operating_system: std::env::consts::OS,
+        architecture: std::env::consts::ARCH,
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
