@@ -57,6 +57,19 @@ export default async function handler(req: Req, res: Res) {
   const { auth, db } = adminServices();
 
   if (action === 'create') {
+    const forwardedFor = header(req, 'x-forwarded-for').split(',')[0]?.trim() || 'unknown';
+    const rateRef = db.collection('_privateQuestborneDesktopPairRateLimits').doc(sha256(forwardedFor));
+    const allowed = await db.runTransaction(async tx => {
+      const snap = await tx.get(rateRef);
+      const data = snap.exists ? snap.data()! : {};
+      const now = Date.now();
+      const windowStart = Number(data.windowStart || 0);
+      const count = windowStart > 0 && now - windowStart < 60_000 ? Number(data.count || 0) : 0;
+      if (count >= 5) return false;
+      tx.set(rateRef, { windowStart: count ? windowStart : now, count: count + 1 }, { merge: true });
+      return true;
+    });
+    if (!allowed) return res.status(429).json({ error: 'Too many pairing attempts. Wait a minute and try again.' });
     if (typeof body.verifier !== 'string' || !/^[A-Za-z0-9_-]{43,128}$/.test(body.verifier)) {
       return res.status(400).json({ error: 'A cryptographically random desktop verifier is required.' });
     }
