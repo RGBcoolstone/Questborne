@@ -60,3 +60,25 @@ export async function enforceAiRateLimit(uid: string, limit = 8) {
     return true;
   });
 }
+
+/**
+ * Authenticate a native Questborne desktop request and enforce device-level revocation.
+ * Firebase ID tokens alone are not sufficient: the device record is checked on every request.
+ */
+export async function requireDesktopUser(req: { headers?: Record<string, string | string[] | undefined> }) {
+  const raw = req.headers?.authorization;
+  const authorization = typeof raw === 'string' ? raw : '';
+  const match = authorization.match(/^Bearer ([A-Za-z0-9._~-]{100,10000})$/);
+  if (!match) throw new Error('UNAUTHENTICATED');
+  const { auth, db } = adminServices();
+  const decoded = await auth.verifyIdToken(match[1], true);
+  const deviceId = decoded.qbDesktopDeviceId;
+  if (decoded.qbClient !== 'desktop' || typeof deviceId !== 'string' || !/^[A-Za-z0-9_-]{20,64}$/.test(deviceId)) {
+    throw new Error('INVALID_DESKTOP_CREDENTIAL');
+  }
+  const device = await db.collection('_privateQuestborneDevices').doc(decoded.uid)
+    .collection('devices').doc(deviceId).get();
+  if (!device.exists || device.data()?.revokedAt) throw new Error('DESKTOP_DEVICE_REVOKED');
+  await device.ref.update({ lastSeenAt: Date.now() });
+  return decoded;
+}
