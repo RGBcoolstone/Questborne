@@ -5,6 +5,8 @@ AI-built course with quizzes and a boss exam. Earn XP, build combos, finish dail
 climb the ranks and collect badges.
 
 **Stack:** React + TypeScript + Tailwind CSS (Vite), plus server-side **Google Gemini** API functions for Vercel. The Gemini key stays on the server and is never bundled into the browser.
+
+**Multi-platform direction:** Questborne Web remains the current academy. The native desktop foundation is in `apps/desktop` (Tauri 2 + Rust, Windows first); shared client contracts live in `packages/contracts`. A React Native mobile client is planned under `apps/mobile`. See `docs/MULTI_PLATFORM_ARCHITECTURE.md` and `docs/QUESTBORNE_PRESENCE.md`. The desktop scaffold is an early development foundation, not a finished installable release.
 The Tailwind and PostCSS config files are plain JavaScript.
 
 ## Run it
