@@ -10,6 +10,7 @@ export default defineConfig({
     strictPort: true,
   },
   envPrefix: ['VITE_', 'TAURI_ENV_*'],
+  css: { postcss: { plugins: [] } },
   build: {
     target: 'chrome105',
     minify: 'esbuild',
