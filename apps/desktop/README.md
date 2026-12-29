@@ -1,6 +1,6 @@
 # Questborne Desktop
 
-Native desktop client foundation built with Tauri 2 and Rust. The first target is Windows 10/11.
+Questborne Desktop is a standalone Tauri 2 + Rust application with its own React frontend. It does **not** load the Questborne website build. The initial target is Windows 10/11.
 
 ## Prerequisites
 
@@ -9,24 +9,22 @@ Native desktop client foundation built with Tauri 2 and Rust. The first target i
 - Microsoft C++ Build Tools (Visual Studio Build Tools)
 - WebView2 Runtime (included on supported Windows 10/11 installations)
 
-## Run from the repository root
-
-Install the desktop CLI once:
+## Run from this directory
 
 ```bash
-npm install --prefix apps/desktop
+cd apps/desktop
+npm install
+npm run tauri:dev
 ```
 
-Start the existing Questborne web/API development servers through the Tauri shell:
+## Build a Windows installer
 
 ```bash
-npm --prefix apps/desktop run dev
+npm run tauri:build
 ```
 
-Build Windows installers:
+The first milestone includes a native runtime bridge and native, device-local Presence preference storage. Presence is **not yet synced** to a Questborne account or friends. Game detection, Spotify OAuth, desktop notifications, device pairing, native account authentication and a dedicated learning experience remain future work.
 
-```bash
-npm --prefix apps/desktop run build
-```
+The existing web app and its authentication flow are untouched. The desktop client must receive its own secure account/device authentication and API transport before it can use authenticated cloud features. Never embed server secrets or ask for third-party passwords in the desktop app.
 
-The first milestone is a native Tauri shell with a minimal Rust runtime bridge. It is not yet a shippable standalone client: the current web API authenticates with same-origin HttpOnly cookies, so native API transport and device authentication must be implemented and tested before a production package can sign in reliably. Do not put server secrets in the desktop bundle. Game detection, Spotify OAuth, desktop notifications, device pairing, native settings and a dedicated desktop layout are also future implementation work. Game detection must be opt-in and allowlist-based.
+Game detection must be opt-in and allowlist-based. The app must not collect raw process history, keystrokes, screenshots or message contents.
