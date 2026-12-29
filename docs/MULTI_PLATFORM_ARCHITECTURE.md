@@ -10,6 +10,8 @@ Questborne is one product delivered through three first-party clients:
 
 All clients use the existing Firebase identity and authenticated Vercel API boundary. Firestore remains the source of truth for account and learning state. Native clients receive device-scoped credentials rather than long-lived browser session cookies or reusable Firebase secrets.
 
+**Native API authentication is an explicit prerequisite:** current web API routes authenticate with an HttpOnly same-origin session cookie. A packaged Tauri origin cannot assume that cookie will be available to the Vercel API. Before shipping the desktop client, implement and test a native-safe authenticated transport (short-lived Firebase ID-token verification or, preferably for long-lived companion sessions, revocable device-scoped credentials), plus a narrowly scoped network/CORS policy. Do not work around this by putting server secrets in the desktop bundle.
+
 ## Repository layout target
 
 - `src/`, `api/`, `server/` — current web client and API.
