@@ -67,8 +67,6 @@ export default function App() {
     }
   }
 
-  const currentStatus = statusOptions.find((item) => item.value === settings.presenceStatus) ?? statusOptions[4];
-
   return (
     <div className="app-shell">
       <aside className="sidebar">
