@@ -728,10 +728,10 @@ export default function App() {
   const shown: View = isTab && !un[view as Tab] && !showTutorial ? 'setup' : view;
   const examItems = mock ? mock.items : course?.exam ?? [];
 
-  const desktopPairingId = new URLSearchParams(window.location.search).get('desktop-pair');
-  if (authReady && signedIn && desktopPairingId) {
+  const desktopPairingCode = new URLSearchParams(window.location.search).get('desktop-pair');
+  if (authReady && signedIn && desktopPairingCode) {
     return <Suspense fallback={<div className="min-h-screen grid place-items-center bg-night text-gold">Opening secure device approval…</div>}>
-      <DesktopPairingApproval pairingId={desktopPairingId} onDone={() => { const url = new URL(window.location.href); url.searchParams.delete('desktop-pair'); window.history.replaceState({}, '', url); setPreviewLanding(false); }} />
+      <DesktopPairingApproval pairingCode={desktopPairingCode} onDone={() => { const url = new URL(window.location.href); url.searchParams.delete('desktop-pair'); window.history.replaceState({}, '', url); setPreviewLanding(false); }} />
     </Suspense>;
   }
 
