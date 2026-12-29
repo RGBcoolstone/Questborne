@@ -39,14 +39,14 @@ The web app is the trusted approval surface for pairing a new desktop device. Th
 
 ## Implementation sequence
 
-1. Pairing records and secure web approval endpoint.
-2. Desktop pairing UI and one-time token exchange.
+1. Pairing API foundation and authenticated web approval screen (implemented; not yet end-to-end tested).
+2. Desktop pairing UI, system-browser launch, polling, and one-time custom-token exchange.
 3. Native credential-vault integration and Firebase token refresh.
-4. Bearer-authenticated API middleware and a deliberately scoped device API.
+4. Bearer-authenticated API middleware with per-device revocation checks.
 5. Device list and revoke UI in Questborne Web.
 6. Shared Presence synchronization and conflict-safe learning-state sync.
 7. Windows installer and end-to-end tests: approve, cancel, expire, replay, wrong verifier, revoke, offline/reconnect, and simultaneous web/desktop updates.
 
 ## Current state
 
-The existing desktop foundation has a native shell, runtime bridge, and device-local Presence preference. It does not yet have account pairing, native Firebase authentication, cross-client cloud synchronization, device revocation, or secure credential-vault storage. Those features must not be represented as active until implemented and tested.
+The repository now contains `api/desktop-pairing.ts` with create, approve, poll, and cancel actions, plus a signed-in web approval screen at the `?desktop-pair=<pairingId>` route. Pairing records and device records are written to private Firestore collections through the Admin SDK. The desktop client does not yet initiate or complete pairing; the friendly code is generated but not yet shown/verified by a desktop UI. There is no native Firebase sign-in, OS credential-vault storage, Bearer API middleware, device list/revocation flow, or cross-client sync yet. Rate limiting, recent-authentication enforcement, and end-to-end tests remain outstanding. Do not represent account linking as usable until these are implemented and tested.
