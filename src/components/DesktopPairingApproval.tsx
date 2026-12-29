@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function DesktopPairingApproval({ pairingId, onDone }: { pairingId: string; onDone: () => void }) {
+export default function DesktopPairingApproval({ pairingCode, onDone }: { pairingCode: string; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [approved, setApproved] = useState(false);
@@ -8,10 +8,10 @@ export default function DesktopPairingApproval({ pairingId, onDone }: { pairingI
   async function approve() {
     setBusy(true); setMessage('');
     try {
-      const response = await fetch('/api/desktop-pairing', {
+      const response = await fetch('/api/desktop/pair', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'approve', pairingId }),
+        body: JSON.stringify({ action: 'approve', code: pairingCode }),
       });
       const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || 'Could not approve this device.');
@@ -26,11 +26,11 @@ export default function DesktopPairingApproval({ pairingId, onDone }: { pairingI
       <p className="text-xs font-black uppercase tracking-[.22em] text-gold">Questborne · Device security</p>
       <h1 className="mt-3 font-display text-3xl">Link Questborne Desktop</h1>
       {approved ? <>
-        <p className="mt-4 text-sm leading-6 text-white/75">This desktop pairing request has been approved. Return to the Questborne Desktop app to finish signing in.</p>
+        <p className="mt-4 text-sm leading-6 text-white/75">This desktop pairing request has been approved. Return to Questborne Desktop to finish linking your account.</p>
         <button className="mt-6 rounded-xl bg-gold px-5 py-3 font-bold text-night" onClick={onDone}>Return to Questborne</button>
       </> : <>
-        <p className="mt-4 text-sm leading-6 text-white/75">You are authorising a desktop client to access your Questborne account. Only approve this if you started the pairing from your own computer.</p>
-        <p className="mt-5 rounded-xl border border-white/10 bg-black/20 p-4 text-xs text-white/55">Pairing request: {pairingId.slice(0, 10)}…</p>
+        <p className="mt-4 text-sm leading-6 text-white/75">You are authorising a desktop client to access your Questborne account. Only approve this if you started the pairing from your own computer and the code matches.</p>
+        <p className="mt-5 rounded-xl border border-white/10 bg-black/20 p-4 text-center font-mono text-2xl font-black tracking-[.28em] text-gold">{pairingCode}</p>
         {message && <p className="mt-4 text-sm text-red-300" role="alert">{message}</p>}
         <div className="mt-6 flex flex-wrap gap-3">
           <button disabled={busy} className="rounded-xl bg-gold px-5 py-3 font-bold text-night disabled:opacity-50" onClick={approve}>{busy ? 'Approving…' : 'Approve this desktop'}</button>
