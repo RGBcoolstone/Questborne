@@ -7,7 +7,7 @@ on:
       - "feature/mivax-academic-integration"
     paths:
       - ".github/workflows/questborne-desktop-release.yml"
-      - "apps/desktop/src-tauri/tauri.conf.json"
+      - "apps/desktop/**"
 
 permissions:
   contents: write
