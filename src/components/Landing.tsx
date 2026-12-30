@@ -120,11 +120,12 @@ export default function Landing({ onSignUp, onSignIn, onReturnToAcademy, music }
           <span className="truncate leading-none">Questborne<small className="ml-2 hidden align-middle text-[10px] font-bold tracking-[.35em] text-gold sm:inline">ACADEMY</small></span>
         </a>
         <div id="landing-navigation" className={`landing-nav-links text-sm font-semibold text-mute ${mobileNavOpen ? 'is-open' : ''}`} onClick={() => setMobileNavOpen(false)}>
-          <a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a>
+          <a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/RGBcoolstone/Questborne/releases" target="_blank" rel="noreferrer">Desktop app</a>
         </div>
         <div className="landing-nav-actions flex shrink-0 items-center gap-2">
           <button type="button" className="landing-menu-toggle" aria-controls="landing-navigation" aria-expanded={mobileNavOpen} aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMobileNavOpen(open => !open)}><span aria-hidden="true">{mobileNavOpen ? '✕' : '☰'}</span><span className="sr-only">{mobileNavOpen ? 'Close menu' : 'Menu'}</span></button>
           <MusicToggle on={music.on} onToggle={music.toggle} />
+          <a href="https://github.com/RGBcoolstone/Questborne/releases" target="_blank" rel="noreferrer" className="landing-desktop-download hidden lg:inline-flex rounded-xl border border-gold/60 px-3 py-2 text-sm font-bold text-gold transition hover:bg-gold/10">Download desktop app</a>
           <button className="btn-alt px-3 py-2 text-sm" onClick={onSignIn}>Sign in</button>
           <button className="btn whitespace-nowrap px-3 py-2 text-sm" onClick={onSignUp}>Get started</button>
         </div>
@@ -136,6 +137,7 @@ export default function Landing({ onSignUp, onSignIn, onReturnToAcademy, music }
           <h1 className="landing-quest-headline max-w-[12ch] text-4xl sm:text-6xl">Your notes. Your quest. <span className="bg-gradient-to-r from-violet via-cyan to-gold bg-clip-text text-transparent">Your next level.</span></h1>
           <p className="my-5 max-w-[48ch] text-lg leading-relaxed text-mute">Stop staring at pages and start mastering ideas. Turn your study materials into clear AI-guided lessons, practical quizzes and boss exams — then build momentum with XP, streaks and daily quests.</p>
           <Buttons />
+          <a href="https://github.com/RGBcoolstone/Questborne/releases" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-gold/60 bg-gold/5 px-5 py-3 text-sm font-bold text-gold transition hover:-translate-y-0.5 hover:bg-gold/10"><span aria-hidden="true">↓</span> Download the desktop app <span className="text-xs font-medium text-gold/70">Windows</span></a>
           <div className="landing-wizard-greeting" aria-label="A welcome message from Gandalf, your Questborne guide">
             <div className="landing-wizard-portrait"><img src={GANDALF_PORTRAIT} alt="Gandalf, the Academy's wizard guide" /></div>
             <div className="landing-wizard-speech">
@@ -239,6 +241,7 @@ export default function Landing({ onSignUp, onSignIn, onReturnToAcademy, music }
       <footer className="landing-footer mt-12 border-t border-white/10 pb-5 pt-6 text-center">
         <div className="mb-2 flex items-center justify-center gap-2 text-sm font-extrabold tracking-wide text-white/80"><Logo /><span>Questborne Academy</span></div>
         <p className="text-xs text-mute">Learn with purpose. Level up with every lesson.</p>
+        <a href="https://github.com/RGBcoolstone/Questborne/releases" target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-bold text-gold hover:underline">Download Questborne Desktop ↗</a>
         <p className="mt-4 text-[11px] font-semibold tracking-[.08em] text-gold/75">A CoolStone Innovates project</p>
         <p className="mt-1 text-[10px] text-mute/60">© {new Date().getFullYear()} CoolStone Innovates. All rights reserved.</p>
       </footer>
