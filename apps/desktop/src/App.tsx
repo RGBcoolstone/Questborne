@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { openUrl } from '@tauri-apps/plugin-opener';
 
 type RuntimeInfo = {
   appVersion: string;
@@ -35,6 +36,7 @@ export default function App() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [credentialSaved, setCredentialSaved] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -50,6 +52,7 @@ export default function App() {
     }).finally(() => {
       if (active) setLoading(false);
     });
+    void invoke<boolean>('has_desktop_refresh_token').then(value => { if (active) setCredentialSaved(value); }).catch(() => { if (active) setCredentialSaved(false); });
     return () => { active = false; };
   }, []);
 
@@ -150,7 +153,29 @@ export default function App() {
         )}
 
         {section === 'sound' && <ComingSoon title="A soundscape for deep focus." body="Original ambient loops and sound controls will live here. This desktop client does not stream Spotify or play background audio yet." />}
-        {section === 'connections' && <ComingSoon title="Bring your tools together." body="Spotify OAuth and Questborne account pairing are planned. No passwords or third-party credentials are collected by this screen." />}
+        {section === 'connections' && (
+          <section className="single-column">
+            <article className="panel-card">
+              <span className="eyebrow">ACCOUNT & DEVICE SECURITY</span>
+              <h2>Connect your Questborne account.</h2>
+              <p className="muted">Your web account remains the approval authority. Desktop pairing will use a one-time code; this app will never ask you to type your Questborne password into a native dialog.</p>
+              <div className="runtime-list">
+                <div><dt>Windows Credential Manager</dt><dd>{credentialSaved ? 'A desktop session is saved' : 'No desktop session saved'}</dd></div>
+                <div><dt>Credential storage</dt><dd>Windows protected vault</dd></div>
+                <div><dt>Account sync</dt><dd>Not connected yet</dd></div>
+              </div>
+              <div className="flex-actions">
+                <button className="primary-button" onClick={() => void openUrl('https://questborne-academy.vercel.app')}>Open Questborne Web <span>↗</span></button>
+                {credentialSaved && <button className="secondary-button" onClick={async () => { try { await invoke('clear_desktop_refresh_token'); setCredentialSaved(false); setNotice('Saved desktop session removed from Windows Credential Manager.'); setError(''); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not clear the saved session.'); } }}>Forget desktop session</button>}
+              </div>
+            </article>
+            <article className="panel-card">
+              <span className="eyebrow">COMING NEXT</span>
+              <h3>Secure account pairing</h3>
+              <p className="muted">The native credential vault is now wired into the desktop runtime. The next integration step is the one-time web approval and token exchange, followed by device revocation and cloud sync.</p>
+            </article>
+          </section>
+        )}
         {section === 'settings' && <ComingSoon title="Your desktop, your rules." body="Native startup behavior, notifications, device pairing and privacy controls will be added here after their permission flows are implemented." />}
       </main>
     </div>
