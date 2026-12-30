@@ -1,7 +1,9 @@
 import { adminServices } from './_lib/admin.js';
 import { fail, generateJson, methodGuard, text, type ApiRequest, type ApiResponse } from './_lib/gemini.js';
 
-export default async function handler(req: ApiRequest, res: ApiResponse) {
+type PublicApiResponse = ApiResponse & { setHeader(name: string, value: string): void };
+
+export default async function handler(req: ApiRequest, res: PublicApiResponse) {
   if (req.method === 'GET') {
     try {
       const { db } = adminServices();
