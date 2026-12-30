@@ -47,24 +47,6 @@ fn store_desktop_refresh_token(refresh_token: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn load_desktop_refresh_token() -> Result<Option<String>, String> {
-    #[cfg(windows)]
-    {
-        let entry = keyring::Entry::new(KEYRING_SERVICE, "firebase-refresh-token")
-            .map_err(|_| "Windows Credential Manager is unavailable.".to_string())?;
-        match entry.get_password() {
-            Ok(token) => Ok(Some(token)),
-            Err(keyring::Error::NoEntry) => Ok(None),
-            Err(_) => Err("Could not read the session from Windows Credential Manager.".to_string()),
-        }
-    }
-    #[cfg(not(windows))]
-    {
-        Err("Secure desktop credential storage is currently supported on Windows only.".to_string())
-    }
-}
-
-#[tauri::command]
 fn has_desktop_refresh_token() -> Result<bool, String> {
     #[cfg(windows)]
     {
@@ -146,7 +128,6 @@ pub fn run() {
             load_desktop_settings,
             save_desktop_settings,
             store_desktop_refresh_token,
-            load_desktop_refresh_token,
             clear_desktop_refresh_token
         ])
         .run(tauri::generate_context!())
