@@ -28,7 +28,7 @@ The release workflow builds both NSIS and MSI packages on a Windows runner. It c
 ## Native foundations
 
 - Tauri 2 native runtime and device-local settings.
-- Windows Credential Manager integration for Firebase refresh credentials. Tokens are not written to `settings.json`.
+- Windows Credential Manager integration for Firebase refresh credentials. Firebase Auth uses in-memory persistence only; refresh credentials are not written to browser storage or `settings.json`.
 - System-browser opening through the Tauri opener plugin.
 - Presence defaults to Invisible and remains local until account pairing and cloud sync are completed.
 
