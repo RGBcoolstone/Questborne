@@ -107,6 +107,9 @@ async fn restore_desktop_session() -> Result<String, String> {
         let body = response.json::<DesktopRestoreResponse>().await
             .map_err(|_| "Questborne returned an invalid session response.".to_string())?;
         if !status.is_success() {
+            if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
+                let _ = entry.delete_credential();
+            }
             return Err(body.error.unwrap_or_else(|| "This desktop session could not be restored.".to_string()));
         }
         let refresh_token = body.refresh_token
