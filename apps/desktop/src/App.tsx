@@ -112,15 +112,25 @@ export default function App() {
 
   async function forgetAccount() {
     try {
+      const user = desktopAuth.currentUser;
+      if (user) {
+        const idToken = await user.getIdToken();
+        const response = await fetch('https://questborne-academy.vercel.app/api/desktop/revoke', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + idToken },
+        });
+        const data = await response.json() as { error?: string };
+        if (!response.ok) throw new Error(data.error || 'Could not revoke this desktop device.');
+      }
       await firebaseSignOut(desktopAuth);
       await invoke('clear_desktop_refresh_token');
       setCredentialSaved(false);
       setAccount(null);
       setPairing(null);
-      setNotice('This desktop has been signed out and its saved credential removed.');
+      setNotice('This desktop device has been revoked and signed out.');
       setError('');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not sign out this desktop.');
+      setError(reason instanceof Error ? reason.message : 'Could not revoke and sign out this desktop.');
     }
   }
 
@@ -143,6 +153,7 @@ export default function App() {
           body: JSON.stringify({ action: 'poll', pairingId: pairing.pairingId, verifier: pairing.verifier }),
         });
         const data = await response.json() as { status?: string; customToken?: string; deviceId?: string; error?: string };
+        if (cancelled) return;
         if (response.ok && data.status === 'approved' && data.customToken) {
           await desktopAuthReady;
           const credential = await signInWithCustomToken(desktopAuth, data.customToken);
