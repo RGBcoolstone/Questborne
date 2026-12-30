@@ -1,17 +1,17 @@
 # Questborne Desktop
 
-Questborne Desktop is a standalone Tauri 2 + Rust application with its own React frontend. It does **not** load the Questborne website build. The initial target is Windows 10/11.
+Questborne Desktop is a Windows-first Tauri 2 + Rust companion with a separately bundled React frontend. It targets Windows 10/11 x64.
 
-## Prerequisites
+## Build requirements
 
-- Node.js 20.6+
-- Rust stable toolchain and Cargo
-- Microsoft C++ Build Tools (Visual Studio Build Tools)
-- WebView2 Runtime (included on supported Windows 10/11 installations)
+- Node.js 20+
+- Rust stable (MSVC target)
+- Microsoft C++ Build Tools
+- WebView2 Runtime (normally present on supported Windows 10/11 systems; the installer uses Tauri's bootstrapper fallback if it is missing)
 
-## Run from this directory
+## Development
 
-```bash
+```powershell
 cd apps/desktop
 npm install
 npm run tauri:dev
@@ -19,12 +19,21 @@ npm run tauri:dev
 
 ## Build a Windows installer
 
-```bash
+```powershell
 npm run tauri:build
 ```
 
-The first milestone includes a native runtime bridge and native, device-local Presence preference storage. Presence is **not yet synced** to a Questborne account or friends. Game detection, Spotify OAuth, desktop notifications, device pairing, native account authentication and a dedicated learning experience remain future work.
+The release workflow builds both NSIS and MSI packages on a Windows runner. It creates a draft release for verification; it does not publish the release automatically.
 
-The existing web app and its authentication flow are untouched. The desktop client must receive its own secure account/device authentication and API transport before it can use authenticated cloud features. Never embed server secrets or ask for third-party passwords in the desktop app.
+## Native foundations
 
-Game detection must be opt-in and allowlist-based. The app must not collect raw process history, keystrokes, screenshots or message contents.
+- Tauri 2 native runtime and device-local settings.
+- Windows Credential Manager integration for Firebase refresh credentials. Tokens are not written to `settings.json`.
+- System-browser opening through the Tauri opener plugin.
+- Presence defaults to Invisible and remains local until account pairing and cloud sync are completed.
+
+## Not release-complete yet
+
+The credential vault is implemented but the end-to-end pairing flow is not yet connected. The next work is the one-time web approval, Firebase custom-token exchange, refresh-token restoration, device revocation enforcement, and authenticated cloud API transport. Spotify, opt-in Windows game detection, soundscape playback, desktop notifications, and auto-updates are also not yet complete.
+
+Never embed Firebase Admin credentials or other server secrets in the desktop client. Never ask users for their Miva portal password or third-party account passwords. Game detection must be opt-in and allowlist-based; do not collect raw process history, keystrokes, screenshots, or message contents.
