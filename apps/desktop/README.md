@@ -34,6 +34,6 @@ The release workflow builds both NSIS and MSI packages on a Windows runner. It c
 
 ## Not release-complete yet
 
-The credential vault is implemented but the end-to-end pairing flow is not yet connected. The next work is the one-time web approval, Firebase custom-token exchange, refresh-token restoration, device revocation enforcement, and authenticated cloud API transport. Spotify, opt-in Windows game detection, soundscape playback, desktop notifications, and auto-updates are also not yet complete.
+The desktop pairing UI now creates a one-time challenge, opens web approval, polls for approval, exchanges the Firebase custom token, and stores the refresh credential in Windows Credential Manager. Startup restoration retrieves that credential natively and asks the server to validate the linked device before returning a fresh custom token. This flow still needs full Windows end-to-end testing. Device list/revocation UI and authenticated cloud sync remain outstanding. Spotify, opt-in Windows game detection, soundscape playback, desktop notifications, and auto-updates are also not yet complete.
 
 Never embed Firebase Admin credentials or other server secrets in the desktop client. Never ask users for their Miva portal password or third-party account passwords. Game detection must be opt-in and allowlist-based; do not collect raw process history, keystrokes, screenshots, or message contents.
