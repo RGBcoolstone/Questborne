@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { onIdTokenChanged, signInWithCustomToken, signOut as firebaseSignOut, type User } from 'firebase/auth';
+import { desktopAuth, desktopAuthReady } from './firebase';
 
 type RuntimeInfo = {
   appVersion: string;
@@ -11,6 +13,7 @@ type RuntimeInfo = {
 type PresenceStatus = 'online' | 'studying' | 'gaming' | 'away' | 'invisible';
 type DesktopSettings = { presenceStatus: PresenceStatus };
 type Section = 'overview' | 'presence' | 'sound' | 'connections' | 'settings';
+type Pairing = { pairingId: string; verifier: string; code: string; expiresInSeconds: number };
 
 const statusOptions: { value: PresenceStatus; label: string; detail: string }[] = [
   { value: 'online', label: 'Online', detail: 'Available in your realm' },
@@ -37,6 +40,10 @@ export default function App() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [credentialSaved, setCredentialSaved] = useState(false);
+  const [account, setAccount] = useState<User | null>(null);
+  const [pairing, setPairing] = useState<Pairing | null>(null);
+  const [pairingBusy, setPairingBusy] = useState(false);
+  const [pairingStatus, setPairingStatus] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -53,8 +60,100 @@ export default function App() {
       if (active) setLoading(false);
     });
     void invoke<boolean>('has_desktop_refresh_token').then(value => { if (active) setCredentialSaved(value); }).catch(() => { if (active) setCredentialSaved(false); });
-    return () => { active = false; };
+    let unsubscribeAuth: (() => void) | undefined;
+    void desktopAuthReady.then(() => { if (active) unsubscribeAuth = onIdTokenChanged(desktopAuth, user => { if (active) setAccount(user); }); });
+    return () => { active = false; unsubscribeAuth?.(); };
   }, []);
+
+
+  async function startPairing() {
+    setPairingBusy(true);
+    setError('');
+    setNotice('');
+    setPairingStatus('');
+    try {
+      await desktopAuthReady;
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      const verifier = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+      const response = await fetch('https://questborne-academy.vercel.app/api/desktop/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'create', verifier, deviceName: 'Questborne Desktop', platform: 'windows' }),
+      });
+      const data = await response.json() as Pairing & { error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not start desktop pairing.');
+      setPairing({ pairingId: data.pairingId, verifier, code: data.code, expiresInSeconds: data.expiresInSeconds });
+      setPairingStatus('Waiting for approval in your browser…');
+      const approvalUrl = new URL('https://questborne-academy.vercel.app');
+      approvalUrl.searchParams.set('desktop-pair', data.code);
+      await openUrl(approvalUrl.toString());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not start account linking.');
+      setPairing(null);
+    } finally {
+      setPairingBusy(false);
+    }
+  }
+
+  async function forgetAccount() {
+    try {
+      await firebaseSignOut(desktopAuth);
+      await invoke('clear_desktop_refresh_token');
+      setCredentialSaved(false);
+      setAccount(null);
+      setPairing(null);
+      setNotice('This desktop has been signed out and its saved credential removed.');
+      setError('');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not sign out this desktop.');
+    }
+  }
+
+  useEffect(() => {
+    if (!pairing) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = Date.now() + pairing.expiresInSeconds * 1000;
+    const poll = async () => {
+      if (cancelled) return;
+      if (Date.now() >= deadline) {
+        setPairingStatus('This code expired. Start a new pairing request.');
+        setPairing(null);
+        return;
+      }
+      try {
+        const response = await fetch('https://questborne-academy.vercel.app/api/desktop/pair', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'poll', pairingId: pairing.pairingId, verifier: pairing.verifier }),
+        });
+        const data = await response.json() as { status?: string; customToken?: string; deviceId?: string; error?: string };
+        if (response.ok && data.status === 'approved' && data.customToken) {
+          await desktopAuthReady;
+          const credential = await signInWithCustomToken(desktopAuth, data.customToken);
+          await invoke('store_desktop_refresh_token', { refreshToken: credential.user.refreshToken });
+          if (cancelled) return;
+          setCredentialSaved(true);
+          setPairing(null);
+          setPairingStatus('Device linked successfully.');
+          setNotice('Questborne account linked to this Windows desktop.');
+          setAccount(credential.user);
+          return;
+        }
+        if (!response.ok) throw new Error(data.error || 'Pairing request failed.');
+        setPairingStatus('Waiting for you to approve the matching code in your browser…');
+      } catch (reason) {
+        if (!cancelled) {
+          setError(reason instanceof Error ? reason.message : 'Could not complete desktop pairing.');
+          setPairing(null);
+        }
+        return;
+      }
+      timer = setTimeout(poll, 2000);
+    };
+    timer = setTimeout(poll, 1500);
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
+  }, [pairing]);
 
   async function savePresence() {
     setSaving(true);
@@ -158,16 +257,19 @@ export default function App() {
             <article className="panel-card">
               <span className="eyebrow">ACCOUNT & DEVICE SECURITY</span>
               <h2>Connect your Questborne account.</h2>
-              <p className="muted">Your web account remains the approval authority. Desktop pairing will use a one-time code; this app will never ask you to type your Questborne password into a native dialog.</p>
+              <p className="muted">Link this app to the same Questborne account you use on the web. Approval happens in your browser; your Questborne password is never entered into this desktop app.</p>
               <div className="runtime-list">
-                <div><dt>Windows Credential Manager</dt><dd>{credentialSaved ? 'A desktop session is saved' : 'No desktop session saved'}</dd></div>
-                <div><dt>Credential storage</dt><dd>Windows protected vault</dd></div>
-                <div><dt>Account sync</dt><dd>Not connected yet</dd></div>
+                <div><dt>Account</dt><dd>{account ? account.email || account.displayName || 'Signed in' : 'Not linked'}</dd></div>
+                <div><dt>Windows Credential Manager</dt><dd>{credentialSaved ? 'Protected desktop credential saved' : 'No desktop credential saved'}</dd></div>
+                <div><dt>Device security</dt><dd>One-time approval code · 5-minute expiry</dd></div>
               </div>
+              {pairing && <div className="pairing-code-panel"><span className="eyebrow">ENTER THIS CODE IN THE BROWSER</span><strong>{pairing.code}</strong><p>{pairingStatus}</p></div>}
+              {pairingStatus && !pairing && <p className="muted" role="status">{pairingStatus}</p>}
               <div className="flex-actions">
-                <button className="primary-button" onClick={() => void openUrl('https://questborne-academy.vercel.app')}>Open Questborne Web <span>↗</span></button>
-                {credentialSaved && <button className="secondary-button" onClick={async () => { try { await invoke('clear_desktop_refresh_token'); setCredentialSaved(false); setNotice('Saved desktop session removed from Windows Credential Manager.'); setError(''); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not clear the saved session.'); } }}>Forget desktop session</button>}
+                {!account ? <button className="primary-button" disabled={pairingBusy || !!pairing} onClick={() => void startPairing()}>{pairingBusy ? 'Starting…' : pairing ? 'Waiting for approval…' : 'Link Questborne account'}</button> : <button className="primary-button" onClick={() => void forgetAccount()}>Sign out this desktop</button>}
+                {pairing && <button className="secondary-button" onClick={() => { setPairing(null); setPairingStatus('Pairing cancelled.'); }}>Cancel pairing</button>}
               </div>
+              <p className="muted">After approval, your Firebase desktop session is saved in Windows Credential Manager. Device revocation and cloud sync are the next integration layer.</p>
             </article>
             <article className="panel-card">
               <span className="eyebrow">COMING NEXT</span>
