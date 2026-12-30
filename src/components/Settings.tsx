@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EmailAuthProvider, GoogleAuthProvider, OAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, updatePassword, updateProfile } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import type { Player } from '../types';
 import type { AmbientThemeId } from '../lib/music';
+
+type LinkedDevice = { deviceId: string; name: string; platform: string; createdAt: number; lastSeenAt: number; active: boolean };
 
 type Props = {
   email: string;
@@ -25,6 +27,40 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
   const [error,setError]=useState('');
   const [saved,setSaved]=useState(false);
   const [dangerOpen,setDangerOpen]=useState(false);
+  const [devices,setDevices]=useState<LinkedDevice[]>([]);
+  const [devicesLoading,setDevicesLoading]=useState(true);
+  const [deviceBusy,setDeviceBusy]=useState('');
+  const [deviceError,setDeviceError]=useState('');
+
+  async function loadDevices() {
+    setDevicesLoading(true);
+    setDeviceError('');
+    try {
+      const response = await fetch('/api/desktop/devices', { credentials: 'same-origin' });
+      const data = await response.json() as { devices?: LinkedDevice[]; error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not load linked devices.');
+      setDevices(data.devices ?? []);
+    } catch (reason) {
+      setDeviceError(reason instanceof Error ? reason.message : 'Could not load linked devices.');
+    } finally { setDevicesLoading(false); }
+  }
+
+  useEffect(() => { void loadDevices(); }, []);
+
+  async function revokeDevice(deviceId: string) {
+    setDeviceBusy(deviceId);
+    setDeviceError('');
+    try {
+      const response = await fetch('/api/desktop/devices?deviceId=' + encodeURIComponent(deviceId), {
+        method: 'DELETE', credentials: 'same-origin',
+      });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not revoke this device.');
+      setDevices(current => current.map(device => device.deviceId === deviceId ? { ...device, active: false } : device));
+    } catch (reason) {
+      setDeviceError(reason instanceof Error ? reason.message : 'Could not revoke this device.');
+    } finally { setDeviceBusy(''); }
+  }
 
   const saveName=async()=>{
     const user=auth.currentUser;
@@ -124,6 +160,21 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
         </div>
       </div> : <p className="mt-5 rounded border border-white/10 bg-black/20 p-3 text-sm leading-6 text-mute">This account signs in through {auth.currentUser?.providerData.some(provider=>provider.providerId==='apple.com')?'Apple': 'Google'}. It does not have a separate Questborne password.</p>}
       <p className="mt-4 break-all text-xs text-mute">Account: {email}</p>
+    </section>
+
+    <section className="qb-settings-panel">
+      <h2 className="text-xl font-bold text-white">Linked desktop devices</h2>
+      <p className="mt-2 text-sm leading-6 text-mute">Review devices connected to your Questborne account. Revoking a device blocks its next session refresh and desktop API requests.</p>
+      {devicesLoading ? <p className="mt-4 text-sm text-mute">Loading linked devices…</p> : devices.length === 0 ? <p className="mt-4 rounded border border-white/10 bg-black/20 p-3 text-sm text-mute">No desktop devices have been linked yet.</p> : <div className="mt-4 space-y-3">
+        {devices.map(device => <article key={device.deviceId} className="rounded-xl border border-white/10 bg-black/20 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 className="font-bold text-white">{device.name || 'Questborne Desktop'}</h3><p className="mt-1 text-xs text-mute">{device.platform || 'desktop'} · Linked {new Date(device.createdAt).toLocaleString()}</p><p className="mt-1 text-xs text-mute">Last active {new Date(device.lastSeenAt).toLocaleString()}</p></div>
+            <div className="flex items-center gap-3"><span className={device.active ? 'text-xs font-bold text-mint' : 'text-xs font-bold text-rose-200'}>{device.active ? 'Active' : 'Revoked'}</span>{device.active && <button className="qb-danger-button" disabled={deviceBusy === device.deviceId} onClick={() => void revokeDevice(device.deviceId)}>{deviceBusy === device.deviceId ? 'Revoking…' : 'Revoke device'}</button>}</div>
+          </div>
+        </article>)}
+      </div>}
+      {deviceError && <p className="mt-3 text-sm text-rose-200" role="alert">{deviceError}</p>}
+      <button className="btn-alt mt-4" disabled={devicesLoading} onClick={() => void loadDevices()}>Refresh devices</button>
     </section>
 
     <section className="qb-settings-danger">
