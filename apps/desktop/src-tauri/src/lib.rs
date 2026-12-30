@@ -81,6 +81,41 @@ fn clear_desktop_refresh_token() -> Result<(), String> {
     }
 }
 
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DesktopRestoreResponse {
+    custom_token: Option<String>,
+    error: Option<String>,
+}
+
+#[tauri::command]
+async fn restore_desktop_session() -> Result<String, String> {
+    #[cfg(windows)]
+    {
+        let entry = keyring::Entry::new(KEYRING_SERVICE, "firebase-refresh-token")
+            .map_err(|_| "Windows Credential Manager is unavailable.".to_string())?;
+        let refresh_token = entry.get_password()
+            .map_err(|_| "No saved Questborne desktop session was found.".to_string())?;
+        let response = reqwest::Client::new()
+            .post("https://questborne-academy.vercel.app/api/desktop/restore")
+            .json(&serde_json::json!({ "refreshToken": refresh_token }))
+            .send().await
+            .map_err(|_| "Could not reach Questborne to restore this desktop session.".to_string())?;
+        let status = response.status();
+        let body = response.json::<DesktopRestoreResponse>().await
+            .map_err(|_| "Questborne returned an invalid session response.".to_string())?;
+        if !status.is_success() {
+            return Err(body.error.unwrap_or_else(|| "This desktop session could not be restored.".to_string()));
+        }
+        body.custom_token.ok_or_else(|| "Questborne did not return a desktop session.".to_string())
+    }
+    #[cfg(not(windows))]
+    {
+        Err("Secure desktop session restoration is currently supported on Windows only.".to_string())
+    }
+}
+
 fn settings_file(app: &AppHandle) -> Result<std::path::PathBuf, String> {
     let directory = app.path().app_config_dir().map_err(|error| error.to_string())?;
     fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
@@ -128,6 +163,7 @@ pub fn run() {
             load_desktop_settings,
             save_desktop_settings,
             store_desktop_refresh_token,
+            restore_desktop_session,
             clear_desktop_refresh_token
         ])
         .run(tauri::generate_context!())
