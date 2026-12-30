@@ -5,7 +5,7 @@ import { QUESTBORNE_API_BASE } from './config';
 let authPromise: Promise<Auth> | undefined;
 
 async function initialiseDesktopAuth(): Promise<Auth> {
-  const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop/config');
+  const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop?action=config');
   const config = await response.json() as FirebaseOptions & { error?: string };
   if (!response.ok || !config.apiKey || !config.authDomain || !config.projectId || !config.appId) {
     throw new Error(config.error || 'Questborne desktop authentication is not configured.');
