@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseOptions } from 'firebase/app';
-import { browserLocalPersistence, getAuth, setPersistence, type Auth } from 'firebase/auth';
+import { getAuth, inMemoryPersistence, setPersistence, type Auth } from 'firebase/auth';
 
 let authPromise: Promise<Auth> | undefined;
 
@@ -13,7 +13,7 @@ async function initialiseDesktopAuth(): Promise<Auth> {
     ? getApp('questborne-desktop')
     : initializeApp(config, 'questborne-desktop');
   const auth = getAuth(app);
-  await setPersistence(auth, browserLocalPersistence);
+  await setPersistence(auth, inMemoryPersistence);
   return auth;
 }
 
