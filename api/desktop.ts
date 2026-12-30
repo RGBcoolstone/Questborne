@@ -199,7 +199,7 @@ async function restoreSession(body: Record<string, unknown>, req: Req, res: Res)
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken }),
   });
   if (!tokenResponse.ok) return res.status(401).json({ error: 'This desktop session has expired. Link the device again.' });
-  const tokenData = await tokenResponse.json() as { id_token?: string };
+  const tokenData = await tokenResponse.json() as { id_token?: string; refresh_token?: string };
   if (!tokenData.id_token) return res.status(401).json({ error: 'Could not refresh this desktop session.' });
   const { auth, db } = adminServices();
   let decoded;
@@ -227,7 +227,7 @@ async function restoreSession(body: Record<string, unknown>, req: Req, res: Res)
   if (!device.exists || device.data()?.revokedAt) return res.status(403).json({ error: 'This desktop device has been revoked.' });
   const customToken = await auth.createCustomToken(decoded.uid, { qbDesktopDeviceId: deviceId, qbClient: 'desktop' });
   await deviceRef.update({ lastSeenAt: Date.now() });
-  return res.status(200).json({ customToken });
+  return res.status(200).json({ customToken, refreshToken: tokenData.refresh_token || refreshToken });
 }
 
 async function revokeDesktop(req: Req, res: Res) {
