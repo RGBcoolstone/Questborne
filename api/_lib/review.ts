@@ -1,5 +1,5 @@
-import { enforceAiRateLimit, requireUser } from './_lib/admin.js';
-import { fail, generateJson, methodGuard, text, validQuestion, type ApiRequest, type ApiResponse } from './_lib/gemini.js';
+import { enforceAiRateLimit, requireUser } from './admin.js';
+import { fail, generateJson, methodGuard, text, validQuestion, type ApiRequest, type ApiResponse } from './gemini.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!methodGuard(req, res)) return;
@@ -24,7 +24,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       explanation: text(value.explanation, 700),
       chosenAnswer: value.chosenAnswer === null ? null : text(value.chosenAnswer, 240),
     };
-  }).filter((item): item is { question: string; options: string[]; correctAnswer: string; explanation: string; chosenAnswer: string | null } =>
+  }).filter((item: any): item is { question: string; options: string[]; correctAnswer: string; explanation: string; chosenAnswer: string | null } =>
     !!item && !!item.question && !!item.correctAnswer && item.options.length >= 2,
   );
   const rawPatterns = Array.isArray(req.body?.misconceptions) ? req.body.misconceptions.slice(0, 8) : [];
@@ -32,7 +32,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (!item || typeof item !== 'object') return null;
     const value = item as Record<string, unknown>;
     return { id: text(value.id, 80), question: text(value.question, 500), chosenAnswer: value.chosenAnswer === null ? null : text(value.chosenAnswer, 240), correctAnswer: text(value.correctAnswer, 240), explanation: text(value.explanation, 700), occurrences: Math.max(1, Math.min(20, Number(value.occurrences) || 1) ) };
-  }).filter((item): item is { id: string; question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number } => !!item && !!item.question && !!item.correctAnswer);
+  }).filter((item: any): item is { id: string; question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number } => !!item && !!item.question && !!item.correctAnswer);
   if (!topic || notes.length < 40) { res.status(400).json({ error: 'Missing a review topic or enough study notes.' }); return; }
   try {
     const focus = missedQuestions.length
