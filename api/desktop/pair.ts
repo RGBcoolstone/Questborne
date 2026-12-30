@@ -22,6 +22,18 @@ function header(req: Req, name: string): string {
   return typeof value === 'string' ? value : '';
 }
 
+const DESKTOP_ORIGINS = new Set(['http://tauri.localhost', 'tauri://localhost']);
+
+function setDesktopCors(req: Req, res: Res) {
+  const origin = header(req, 'origin');
+  if (DESKTOP_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Vary', 'Origin');
+  }
+}
+
 function sameOrigin(req: Req) {
   const origin = header(req, 'origin');
   const host = header(req, 'x-forwarded-host') || header(req, 'host');
@@ -50,6 +62,8 @@ function cleanDeviceName(value: unknown) {
 export default async function handler(req: Req, res: Res) {
   res.setHeader('Cache-Control', 'no-store, private');
   res.setHeader('Pragma', 'no-cache');
+  setDesktopCors(req, res);
+  if (req.method === 'OPTIONS') return res.status(204).json({});
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
 
   const body = (req.body ?? {}) as Record<string, unknown>;
