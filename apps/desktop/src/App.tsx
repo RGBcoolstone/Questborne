@@ -59,9 +59,24 @@ export default function App() {
     }).finally(() => {
       if (active) setLoading(false);
     });
-    void invoke<boolean>('has_desktop_refresh_token').then(value => { if (active) setCredentialSaved(value); }).catch(() => { if (active) setCredentialSaved(false); });
     let unsubscribeAuth: (() => void) | undefined;
-    void desktopAuthReady.then(() => { if (active) unsubscribeAuth = onIdTokenChanged(desktopAuth, user => { if (active) setAccount(user); }); });
+    void (async () => {
+      try {
+        await desktopAuthReady;
+        if (!active) return;
+        unsubscribeAuth = onIdTokenChanged(desktopAuth, user => { if (active) setAccount(user); });
+        const saved = await invoke<boolean>('has_desktop_refresh_token');
+        if (active) setCredentialSaved(saved);
+        if (saved && !desktopAuth.currentUser) {
+          const customToken = await invoke<string>('restore_desktop_session');
+          const credential = await signInWithCustomToken(desktopAuth, customToken);
+          await invoke('store_desktop_refresh_token', { refreshToken: credential.user.refreshToken });
+          if (active) setNotice('Your Questborne desktop session has been restored.');
+        }
+      } catch (reason) {
+        if (active) setError(reason instanceof Error ? reason.message : 'Could not restore the saved desktop session.');
+      }
+    })();
     return () => { active = false; unsubscribeAuth?.(); };
   }, []);
 
