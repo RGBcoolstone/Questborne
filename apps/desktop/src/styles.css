@@ -65,3 +65,5 @@ nav{display:grid;gap:7px}
 .notice.error{background:#9b3e4820;border:1px solid #d46a7455;color:#f1a3aa}
 .notice.success{background:#559d6b18;border:1px solid #77b88a55;color:#a8d8b3}
 @media(max-width:1000px){.main-panel{padding:28px 24px}.content-grid{grid-template-columns:1fr}.wide-card{grid-column:auto}.hero-card{min-height:300px}}
+
+.flex-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.secondary-button{margin-top:22px;padding:12px 16px;border:1px solid #ffffff2b;border-radius:10px;background:#ffffff08;color:#eee;font-size:12px;font-weight:700;cursor:pointer}.secondary-button:hover{background:#ffffff12}
