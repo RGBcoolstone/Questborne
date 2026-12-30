@@ -90,7 +90,7 @@ export default function App() {
     try {
       const bytes = crypto.getRandomValues(new Uint8Array(32));
       const verifier = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-      const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop/pair', {
+      const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'create', verifier, deviceName: 'Questborne Desktop', platform: 'windows' }),
@@ -116,9 +116,10 @@ export default function App() {
       const user = auth.currentUser;
       if (user) {
         const idToken = await user.getIdToken();
-        const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop/revoke', {
+        const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop', {
           method: 'POST',
-          headers: { Authorization: 'Bearer ' + idToken },
+          headers: { Authorization: 'Bearer ' + idToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'revoke' }),
         });
         const data = await response.json() as { error?: string };
         if (!response.ok) throw new Error(data.error || 'Could not revoke this desktop device.');
@@ -148,7 +149,7 @@ export default function App() {
         return;
       }
       try {
-        const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop/pair', {
+        const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'poll', pairingId: pairing.pairingId, verifier: pairing.verifier }),
