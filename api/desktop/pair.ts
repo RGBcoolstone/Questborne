@@ -123,7 +123,7 @@ export default async function handler(req: Req, res: Res) {
       if (!snap.exists) return null;
       const data = snap.data()!;
       if (data.status !== 'pending' || Number(data.expiresAt) <= Date.now()) return null;
-      tx.update(pairingRef, { status: 'approved', approvedUid: user.uid, approvedAt: Date.now() });
+      tx.update(pairingRef, { status: 'approving', approvedUid: user.uid, approvedAt: Date.now() });
       return data;
     });
     if (!pairing) return res.status(409).json({ error: 'This pairing request has expired or was already used.' });
@@ -136,6 +136,7 @@ export default async function handler(req: Req, res: Res) {
       lastSeenAt: Date.now(),
       revokedAt: null,
     });
+    await pairingRef.update({ status: 'approved' });
     return res.status(200).json({ approved: true, deviceName: pairing.deviceName });
   }
 
@@ -154,7 +155,7 @@ export default async function handler(req: Req, res: Res) {
         if (data.status === 'pending') tx.update(pairingRef, { status: 'expired' });
         return { kind: 'expired' as const };
       }
-      if (data.status === 'pending') return { kind: 'pending' as const };
+      if (data.status === 'pending' || data.status === 'approving') return { kind: 'pending' as const };
       if (data.status !== 'approved' || !data.approvedUid || data.consumedAt) return { kind: 'consumed' as const };
       tx.update(pairingRef, { status: 'consumed', consumedAt: Date.now() });
       return {
