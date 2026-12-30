@@ -99,7 +99,7 @@ async fn restore_desktop_session() -> Result<String, String> {
         let refresh_token = entry.get_password()
             .map_err(|_| "No saved Questborne desktop session was found.".to_string())?;
         let response = reqwest::Client::new()
-            .post("https://questborne-academy.vercel.app/api/desktop")
+            .post("https://questborne-git-feature-mivax-a-8a8802-natpro123x-7221s-projects.vercel.app/api/desktop")
             .json(&serde_json::json!({ "action": "restore", "refreshToken": refresh_token }))
             .send().await
             .map_err(|_| "Could not reach Questborne to restore this desktop session.".to_string())?;
