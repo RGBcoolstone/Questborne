@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { adminServices, requireDesktopUser, requireUser } from './_lib/admin.js';
 
 type Req = {
@@ -25,6 +25,12 @@ function header(req: Req, name: string): string {
 }
 function sha256(value: string) {
   return createHash('sha256').update(value, 'utf8').digest('hex');
+}
+function hashMatches(stored: unknown, candidate: string) {
+  if (typeof stored !== 'string' || !/^[a-f0-9]{64}$/.test(stored)) return false;
+  const left = Buffer.from(stored, 'hex');
+  const right = Buffer.from(candidate, 'hex');
+  return left.length === right.length && timingSafeEqual(left, right);
 }
 function sameOrigin(req: Req) {
   const origin = header(req, 'origin');
@@ -91,6 +97,24 @@ async function approvePairing(body: Record<string, unknown>, req: Req, res: Res)
   let user;
   try { user = await requireUser(req); }
   catch { return res.status(401).json({ error: 'Sign in to Questborne on the web before linking a device.' }); }
+  const authTime = Number((user as { auth_time?: number }).auth_time || 0);
+  if (!authTime || Date.now() / 1000 - authTime > 15 * 60) {
+    return res.status(401).json({ error: 'For your security, sign out and sign back in to Questborne before approving a desktop device.' });
+  }
+  const approvalIp = header(req, 'x-forwarded-for').split(',')[0]?.trim() || 'unknown';
+  const approvalDb = adminServices().db;
+  const approvalRateRef = approvalDb.collection('_privateQuestborneDesktopApproveRateLimits').doc(sha256(approvalIp));
+  const approvalAllowed = await approvalDb.runTransaction(async tx => {
+    const snap = await tx.get(approvalRateRef);
+    const data = snap.exists ? snap.data()! : {};
+    const now = Date.now();
+    const windowStart = Number(data.windowStart || 0);
+    const count = windowStart > 0 && now - windowStart < 60_000 ? Number(data.count || 0) : 0;
+    if (count >= 10) return false;
+    tx.set(approvalRateRef, { windowStart: count ? windowStart : now, count: count + 1 }, { merge: true });
+    return true;
+  });
+  if (!approvalAllowed) return res.status(429).json({ error: 'Too many approval attempts. Wait a minute and try again.' });
   if (typeof body.code !== 'string' || !/^[A-HJ-NP-Z2-9]{8}$/i.test(body.code)) {
     return res.status(400).json({ error: 'Enter the 8-character desktop pairing code.' });
   }
@@ -115,18 +139,31 @@ async function approvePairing(body: Record<string, unknown>, req: Req, res: Res)
   return res.status(200).json({ approved: true, deviceName: pairing.deviceName });
 }
 
-async function pollPairing(body: Record<string, unknown>, res: Res) {
+async function pollPairing(body: Record<string, unknown>, req: Req, res: Res) {
   if (typeof body.pairingId !== 'string' || body.pairingId.length > 128
     || typeof body.verifier !== 'string' || !/^[A-Za-z0-9_-]{43,128}$/.test(body.verifier)) {
     return res.status(400).json({ error: 'A valid pairing challenge is required.' });
   }
   const { auth, db } = adminServices();
+  const pollIp = header(req, 'x-forwarded-for').split(',')[0]?.trim() || 'unknown';
+  const pollRateRef = db.collection('_privateQuestborneDesktopPollRateLimits').doc(sha256(pollIp));
+  const pollAllowed = await db.runTransaction(async tx => {
+    const snap = await tx.get(pollRateRef);
+    const data = snap.exists ? snap.data()! : {};
+    const now = Date.now();
+    const windowStart = Number(data.windowStart || 0);
+    const count = windowStart > 0 && now - windowStart < 60_000 ? Number(data.count || 0) : 0;
+    if (count >= 90) return false;
+    tx.set(pollRateRef, { windowStart: count ? windowStart : now, count: count + 1 }, { merge: true });
+    return true;
+  });
+  if (!pollAllowed) return res.status(429).json({ error: 'Too many pairing checks. Wait a minute and try again.' });
   const pairingRef = db.collection(PAIRINGS).doc(body.pairingId);
   const outcome = await db.runTransaction(async tx => {
     const snap = await tx.get(pairingRef);
     if (!snap.exists) return { kind: 'missing' as const };
     const data = snap.data()!;
-    if (data.verifierHash !== sha256(body.verifier as string)) return { kind: 'invalid' as const };
+    if (!hashMatches(data.verifierHash, sha256(body.verifier as string))) return { kind: 'invalid' as const };
     if (Number(data.expiresAt) <= Date.now()) {
       if (data.status === 'pending' || data.status === 'approving') tx.update(pairingRef, { status: 'expired' });
       return { kind: 'expired' as const };
@@ -271,7 +308,7 @@ export default async function handler(req: Req, res: Res) {
   switch (body.action) {
     case 'create': return createPairing(body, req, res);
     case 'approve': return approvePairing(body, req, res);
-    case 'poll': return pollPairing(body, res);
+    case 'poll': return pollPairing(body, req, res);
     case 'restore': return restoreSession(body, req, res);
     case 'revoke': return revokeDesktop(req, res);
     default: return res.status(400).json({ error: 'Unsupported desktop action.' });
