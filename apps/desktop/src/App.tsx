@@ -90,7 +90,7 @@ export default function App() {
     try {
       const bytes = crypto.getRandomValues(new Uint8Array(32));
       const verifier = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-      const response = await fetch('https://questborne-git-feature-mivax-a-8a8802-natpro123x-7221s-projects.vercel.app/api/desktop/pair', {
+      const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop/pair', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'create', verifier, deviceName: 'Questborne Desktop', platform: 'windows' }),
@@ -99,7 +99,7 @@ export default function App() {
       if (!response.ok) throw new Error(data.error || 'Could not start desktop pairing.');
       setPairing({ pairingId: data.pairingId, verifier, code: data.code, expiresInSeconds: data.expiresInSeconds });
       setPairingStatus('Waiting for approval in your browser…');
-      const approvalUrl = new URL('https://questborne-git-feature-mivax-a-8a8802-natpro123x-7221s-projects.vercel.app');
+      const approvalUrl = new URL(QUESTBORNE_API_BASE);
       approvalUrl.searchParams.set('desktop-pair', data.code);
       await openUrl(approvalUrl.toString());
     } catch (reason) {
@@ -116,7 +116,7 @@ export default function App() {
       const user = auth.currentUser;
       if (user) {
         const idToken = await user.getIdToken();
-        const response = await fetch('https://questborne-git-feature-mivax-a-8a8802-natpro123x-7221s-projects.vercel.app/api/desktop/revoke', {
+        const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop/revoke', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + idToken },
         });
@@ -148,7 +148,7 @@ export default function App() {
         return;
       }
       try {
-        const response = await fetch('https://questborne-git-feature-mivax-a-8a8802-natpro123x-7221s-projects.vercel.app/api/desktop/pair', {
+        const response = await fetch(QUESTBORNE_API_BASE + '/api/desktop/pair', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'poll', pairingId: pairing.pairingId, verifier: pairing.verifier }),
