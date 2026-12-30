@@ -9,7 +9,7 @@ function useAcademyStats() {
   const [registered, setRegistered] = useState<number | null>(null);
   useEffect(() => {
     let active = true;
-    fetch('/api/public-stats').then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (active && Number.isFinite(d.registeredStudents)) setRegistered(d.registeredStudents); }).catch(() => {});
+    fetch('/api/public').then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (active && Number.isFinite(d.registeredStudents)) setRegistered(d.registeredStudents); }).catch(() => {});
     return () => { active = false; };
   }, []);
   return registered;
