@@ -35,12 +35,12 @@ jobs:
           $encoded = (Get-Content "apps/desktop/src-tauri/icons/icon.png.base64" -Raw).Trim()
           [IO.File]::WriteAllBytes("apps/desktop/src-tauri/icons/icon.png", [Convert]::FromBase64String($encoded))
 
+      - name: Install desktop dependencies
+        run: npm install --prefix apps/desktop
+
       - name: Generate Windows and app icon assets
         working-directory: apps/desktop
         run: npx tauri icon src-tauri/icons/icon.png --output src-tauri/icons
-
-      - name: Install desktop dependencies
-        run: npm install --prefix apps/desktop
 
       - name: Build and package Windows installers
         uses: tauri-apps/tauri-action@v0
