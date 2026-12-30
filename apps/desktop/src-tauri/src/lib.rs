@@ -86,6 +86,7 @@ fn clear_desktop_refresh_token() -> Result<(), String> {
 #[serde(rename_all = "camelCase")]
 struct DesktopRestoreResponse {
     custom_token: Option<String>,
+    refresh_token: Option<String>,
     error: Option<String>,
 }
 
@@ -108,6 +109,10 @@ async fn restore_desktop_session() -> Result<String, String> {
         if !status.is_success() {
             return Err(body.error.unwrap_or_else(|| "This desktop session could not be restored.".to_string()));
         }
+        let refresh_token = body.refresh_token
+            .ok_or_else(|| "Questborne did not return a refreshed desktop credential.".to_string())?;
+        entry.set_password(&refresh_token)
+            .map_err(|_| "Could not update the credential in Windows Credential Manager.".to_string())?;
         body.custom_token.ok_or_else(|| "Questborne did not return a desktop session.".to_string())
     }
     #[cfg(not(windows))]
