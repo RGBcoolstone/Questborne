@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { onIdTokenChanged, signInWithCustomToken, signOut as firebaseSignOut, type User } from 'firebase/auth';
-import { desktopAuth, desktopAuthReady } from './firebase';
+import { getDesktopAuth } from './firebase';
 
 type RuntimeInfo = {
   appVersion: string;
@@ -62,14 +62,14 @@ export default function App() {
     let unsubscribeAuth: (() => void) | undefined;
     void (async () => {
       try {
-        await desktopAuthReady;
+        const auth = await getDesktopAuth();
         if (!active) return;
-        unsubscribeAuth = onIdTokenChanged(desktopAuth, user => { if (active) setAccount(user); });
+        unsubscribeAuth = onIdTokenChanged(auth, user => { if (active) setAccount(user); });
         const saved = await invoke<boolean>('has_desktop_refresh_token');
         if (active) setCredentialSaved(saved);
-        if (saved && !desktopAuth.currentUser) {
+        if (saved && !auth.currentUser) {
           const customToken = await invoke<string>('restore_desktop_session');
-          const credential = await signInWithCustomToken(desktopAuth, customToken);
+          const credential = await signInWithCustomToken(auth, customToken);
           await invoke('store_desktop_refresh_token', { refreshToken: credential.user.refreshToken });
           if (active) setNotice('Your Questborne desktop session has been restored.');
         }
@@ -87,7 +87,6 @@ export default function App() {
     setNotice('');
     setPairingStatus('');
     try {
-      await desktopAuthReady;
       const bytes = crypto.getRandomValues(new Uint8Array(32));
       const verifier = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
       const response = await fetch('https://questborne-academy.vercel.app/api/desktop/pair', {
@@ -112,7 +111,8 @@ export default function App() {
 
   async function forgetAccount() {
     try {
-      const user = desktopAuth.currentUser;
+      const auth = await getDesktopAuth();
+      const user = auth.currentUser;
       if (user) {
         const idToken = await user.getIdToken();
         const response = await fetch('https://questborne-academy.vercel.app/api/desktop/revoke', {
@@ -122,7 +122,7 @@ export default function App() {
         const data = await response.json() as { error?: string };
         if (!response.ok) throw new Error(data.error || 'Could not revoke this desktop device.');
       }
-      await firebaseSignOut(desktopAuth);
+      await firebaseSignOut(auth);
       await invoke('clear_desktop_refresh_token');
       setCredentialSaved(false);
       setAccount(null);
@@ -155,8 +155,8 @@ export default function App() {
         const data = await response.json() as { status?: string; customToken?: string; deviceId?: string; error?: string };
         if (cancelled) return;
         if (response.ok && data.status === 'approved' && data.customToken) {
-          await desktopAuthReady;
-          const credential = await signInWithCustomToken(desktopAuth, data.customToken);
+          const auth = await getDesktopAuth();
+          const credential = await signInWithCustomToken(auth, data.customToken);
           await invoke('store_desktop_refresh_token', { refreshToken: credential.user.refreshToken });
           if (cancelled) return;
           setCredentialSaved(true);
