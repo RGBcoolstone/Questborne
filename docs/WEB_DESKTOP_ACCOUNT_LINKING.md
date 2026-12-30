@@ -39,9 +39,9 @@ The web app is the trusted approval surface for pairing a new desktop device. Th
 
 ## Implementation sequence
 
-1. Pairing API foundation and authenticated web approval screen (implemented; not yet end-to-end tested).
-2. Desktop pairing UI, system-browser launch, polling, and one-time custom-token exchange.
-3. Native credential-vault integration and Firebase token refresh.
+1. Pairing API foundation and authenticated web approval screen (implemented; end-to-end test still required).
+2. Desktop pairing UI, system-browser launch, polling, and one-time custom-token exchange (implemented).
+3. Windows Credential Manager storage and native refresh-token restoration through a server-verified, device-revocation-aware endpoint (implemented; end-to-end test still required).
 4. Bearer-authenticated API middleware with per-device revocation checks.
 5. Device list and revoke UI in Questborne Web.
 6. Shared Presence synchronization and conflict-safe learning-state sync.
