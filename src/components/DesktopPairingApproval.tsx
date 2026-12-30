@@ -8,7 +8,7 @@ export default function DesktopPairingApproval({ pairingCode, onDone }: { pairin
   async function approve() {
     setBusy(true); setMessage('');
     try {
-      const response = await fetch('/api/desktop/pair', {
+      const response = await fetch('/api/desktop', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'approve', code: pairingCode }),
