@@ -36,7 +36,7 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
     setDevicesLoading(true);
     setDeviceError('');
     try {
-      const response = await fetch('/api/desktop/devices', { credentials: 'same-origin' });
+      const response = await fetch('/api/desktop?action=devices', { credentials: 'same-origin' });
       const data = await response.json() as { devices?: LinkedDevice[]; error?: string };
       if (!response.ok) throw new Error(data.error || 'Could not load linked devices.');
       setDevices(data.devices ?? []);
@@ -51,7 +51,7 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
     setDeviceBusy(deviceId);
     setDeviceError('');
     try {
-      const response = await fetch('/api/desktop/devices?deviceId=' + encodeURIComponent(deviceId), {
+      const response = await fetch('/api/desktop?action=devices&deviceId=' + encodeURIComponent(deviceId), {
         method: 'DELETE', credentials: 'same-origin',
       });
       const data = await response.json() as { error?: string };
