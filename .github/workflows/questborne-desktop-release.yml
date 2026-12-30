@@ -3,6 +3,10 @@ name: Questborne Desktop Release
 on:
   workflow_dispatch:
   push:
+    branches:
+      - "feature/mivax-academic-integration"
+    paths:
+      - ".github/workflows/questborne-desktop-release.yml"
     tags:
       - "desktop-v*"
 
