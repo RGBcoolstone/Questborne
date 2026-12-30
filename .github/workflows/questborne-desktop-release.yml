@@ -7,8 +7,6 @@ on:
       - "feature/mivax-academic-integration"
     paths:
       - ".github/workflows/questborne-desktop-release.yml"
-    tags:
-      - "desktop-v*"
 
 permissions:
   contents: write
