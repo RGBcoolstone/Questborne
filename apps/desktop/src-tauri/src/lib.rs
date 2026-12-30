@@ -163,6 +163,7 @@ pub fn run() {
             load_desktop_settings,
             save_desktop_settings,
             store_desktop_refresh_token,
+            has_desktop_refresh_token,
             restore_desktop_session,
             clear_desktop_refresh_token
         ])
