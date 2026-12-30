@@ -29,8 +29,8 @@ export async function buildCourse(p: { text: string; stuck: string; lang: string
   return d;
 }
 export const mockExam = (text: string) => post<Q[]>('/api/mock', { text });
-export const reviewQuiz = (topic: string, text: string, missedQuestions: { question: string; options: string[]; correctAnswer: string; explanation: string; chosenAnswer: string | null }[] = [], misconceptions: { id?: string; question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number; lastSeen: number; masterySessions?: number; masteredAt?: number }[] = []) => post<Q[]>('/api/review', { topic, text, missedQuestions, misconceptions });
-export const explainBack = (p: { title: string; lesson: string; answer: string; lang: string }) => post<Brief>('/api/explain', p);
+export const reviewQuiz = (topic: string, text: string, missedQuestions: { question: string; options: string[]; correctAnswer: string; explanation: string; chosenAnswer: string | null }[] = [], misconceptions: { id?: string; question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number; lastSeen: number; masterySessions?: number; masteredAt?: number }[] = []) => post<Q[]>('/api/learning', { action: 'review', topic, text, missedQuestions, misconceptions });
+export const explainBack = (p: { title: string; lesson: string; answer: string; lang: string }) => post<Brief>('/api/learning', { ...p, action: 'explain' });
 export const careerPaths = (programme: string) => post<CareerMap>('/api/public', { action: 'careers', programme });
 
 export type TutorReply = { answer: string; followUp: string };
