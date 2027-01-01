@@ -29,14 +29,14 @@ export async function buildCourse(p: { text: string; stuck: string; lang: string
   return d;
 }
 export const mockExam = (text: string) => post<Q[]>('/api/mock', { text });
-export const reviewQuiz = (topic: string, text: string, missedQuestions: { question: string; options: string[]; correctAnswer: string; explanation: string; chosenAnswer: string | null }[] = [], misconceptions: { id?: string; question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number; lastSeen: number; masterySessions?: number; masteredAt?: number }[] = []) => post<Q[]>('/api/review', { topic, text, missedQuestions, misconceptions });
-export const explainBack = (p: { title: string; lesson: string; answer: string; lang: string }) => post<Brief>('/api/explain', p);
-export const careerPaths = (programme: string) => post<CareerMap>('/api/careers', { programme });
+export const reviewQuiz = (topic: string, text: string, missedQuestions: { question: string; options: string[]; correctAnswer: string; explanation: string; chosenAnswer: string | null }[] = [], misconceptions: { id?: string; question: string; chosenAnswer: string | null; correctAnswer: string; explanation: string; occurrences: number; lastSeen: number; masterySessions?: number; masteredAt?: number }[] = []) => post<Q[]>('/api/learning', { action: 'review', topic, text, missedQuestions, misconceptions });
+export const explainBack = (p: { title: string; lesson: string; answer: string; lang: string }) => post<Brief>('/api/learning', { ...p, action: 'explain' });
+export const careerPaths = (programme: string) => post<CareerMap>('/api/public', { action: 'careers', programme });
 
 export type TutorReply = { answer: string; followUp: string };
 export type TutorTurn = { role: 'user' | 'assistant'; text: string };
 export type TutorMode = 'chat' | 'explain' | 'example' | 'quiz' | 'summary';
-export const askTutor = (p: { title: string; notes: string; question: string; mode?: TutorMode; history?: TutorTurn[]; lang: string; learningContext?: { accuracy: number | null; trend: string; weakTopics: string[]; strengths: string[] } }) => post<TutorReply>('/api/tutor', p);
+export const askTutor = (p: { title: string; notes: string; question: string; mode?: TutorMode; history?: TutorTurn[]; lang: string; learningContext?: { accuracy: number | null; trend: string; weakTopics: string[]; strengths: string[] }; mivaContext?: { programme?: string; level?: string; cgpa?: number | string | null; currentGpa?: number | string | null; semester?: string; courses?: { code: string; name: string }[]; moodleCourses?: string[] } }) => post<TutorReply>('/api/tutor', p);
 export async function extractOfficeText(file: File): Promise<{ text: string; truncated: boolean }> {
   if (file.size > 3 * 1024 * 1024) throw new Error('Keep Word and PowerPoint files under 3 MB.');
   const bytes = new Uint8Array(await file.arrayBuffer());

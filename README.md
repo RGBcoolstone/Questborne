@@ -5,6 +5,8 @@ AI-built course with quizzes and a boss exam. Earn XP, build combos, finish dail
 climb the ranks and collect badges.
 
 **Stack:** React + TypeScript + Tailwind CSS (Vite), plus server-side **Google Gemini** API functions for Vercel. The Gemini key stays on the server and is never bundled into the browser.
+
+**Multi-platform direction:** Questborne Web remains the current academy. The native desktop foundation is in `apps/desktop` (Tauri 2 + Rust, Windows first); shared client contracts live in `packages/contracts`. A React Native mobile client is planned under `apps/mobile`. See `docs/MULTI_PLATFORM_ARCHITECTURE.md` and `docs/QUESTBORNE_PRESENCE.md`. The desktop scaffold is an early development foundation, not a finished installable release.
 The Tailwind and PostCSS config files are plain JavaScript.
 
 ## Run it
@@ -23,6 +25,7 @@ npm run check:gemini     # verify the key and test a real Gemini API request
 **Core loop:** upload or paste notes, say where you are stuck, get a 3-lesson course with quizzes, then fight the boss exam.
 
 **Built and wired to the server:**
+- Optional MivaX academic bridge: private encrypted SIS session storage, CGPA/GPA and transcript display, current SIS courses, Moodle course list/completion data, and Miva-aware Gandalf tutoring
 - Spaced review of weak topics (after 2, 5 and 12 days)
 - Explain it back (type or speak; Gemini scores it out of 10)
 - Timed mock exam (10 questions, 8 minutes)
@@ -72,8 +75,15 @@ Restart the server after every change to `.env`.
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase messaging sender ID |
 | `VITE_FIREBASE_APP_ID` | Firebase web app ID |
 | `VITE_FIREBASE_MEASUREMENT_ID` | Optional Firebase Analytics measurement ID |
+| `MIVAX_API_BASE` | MivaX API base URL (defaults to `https://mivax.marvelly.com.ng`) |
+| `MIVAX_SESSION_ENCRYPTION_SECRET` | Server-only secret of at least 32 characters used to encrypt MivaX session IDs at rest |
 
-Never put a real key in `.env.example`. `.env` is git-ignored.
+Never put a real key or encryption secret in `.env.example`. `.env` is git-ignored.
+
+## MivaX academic connection
+Set `MIVAX_SESSION_ENCRYPTION_SECRET` in Vercel for Production, Preview and Development to a unique random value of at least 32 characters. Set `MIVAX_API_BASE` to `https://mivax.marvelly.com.ng`. On the MivaX API host, set `CONNECT_ALLOWED_ORIGINS=https://questborne-academy.vercel.app` (include any trusted preview origin separately if you want to test previews). The MivaX `/connect` page checks this allowlist before it sends the connection handoff to Questborne. The student's MivaX session ID is sent directly to the authenticated `/api/mivax` endpoint and stored only as AES-256-GCM ciphertext in the private `_privateMivaXConnections/{firebaseUid}` Firestore collection. It is never saved in browser storage or returned to the client. The private collection is not client-readable under the default-deny Firestore rules. The student can disconnect at any time from Settings.
+
+The bridge uses the MivaX routes `/student/academic-summary`, `/student/current-courses`, `/student/transcript`, `/courses`, and `/completion`. If MivaX is unavailable or its SIS session expires, Questborne keeps its own learning data intact and prompts the student to retry or reconnect.
 
 ## Accounts and cloud sync
 The landing page offers **Sign up** and **Sign in**. Players can create an account with email and password or use Google. Apple sign-in requires Apple provider credentials and configuration. Firebase Authentication manages accounts; Firestore stores each authenticated player's profile and study progress under their own user ID. Sign out returns to the landing page. Local browser storage is used for offline continuity, not as the only account store.

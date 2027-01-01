@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EmailAuthProvider, GoogleAuthProvider, OAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, updatePassword, updateProfile } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import type { Player } from '../types';
+import type { AmbientThemeId } from '../lib/music';
+
+type LinkedDevice = { deviceId: string; name: string; platform: string; createdAt: number; lastSeenAt: number; active: boolean };
 
 type Props = {
   email: string;
   player: Player;
-  music: { on: boolean; toggle: () => void; musicVolume: number; sfxVolume: number; onMusicVolume: (v:number)=>void; onSfxVolume:(v:number)=>void };
+  music: { on: boolean; toggle: () => void; musicVolume: number; sfxVolume: number; ambientStyle: AmbientThemeId; onAmbientStyle: (v:AmbientThemeId)=>void; onMusicVolume: (v:number)=>void; onSfxVolume:(v:number)=>void };
   onName: (name:string)=>void;
   onDelete: (idToken:string)=>Promise<void>;
   onBack: ()=>void;
@@ -24,6 +27,40 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
   const [error,setError]=useState('');
   const [saved,setSaved]=useState(false);
   const [dangerOpen,setDangerOpen]=useState(false);
+  const [devices,setDevices]=useState<LinkedDevice[]>([]);
+  const [devicesLoading,setDevicesLoading]=useState(true);
+  const [deviceBusy,setDeviceBusy]=useState('');
+  const [deviceError,setDeviceError]=useState('');
+
+  async function loadDevices() {
+    setDevicesLoading(true);
+    setDeviceError('');
+    try {
+      const response = await fetch('/api/desktop?action=devices', { credentials: 'same-origin' });
+      const data = await response.json() as { devices?: LinkedDevice[]; error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not load linked devices.');
+      setDevices(data.devices ?? []);
+    } catch (reason) {
+      setDeviceError(reason instanceof Error ? reason.message : 'Could not load linked devices.');
+    } finally { setDevicesLoading(false); }
+  }
+
+  useEffect(() => { void loadDevices(); }, []);
+
+  async function revokeDevice(deviceId: string) {
+    setDeviceBusy(deviceId);
+    setDeviceError('');
+    try {
+      const response = await fetch('/api/desktop?action=devices&deviceId=' + encodeURIComponent(deviceId), {
+        method: 'DELETE', credentials: 'same-origin',
+      });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not revoke this device.');
+      setDevices(current => current.map(device => device.deviceId === deviceId ? { ...device, active: false } : device));
+    } catch (reason) {
+      setDeviceError(reason instanceof Error ? reason.message : 'Could not revoke this device.');
+    } finally { setDeviceBusy(''); }
+  }
 
   const saveName=async()=>{
     const user=auth.currentUser;
@@ -99,6 +136,7 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
 
     <section className="qb-settings-panel">
       <div className="mb-4"><h2 className="text-xl font-bold text-white">Sound & ambience</h2><p className="text-sm text-mute">Tune the Academy audio to your environment.</p></div>
+      <label className="qb-settings-label mt-4 block">Ambient atmosphere<select className="input mt-2 w-full" value={music.ambientStyle} onChange={e=>music.onAmbientStyle(e.target.value as AmbientThemeId)}><option value="auto">Adaptive — changes with your Academy activity</option><option value="stillwater">Stillwater — quiet, solemn and spacious</option><option value="deepwood">Deepwood — dark, slow fantasy ambience</option><option value="academy">Academy — warm magical study music</option><option value="archives">Archives — reflective library atmosphere</option><option value="wilderness">Wilderness — open-world adventure</option><option value="sanctuary">Sanctuary — calm and restorative</option><option value="training">Training — focused and rhythmic</option><option value="boss">Boss — dramatic encounters</option></select></label>
       <div className="flex items-center justify-between gap-3"><div><b className="text-white">Background music</b><p className="text-xs text-mute">Ambient music between Academy chambers.</p></div><button className="btn-alt" onClick={music.toggle}>{music.on?'Turn off':'Turn on'}</button></div>
       <label className="qb-settings-label mt-5">Music volume <span className="float-right">{music.musicVolume}%</span><input className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.musicVolume} onChange={e=>music.onMusicVolume(Number(e.target.value))}/></label>
       <label className="qb-settings-label mt-5">Sound effects <span className="float-right">{music.sfxVolume}%</span><input className="mt-2 w-full accent-violet-400" type="range" min="0" max="100" step="5" value={music.sfxVolume} onChange={e=>music.onSfxVolume(Number(e.target.value))}/></label>
@@ -122,6 +160,21 @@ export default function Settings({email,player,music,onName,onDelete,onBack}:Pro
         </div>
       </div> : <p className="mt-5 rounded border border-white/10 bg-black/20 p-3 text-sm leading-6 text-mute">This account signs in through {auth.currentUser?.providerData.some(provider=>provider.providerId==='apple.com')?'Apple': 'Google'}. It does not have a separate Questborne password.</p>}
       <p className="mt-4 break-all text-xs text-mute">Account: {email}</p>
+    </section>
+
+    <section className="qb-settings-panel">
+      <h2 className="text-xl font-bold text-white">Linked desktop devices</h2>
+      <p className="mt-2 text-sm leading-6 text-mute">Review devices connected to your Questborne account. Revoking a device blocks its next session refresh and desktop API requests.</p>
+      {devicesLoading ? <p className="mt-4 text-sm text-mute">Loading linked devices…</p> : devices.length === 0 ? <p className="mt-4 rounded border border-white/10 bg-black/20 p-3 text-sm text-mute">No desktop devices have been linked yet.</p> : <div className="mt-4 space-y-3">
+        {devices.map(device => <article key={device.deviceId} className="rounded-xl border border-white/10 bg-black/20 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 className="font-bold text-white">{device.name || 'Questborne Desktop'}</h3><p className="mt-1 text-xs text-mute">{device.platform || 'desktop'} · Linked {new Date(device.createdAt).toLocaleString()}</p><p className="mt-1 text-xs text-mute">Last active {new Date(device.lastSeenAt).toLocaleString()}</p></div>
+            <div className="flex items-center gap-3"><span className={device.active ? 'text-xs font-bold text-mint' : 'text-xs font-bold text-rose-200'}>{device.active ? 'Active' : 'Revoked'}</span>{device.active && <button className="qb-danger-button" disabled={deviceBusy === device.deviceId} onClick={() => void revokeDevice(device.deviceId)}>{deviceBusy === device.deviceId ? 'Revoking…' : 'Revoke device'}</button>}</div>
+          </div>
+        </article>)}
+      </div>}
+      {deviceError && <p className="mt-3 text-sm text-rose-200" role="alert">{deviceError}</p>}
+      <button className="btn-alt mt-4" disabled={devicesLoading} onClick={() => void loadDevices()}>Refresh devices</button>
     </section>
 
     <section className="qb-settings-danger">

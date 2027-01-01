@@ -1,5 +1,5 @@
-import { enforceAiRateLimit, requireUser } from './_lib/admin.js';
-import { fail, generateJson, methodGuard, text, type ApiRequest, type ApiResponse } from './_lib/gemini.js';
+import { enforceAiRateLimit, requireUser } from './admin.js';
+import { fail, generateJson, methodGuard, text, type ApiRequest, type ApiResponse } from './gemini.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!methodGuard(req, res)) return;

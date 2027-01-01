@@ -5,7 +5,8 @@
  * Key: D Dorian. Tempo: 68 BPM. Chords: Dm9, Bbmaj7, Gm9, Cmaj9 (8 beats each).
  */
 const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
-type ThemeId = 'academy' | 'archives' | 'wilderness' | 'training' | 'boss' | 'sanctuary';
+export type AmbientThemeId = 'auto' | 'academy' | 'archives' | 'wilderness' | 'training' | 'boss' | 'sanctuary' | 'stillwater' | 'deepwood';
+type ThemeId = Exclude<AmbientThemeId, 'auto'>;
 const THEMES = {
   academy: { bpm: 68, chords: [{ bass: 38, tones: [50,53,57,60,64] },{ bass: 34, tones: [46,50,53,57,62] },{ bass: 43, tones: [46,50,55,58,62] },{ bass: 36, tones: [48,52,55,59,62] }], scale: [62,64,65,67,69,71,72,74,76,77,79,81,83,84], arp: [0,2,1,3,4,3,1,2] },
   archives: { bpm: 54, chords: [{ bass: 33, tones: [45,48,52,55,59] },{ bass: 38, tones: [45,50,53,57,60] },{ bass: 41, tones: [41,45,48,52,55] },{ bass: 36, tones: [43,48,52,55,59] }], scale: [57,59,60,62,64,65,67,69,71,72,74,76], arp: [0,2,4,3,1,3,2,1] },
@@ -13,6 +14,8 @@ const THEMES = {
   training: { bpm: 112, chords: [{ bass: 36, tones: [48,52,55,60] },{ bass: 41, tones: [48,53,57,60] },{ bass: 43, tones: [50,55,59,62] },{ bass: 38, tones: [50,53,57,62] }], scale: [60,62,64,67,69,72,74,76,79,81], arp: [0,2,1,3,2,1,3,2] },
   boss: { bpm: 96, chords: [{ bass: 38, tones: [38,45,50,53] },{ bass: 41, tones: [41,48,53,57] },{ bass: 36, tones: [36,43,48,52] },{ bass: 34, tones: [34,41,46,50] }], scale: [50,53,55,58,62,65,67,70,74,77], arp: [0,2,1,3,2,0,3,1] },
   sanctuary: { bpm: 60, chords: [{ bass: 41, tones: [48,53,57,60,64] },{ bass: 36, tones: [48,52,55,60,64] },{ bass: 43, tones: [50,55,59,62,67] },{ bass: 38, tones: [50,53,57,62,65] }], scale: [60,62,64,67,69,72,74,76,79,81,84], arp: [0,1,2,3,2,1,3,2] },
+  stillwater: { bpm: 46, chords: [{ bass: 38, tones: [50,53,57,60,64] },{ bass: 34, tones: [46,50,53,57,60] },{ bass: 41, tones: [48,53,57,60,64] },{ bass: 36, tones: [48,52,55,59,62] }], scale: [57,60,62,64,67,69,72,74], arp: [0,2,4,2,1,3,2,1] },
+  deepwood: { bpm: 56, chords: [{ bass: 33, tones: [45,48,52,55,59] },{ bass: 40, tones: [47,52,55,59,62] },{ bass: 36, tones: [43,48,52,55,59] },{ bass: 38, tones: [45,50,53,57,60] }], scale: [55,57,60,62,64,67,69,72,74], arp: [0,1,3,2,4,2,1,3] },
 } satisfies Record<ThemeId, { bpm:number; chords:{bass:number;tones:number[]}[]; scale:number[]; arp:number[] }>;
 
 function mulberry32(a: number) {

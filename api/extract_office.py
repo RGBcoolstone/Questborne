@@ -2,7 +2,9 @@ import base64
 import binascii
 import io
 import json
+import re
 import zipfile
+import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler
 
 MAX_BODY = int(4.25 * 1024 * 1024)
@@ -10,6 +12,9 @@ MAX_FILE = 3 * 1024 * 1024
 MAX_EXPANDED = 24 * 1024 * 1024
 MAX_ENTRIES = 5000
 MAX_TEXT = 100_000
+
+WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+DRAWING_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
 
 def respond(handler, status, payload):
@@ -22,43 +27,54 @@ def respond(handler, status, payload):
     handler.wfile.write(raw)
 
 
-def extract_docx(data):
-    from docx import Document
+def paragraph_text(element):
+    return "".join(node.text or "" for node in element.iter(WORD_NS + "t")).strip()
 
-    doc = Document(io.BytesIO(data))
+
+def extract_docx(archive):
+    root = ET.fromstring(archive.read("word/document.xml"))
+    body = root.find(WORD_NS + "body")
+    if body is None:
+        return ""
+
     chunks = []
-    for paragraph in doc.paragraphs:
-        value = paragraph.text.strip()
-        if value:
-            chunks.append(value)
-    for table in doc.tables:
-        for row in table.rows:
-            cells = [cell.text.strip().replace("\n", " ") for cell in row.cells]
-            if any(cells):
-                chunks.append(" | ".join(cells))
-    return "\n".join(chunks)
+    for child in body:
+        if child.tag == WORD_NS + "p":
+            value = paragraph_text(child)
+            if value:
+                chunks.append(value)
+        elif child.tag == WORD_NS + "tbl":
+            for row in child.findall(WORD_NS + "tr"):
+                cells = []
+                for cell in row.findall(WORD_NS + "tc"):
+                    value = " ".join(
+                        text for text in (paragraph_text(p) for p in cell.findall(WORD_NS + "p")) if text
+                    )
+                    cells.append(value.replace("\\n", " ").strip())
+                if any(cells):
+                    chunks.append(" | ".join(cells))
+    return "\\n".join(chunks)
 
 
-def extract_pptx(data):
-    from pptx import Presentation
+def extract_pptx(archive):
+    slide_names = []
+    for name in archive.namelist():
+        match = re.fullmatch(r"ppt/slides/slide(\d+)\.xml", name)
+        if match:
+            slide_names.append((int(match.group(1)), name))
 
-    deck = Presentation(io.BytesIO(data))
     chunks = []
-    for number, slide in enumerate(deck.slides, start=1):
+    for number, name in sorted(slide_names):
+        root = ET.fromstring(archive.read(name))
         parts = []
-        for shape in slide.shapes:
-            if getattr(shape, "has_text_frame", False):
-                value = shape.text.strip()
-                if value:
-                    parts.append(value)
-            if getattr(shape, "has_table", False):
-                for row in shape.table.rows:
-                    cells = [cell.text.strip().replace("\n", " ") for cell in row.cells]
-                    if any(cells):
-                        parts.append(" | ".join(cells))
+        # DrawingML text nodes cover text boxes, titles, and table cells.
+        for node in root.iter(DRAWING_NS + "t"):
+            value = (node.text or "").strip()
+            if value:
+                parts.append(value)
         if parts:
-            chunks.append(f"[Slide {number}]\n" + "\n".join(parts))
-    return "\n\n".join(chunks)
+            chunks.append(f"[Slide {number}]\\n" + "\\n".join(parts))
+    return "\\n\\n".join(chunks)
 
 
 class handler(BaseHTTPRequestHandler):
@@ -103,7 +119,8 @@ class handler(BaseHTTPRequestHandler):
                 if required not in archive.namelist():
                     return respond(self, 400, {"error": "That file does not look like a valid Office document."})
 
-            extracted = extract_docx(raw) if extension == "docx" else extract_pptx(raw)
+                extracted = extract_docx(archive) if extension == "docx" else extract_pptx(archive)
+
             extracted = extracted.strip()
             if len(extracted) < 50:
                 return respond(self, 422, {"error": "No readable text was found. Scanned pages and images need OCR; paste the text instead."})
@@ -113,7 +130,7 @@ class handler(BaseHTTPRequestHandler):
                 "truncated": len(extracted) > MAX_TEXT,
                 "characters": len(extracted),
             })
-        except zipfile.BadZipFile:
+        except (zipfile.BadZipFile, ET.ParseError):
             return respond(self, 400, {"error": "The selected file is damaged or is not a valid Office document."})
         except Exception:
             return respond(self, 422, {"error": "Could not extract this document. Try saving it again as .docx or .pptx."})

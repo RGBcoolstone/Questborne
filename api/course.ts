@@ -10,7 +10,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   } catch {
     return res.status(503).json({ error: 'The Academy security check is temporarily unavailable. Please try again shortly.' });
   }
+  const mode = (req as ApiRequest & { query?: Record<string, string | string[] | undefined> }).query?.mode;
   const notes = text(req.body?.text, 14000).trim();
+  if (mode === 'mock') {
+    if (notes.length < 80) { res.status(400).json({ error: 'Add more study notes before creating a mock exam.' }); return; }
+    try {
+      const out = await generateJson(`Create exactly 10 multiple-choice exam questions using ONLY these study notes. Return a JSON array. Each item must be { "q": "Question", "options": ["A","B","C","D"], "answer": 0, "why": "Explanation", "topic": "Topic" }. Use exactly four distinct options and one unambiguous correct answer. Do not test facts missing from the notes. Notes:\\n${notes}`);
+      if (!Array.isArray(out) || out.length !== 10 || !out.every(validQuestion)) throw new Error('INVALID_MOCK');
+      res.status(200).json(out);
+    } catch (error) { fail(res, error, 'Could not create the mock exam. Please try again.'); }
+    return;
+  }
   const stuck = text(req.body?.stuck, 500).trim();
   const lang = text(req.body?.lang, 30).trim() || 'English';
   if (notes.length < 80 || !stuck) {

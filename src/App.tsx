@@ -30,6 +30,9 @@ const TrainingGrounds = lazy(() => import('./components/TrainingGrounds'));
 const Tutorial = lazy(() => import('./components/Tutorial'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const Settings = lazy(() => import('./components/Settings'));
+const MivaXPanel = lazy(() => import('./components/MivaXPanel'));
+const PresencePanel = lazy(() => import('./components/PresencePanel'));
+const DesktopPairingApproval = lazy(() => import('./components/DesktopPairingApproval'));
 import { mockExam, reviewQuiz } from './lib/api';
 import { checkAdminAccess } from './lib/admin';
 import { signOut as firebaseSignOut, subscribeAuth, type Profile } from './lib/auth';
@@ -37,12 +40,12 @@ import { readPlayerData, writePlayerData } from './lib/cloud';
 import { diceUrl, randomSeeds } from './lib/avatars';
 import { BADGES, QUESTS, WEEKLY_QUESTS, applyXP, level, tickQuest, tickWeekly, type QKey } from './lib/game';
 import { resizeToAvatar } from './lib/image';
-import { playSfx, setMusicVolume, setSfxVolume, startMusic, stopMusic, type AudioCueId } from './lib/music';
+import { playSfx, setMusicVolume, setSfxVolume, startMusic, stopMusic, type AudioCueId, type AmbientThemeId } from './lib/music';
 import { load, save } from './lib/storage';
 import { TAB_LABEL, TAB_ORDER, UNLOCK_HINT, unlockedTabs, type Tab } from './lib/unlock';
 import type { Course, CourseContext, ExamResult, Game, HistItem, Player, Progress, Q, SavedCourse } from './types';
 
-type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick' | 'admin' | 'settings';
+type View = Tab | 'lesson' | 'exam' | 'result' | 'busy' | 'quick' | 'admin' | 'settings' | 'mivax' | 'presence';
 type Stored = { course: Course; ctx: CourseContext };
 
 const EMPTY: Game = { xp: 0, streak: 0, last: '', badges: [] };
@@ -103,6 +106,7 @@ export default function App() {
   const [appMusic, setAppMusic] = useState(false);
   const [musicVolume, setMusicVolumeState] = useState<number>(() => load('qb_music_volume', 65));
   const [sfxVolume, setSfxVolumeState] = useState<number>(() => load('qb_sfx_volume', 80));
+  const [ambientStyle, setAmbientStyle] = useState<AmbientThemeId>(() => load('qb_ambient_style', 'auto'));
   const ref = useRef(game);
   const combo = useRef(0);
   const answers = useRef<(number | null)[]>([]);
@@ -237,12 +241,14 @@ export default function App() {
     setMusicVolume(musicVolume / 100);
     setSfxVolume(sfxVolume / 100);
   }, [musicVolume, sfxVolume]);
-  const musicTheme = view === 'adventure' ? 'wilderness'
+  const contextualMusicTheme: Exclude<AmbientThemeId, 'auto'> = view === 'adventure' ? 'wilderness'
     : view === 'review' || view === 'saved' || view === 'tutor' || view === 'explain' ? 'archives'
     : view === 'training' || view === 'quick' ? 'training'
     : view === 'exam' || view === 'result' ? 'boss'
     : view === 'armory' || view === 'classes' || view === 'portfolio' ? 'sanctuary'
     : 'academy';
+  const musicTheme: Exclude<AmbientThemeId, 'auto'> = ambientStyle === 'auto' ? contextualMusicTheme : ambientStyle;
+  const changeAmbientStyle = (value: AmbientThemeId) => { setAmbientStyle(value); save('qb_ambient_style', value); };
   useEffect(() => {
     if (wantMusic && musicVolume > 0) startMusic(musicTheme);
     else stopMusic();
@@ -722,6 +728,13 @@ export default function App() {
   const shown: View = isTab && !un[view as Tab] && !showTutorial ? 'setup' : view;
   const examItems = mock ? mock.items : course?.exam ?? [];
 
+  const desktopPairingCode = new URLSearchParams(window.location.search).get('desktop-pair');
+  if (authReady && signedIn && desktopPairingCode) {
+    return <Suspense fallback={<div className="min-h-screen grid place-items-center bg-night text-gold">Opening secure device approval…</div>}>
+      <DesktopPairingApproval pairingCode={desktopPairingCode} onDone={() => { const url = new URL(window.location.href); url.searchParams.delete('desktop-pair'); window.history.replaceState({}, '', url); setPreviewLanding(false); }} />
+    </Suspense>;
+  }
+
   // Wait for Firebase to restore the persisted session before choosing the public or academy screen.
   if (!authReady) {
     return <div className="min-h-screen grid place-items-center bg-night px-6 text-center text-gold" role="status"><div><div className="text-3xl">✦</div><p className="mt-3 font-semibold">Restoring your Academy session…</p></div></div>;
@@ -771,6 +784,8 @@ export default function App() {
                         {tab !== 'setup' && !visited.includes(tab) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_10px_#e0b84a]" aria-label="New" />}
                       </button>
                     ))}
+                    <button key="mivax" type="button" aria-current={shown === 'mivax' ? 'page' : undefined} onClick={() => { setShowMoreNav(false); setView('mivax'); }} className={`quest-nav-item rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${shown === 'mivax' ? 'is-active' : ''}`}>MivaX</button>
+                    <button key="presence" type="button" aria-current={shown === 'presence' ? 'page' : undefined} onClick={() => { setShowMoreNav(false); setView('presence'); }} className={`quest-nav-item rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${shown === 'presence' ? 'is-active' : ''}`}>Presence</button>
                     <button type="button" aria-expanded={showMoreNav} aria-haspopup="true" aria-current={showMoreNav || (shown !== 'setup' && shown !== 'dashboard' && shown !== 'adventure' && shown !== 'tutor') ? 'page' : undefined} onClick={() => setShowMoreNav((open) => !open)} className={`quest-nav-item quest-nav-more-trigger rounded-full border px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${showMoreNav || (shown !== 'setup' && shown !== 'dashboard' && shown !== 'adventure' && shown !== 'tutor') ? 'is-active' : ''}`}>
                       <span aria-hidden="true">☰</span> More
                     </button>
@@ -792,7 +807,9 @@ export default function App() {
                 )}
                 <div className="min-w-0">
                 {shown === 'admin' && isAdmin && <AdminDashboard />}
-                {shown === 'settings' && <Settings email={email} player={player} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); }} onDelete={deleteAccount} onBack={() => setView('setup')} />}
+                {shown === 'mivax' && <div className="pt-5"><div className="mb-5"><p className="text-xs font-black uppercase tracking-[.2em] text-gold">Your academic companion</p><h1 className="mt-2 font-display text-3xl text-white sm:text-4xl">MivaX Academic Bridge</h1><p className="mt-2 max-w-2xl text-sm text-mute">Connect your Miva account to bring approved academic records and Moodle learning activity into Questborne.</p></div><MivaXPanel /></div>}
+                {shown === 'presence' && <div className="pt-5"><PresencePanel /></div>}
+                {shown === 'settings' && <Settings email={email} player={player} music={{ on: wantMusic, toggle: toggleMusic, musicVolume, sfxVolume, ambientStyle, onAmbientStyle: changeAmbientStyle, onMusicVolume: changeMusicVolume, onSfxVolume: changeSfxVolume }} onName={(name) => { const next = { ...player, name }; setPlayer(next); save('qb_player', next); }} onDelete={deleteAccount} onBack={() => setView('setup')} />}
                 {shown === 'setup' && <><FirstQuest prog={prog} /><Setup onCourse={onCourse} /></>}
                 {shown === 'dashboard' && <Dashboard game={game} hist={hist} course={course} prog={prog} player={player} onNavigate={openTab} />}
                 {shown === 'adventure' && <><div className="pt-5"><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Explore the world</p><h2 className="mt-1 text-3xl sm:text-4xl">Adventure Map</h2><p className="mt-2 text-sm text-mute">Your learning journey, regions, campaign progress and daily missions.</p></div><AdventureMap game={game} course={course} prog={prog} onNavigate={openTab} /></>}

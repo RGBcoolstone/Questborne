@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut as firebaseSignOut, onIdTokenChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, type User } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOut, onIdTokenChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, type User } from 'firebase/auth';
 import { auth, authPersistenceReady } from './firebase';
 
 export type Profile = { uid: string; email: string; name: string; picture?: string };
@@ -37,13 +37,6 @@ export async function signInWithGoogle(): Promise<Profile> {
   return profileFromUser((await signInWithPopup(auth, provider)).user);
 }
 
-export async function signInWithApple(): Promise<Profile> {
-  await authPersistenceReady;
-  const provider = new OAuthProvider('apple.com');
-  provider.addScope('email');
-  provider.addScope('name');
-  return profileFromUser((await signInWithPopup(auth, provider)).user);
-}
 
 export async function signOut() {
   try {

@@ -1,0 +1,55 @@
+name: Questborne Desktop Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/mivax-academic-integration"
+    paths:
+      - ".github/workflows/questborne-desktop-release.yml"
+      - "apps/desktop/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: questborne-desktop-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows installers
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install desktop dependencies
+        run: npm install --prefix apps/desktop
+
+      - name: Generate Windows and app icon assets
+        working-directory: apps/desktop
+        run: npx tauri icon ../../public/favicon.svg --output src-tauri/icons
+
+      - name: Build and package Windows installers
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || format('desktop-build-{0}', github.run_number) }}
+          releaseName: Questborne Desktop ${{ github.ref_type == 'tag' && github.ref_name || format('Build {0}', github.run_number) }}
+          releaseBody: "Windows installers for Questborne Desktop. This release is created as a draft for verification before publication."
+          releaseDraft: true
+          releasePreRelease: true
+          args: --bundles nsis,msi
