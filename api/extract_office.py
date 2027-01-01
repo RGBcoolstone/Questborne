@@ -59,7 +59,7 @@ def extract_docx(archive):
 def extract_pptx(archive):
     slide_names = []
     for name in archive.namelist():
-        match = re.fullmatch(r"ppt/slides/slide(\\d+)\\.xml", name)
+        match = re.fullmatch(r"ppt/slides/slide(\d+)\.xml", name)
         if match:
             slide_names.append((int(match.group(1)), name))
 
